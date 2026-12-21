@@ -125,6 +125,117 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_device_presence: {
+        Row: {
+          created_at: string
+          device_id: string
+          expires_at: string
+          room_id: string | null
+          transport: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          expires_at: string
+          room_id?: string | null
+          transport: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          expires_at?: string
+          room_id?: string | null
+          transport?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_device_presence_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_device_presence_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_device_receipts: {
+        Row: {
+          created_at: string
+          device_id: string
+          message_id: string
+          received_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device_id: string
+          message_id: string
+          received_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          message_id?: string
+          received_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_device_receipts_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_device_receipts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_device_settings: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       chat_dm_blocks: {
         Row: {
           blocked_guest_id: string | null
@@ -2446,6 +2557,36 @@ export type Database = {
         Args: { _guest_id: string; _message_id: string; _user_id: string }
         Returns: undefined
       }
+      chat_delivery_state: {
+        Args: {
+          _conversation_id: string
+          _message_ids: string[]
+          _room_id: string
+        }
+        Returns: {
+          device_count: number
+          message_id: string
+          read_count: number
+          recipient_count: number
+        }[]
+      }
+      chat_device_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      chat_device_lease: {
+        Args: {
+          _active: boolean
+          _device_id: string
+          _room_id: string
+          _transport: string
+        }
+        Returns: undefined
+      }
+      chat_device_received: {
+        Args: { _device_id: string; _message_ids: string[] }
+        Returns: undefined
+      }
       chat_dm_send_reason: {
         Args: { _conversation_id: string; _guest_id: string; _user_id: string }
         Returns: string
@@ -2481,6 +2622,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      chat_gateway_dependencies: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       chat_get_client_settings: {
         Args: Record<PropertyKey, never>
@@ -2522,6 +2667,18 @@ export type Database = {
           other_online: boolean
           other_user_id: string
           unread: number
+        }[]
+      }
+      chat_list_device_presence: {
+        Args: { _room_id: string; _user_id: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          gender: string
+          is_guest: boolean
+          presence_key: string
+          status: string
+          user_id: string
         }[]
       }
       chat_list_messages: {
