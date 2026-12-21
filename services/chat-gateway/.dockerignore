@@ -1,0 +1,10 @@
+node_modules
+bun.lock
+.git
+.env
+.env.*
+!.env.example
+*.test.js
+guides
+deploy
+scripts

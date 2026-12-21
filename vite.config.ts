@@ -8,8 +8,47 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
+import { resolveDeployment } from "./src/lib/system/deployment";
+const env = {
+  ...loadEnv(
+    process.env["NODE_ENV"] === "production" ? "production" : "development",
+    process.cwd(),
+    "VITE_YAARZO_",
+  ),
+  ...process.env,
+};
+const deployment = resolveDeployment({
+  mode: env["VITE_YAARZO_INSTALLATION_MODE"],
+  url: env["VITE_YAARZO_CUSTOMER_SUPABASE_URL"],
+  publishableKey: env["VITE_YAARZO_CUSTOMER_PUBLISHABLE_KEY"],
+});
 
 export default defineConfig({
+  vite: {
+    resolve: {
+      alias: [
+        {
+          find: /^@\/lib\/yaarzo-supabase\/client$/,
+          replacement: fileURLToPath(
+            new URL("./src/lib/system/application-client.ts", import.meta.url),
+          ),
+        },
+      ],
+    },
+    define: {
+      "import.meta.env.VITE_YAARZO_INSTALLATION_MODE": JSON.stringify(deployment.mode),
+      "import.meta.env.VITE_YAARZO_CUSTOMER_SUPABASE_URL": JSON.stringify(
+        deployment.mode === "independent" ? deployment.url : "",
+      ),
+      "import.meta.env.VITE_YAARZO_CUSTOMER_PUBLISHABLE_KEY": JSON.stringify(
+        deployment.mode === "independent" ? deployment.publishableKey : "",
+      ),
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(deployment.url),
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(deployment.publishableKey),
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

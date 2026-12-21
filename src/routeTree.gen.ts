@@ -10,33 +10,311 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ChatroomRouteImport } from './routes/chatroom'
+import { Route as GamesRouteImport } from './routes/games'
+import { Route as InstallRouteImport } from './routes/install'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminSectionRouteImport } from './routes/admin/$section'
+import { Route as AdminChatSettingsRouteImport } from './routes/admin/chat-settings'
+import { Route as AdminChatroomsRouteImport } from './routes/admin/chatrooms'
+import { Route as AdminFeaturesRouteImport } from './routes/admin/features'
+import { Route as AdminIntegrationsRouteImport } from './routes/admin/integrations'
+import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
+import { Route as AdminStaffRouteImport } from './routes/admin/staff'
+import { Route as AdminStickersRouteImport } from './routes/admin/stickers'
+import { Route as AdminSystemRouteImport } from './routes/admin/system'
+import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as DevSecureAuthTestRouteImport } from './routes/dev.secure-auth-test'
+import { Route as SocialSectionRouteImport } from './routes/social.$section'
+import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
+import { Route as ApiPublicRuntimeRouteImport } from './routes/api/public/runtime'
+import { Route as ChatroomDevSecureAuthTestRouteImport } from './routes/chatroom_.dev.secure-auth-test'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatroomRoute = ChatroomRouteImport.update({
+  id: '/chatroom',
+  path: '/chatroom',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesRoute = GamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstallRoute = InstallRouteImport.update({
+  id: '/install',
+  path: '/install',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSectionRoute = AdminSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChatSettingsRoute = AdminChatSettingsRouteImport.update({
+  id: '/chat-settings',
+  path: '/chat-settings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChatroomsRoute = AdminChatroomsRouteImport.update({
+  id: '/chatrooms',
+  path: '/chatrooms',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminFeaturesRoute = AdminFeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminIntegrationsRoute = AdminIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminModerationRoute = AdminModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStaffRoute = AdminStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStickersRoute = AdminStickersRouteImport.update({
+  id: '/stickers',
+  path: '/stickers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSystemRoute = AdminSystemRouteImport.update({
+  id: '/system',
+  path: '/system',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const DevSecureAuthTestRoute = DevSecureAuthTestRouteImport.update({
+  id: '/dev/secure-auth-test',
+  path: '/dev/secure-auth-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SocialSectionRoute = SocialSectionRouteImport.update({
+  id: '/social/$section',
+  path: '/social/$section',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFaviconRoute = ApiPublicFaviconRouteImport.update({
+  id: '/api/public/favicon',
+  path: '/api/public/favicon',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRuntimeRoute = ApiPublicRuntimeRouteImport.update({
+  id: '/api/public/runtime',
+  path: '/api/public/runtime',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatroomDevSecureAuthTestRoute =
+  ChatroomDevSecureAuthTestRouteImport.update({
+    id: '/chatroom_/dev/secure-auth-test',
+    path: '/chatroom/dev/secure-auth-test',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/chatroom': typeof ChatroomRoute
+  '/games': typeof GamesRoute
+  '/install': typeof InstallRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/admin/chat-settings': typeof AdminChatSettingsRoute
+  '/admin/chatrooms': typeof AdminChatroomsRoute
+  '/admin/features': typeof AdminFeaturesRoute
+  '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/stickers': typeof AdminStickersRoute
+  '/admin/system': typeof AdminSystemRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/dev/secure-auth-test': typeof DevSecureAuthTestRoute
+  '/social/$section': typeof SocialSectionRoute
+  '/admin/': typeof AdminIndexRoute
+  '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/runtime': typeof ApiPublicRuntimeRoute
+  '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/chatroom': typeof ChatroomRoute
+  '/games': typeof GamesRoute
+  '/install': typeof InstallRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/admin/chat-settings': typeof AdminChatSettingsRoute
+  '/admin/chatrooms': typeof AdminChatroomsRoute
+  '/admin/features': typeof AdminFeaturesRoute
+  '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/stickers': typeof AdminStickersRoute
+  '/admin/system': typeof AdminSystemRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/dev/secure-auth-test': typeof DevSecureAuthTestRoute
+  '/social/$section': typeof SocialSectionRoute
+  '/admin': typeof AdminIndexRoute
+  '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/runtime': typeof ApiPublicRuntimeRoute
+  '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/chatroom': typeof ChatroomRoute
+  '/games': typeof GamesRoute
+  '/install': typeof InstallRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/admin/$section': typeof AdminSectionRoute
+  '/admin/chat-settings': typeof AdminChatSettingsRoute
+  '/admin/chatrooms': typeof AdminChatroomsRoute
+  '/admin/features': typeof AdminFeaturesRoute
+  '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/moderation': typeof AdminModerationRoute
+  '/admin/staff': typeof AdminStaffRoute
+  '/admin/stickers': typeof AdminStickersRoute
+  '/admin/system': typeof AdminSystemRoute
+  '/admin/users': typeof AdminUsersRoute
+  '/dev/secure-auth-test': typeof DevSecureAuthTestRoute
+  '/social/$section': typeof SocialSectionRoute
+  '/admin/': typeof AdminIndexRoute
+  '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/runtime': typeof ApiPublicRuntimeRoute
+  '/chatroom_/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/chatroom'
+    | '/games'
+    | '/install'
+    | '/reset-password'
+    | '/admin/$section'
+    | '/admin/chat-settings'
+    | '/admin/chatrooms'
+    | '/admin/features'
+    | '/admin/integrations'
+    | '/admin/moderation'
+    | '/admin/staff'
+    | '/admin/stickers'
+    | '/admin/system'
+    | '/admin/users'
+    | '/dev/secure-auth-test'
+    | '/social/$section'
+    | '/admin/'
+    | '/api/public/favicon'
+    | '/api/public/runtime'
+    | '/chatroom/dev/secure-auth-test'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/account'
+    | '/chatroom'
+    | '/games'
+    | '/install'
+    | '/reset-password'
+    | '/admin/$section'
+    | '/admin/chat-settings'
+    | '/admin/chatrooms'
+    | '/admin/features'
+    | '/admin/integrations'
+    | '/admin/moderation'
+    | '/admin/staff'
+    | '/admin/stickers'
+    | '/admin/system'
+    | '/admin/users'
+    | '/dev/secure-auth-test'
+    | '/social/$section'
+    | '/admin'
+    | '/api/public/favicon'
+    | '/api/public/runtime'
+    | '/chatroom/dev/secure-auth-test'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/admin'
+    | '/chatroom'
+    | '/games'
+    | '/install'
+    | '/reset-password'
+    | '/admin/$section'
+    | '/admin/chat-settings'
+    | '/admin/chatrooms'
+    | '/admin/features'
+    | '/admin/integrations'
+    | '/admin/moderation'
+    | '/admin/staff'
+    | '/admin/stickers'
+    | '/admin/system'
+    | '/admin/users'
+    | '/dev/secure-auth-test'
+    | '/social/$section'
+    | '/admin/'
+    | '/api/public/favicon'
+    | '/api/public/runtime'
+    | '/chatroom_/dev/secure-auth-test'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  ChatroomRoute: typeof ChatroomRoute
+  GamesRoute: typeof GamesRoute
+  InstallRoute: typeof InstallRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  DevSecureAuthTestRoute: typeof DevSecureAuthTestRoute
+  SocialSectionRoute: typeof SocialSectionRoute
+  ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
+  ApiPublicRuntimeRoute: typeof ApiPublicRuntimeRoute
+  ChatroomDevSecureAuthTestRoute: typeof ChatroomDevSecureAuthTestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +326,206 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chatroom': {
+      id: '/chatroom'
+      path: '/chatroom'
+      fullPath: '/chatroom'
+      preLoaderRoute: typeof ChatroomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games': {
+      id: '/games'
+      path: '/games'
+      fullPath: '/games'
+      preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/install': {
+      id: '/install'
+      path: '/install'
+      fullPath: '/install'
+      preLoaderRoute: typeof InstallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$section': {
+      id: '/admin/$section'
+      path: '/$section'
+      fullPath: '/admin/$section'
+      preLoaderRoute: typeof AdminSectionRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/chat-settings': {
+      id: '/admin/chat-settings'
+      path: '/chat-settings'
+      fullPath: '/admin/chat-settings'
+      preLoaderRoute: typeof AdminChatSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/chatrooms': {
+      id: '/admin/chatrooms'
+      path: '/chatrooms'
+      fullPath: '/admin/chatrooms'
+      preLoaderRoute: typeof AdminChatroomsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/features': {
+      id: '/admin/features'
+      path: '/features'
+      fullPath: '/admin/features'
+      preLoaderRoute: typeof AdminFeaturesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/integrations': {
+      id: '/admin/integrations'
+      path: '/integrations'
+      fullPath: '/admin/integrations'
+      preLoaderRoute: typeof AdminIntegrationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/moderation': {
+      id: '/admin/moderation'
+      path: '/moderation'
+      fullPath: '/admin/moderation'
+      preLoaderRoute: typeof AdminModerationRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/staff': {
+      id: '/admin/staff'
+      path: '/staff'
+      fullPath: '/admin/staff'
+      preLoaderRoute: typeof AdminStaffRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/stickers': {
+      id: '/admin/stickers'
+      path: '/stickers'
+      fullPath: '/admin/stickers'
+      preLoaderRoute: typeof AdminStickersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/system': {
+      id: '/admin/system'
+      path: '/system'
+      fullPath: '/admin/system'
+      preLoaderRoute: typeof AdminSystemRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/dev/secure-auth-test': {
+      id: '/dev/secure-auth-test'
+      path: '/dev/secure-auth-test'
+      fullPath: '/dev/secure-auth-test'
+      preLoaderRoute: typeof DevSecureAuthTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/social/$section': {
+      id: '/social/$section'
+      path: '/social/$section'
+      fullPath: '/social/$section'
+      preLoaderRoute: typeof SocialSectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/favicon': {
+      id: '/api/public/favicon'
+      path: '/api/public/favicon'
+      fullPath: '/api/public/favicon'
+      preLoaderRoute: typeof ApiPublicFaviconRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/runtime': {
+      id: '/api/public/runtime'
+      path: '/api/public/runtime'
+      fullPath: '/api/public/runtime'
+      preLoaderRoute: typeof ApiPublicRuntimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chatroom_/dev/secure-auth-test': {
+      id: '/chatroom_/dev/secure-auth-test'
+      path: '/chatroom/dev/secure-auth-test'
+      fullPath: '/chatroom/dev/secure-auth-test'
+      preLoaderRoute: typeof ChatroomDevSecureAuthTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminSectionRoute: typeof AdminSectionRoute
+  AdminChatSettingsRoute: typeof AdminChatSettingsRoute
+  AdminChatroomsRoute: typeof AdminChatroomsRoute
+  AdminFeaturesRoute: typeof AdminFeaturesRoute
+  AdminIntegrationsRoute: typeof AdminIntegrationsRoute
+  AdminModerationRoute: typeof AdminModerationRoute
+  AdminStaffRoute: typeof AdminStaffRoute
+  AdminStickersRoute: typeof AdminStickersRoute
+  AdminSystemRoute: typeof AdminSystemRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminSectionRoute: AdminSectionRoute,
+  AdminChatSettingsRoute: AdminChatSettingsRoute,
+  AdminChatroomsRoute: AdminChatroomsRoute,
+  AdminFeaturesRoute: AdminFeaturesRoute,
+  AdminIntegrationsRoute: AdminIntegrationsRoute,
+  AdminModerationRoute: AdminModerationRoute,
+  AdminStaffRoute: AdminStaffRoute,
+  AdminStickersRoute: AdminStickersRoute,
+  AdminSystemRoute: AdminSystemRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
+  AdminRoute: AdminRouteWithChildren,
+  ChatroomRoute: ChatroomRoute,
+  GamesRoute: GamesRoute,
+  InstallRoute: InstallRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  DevSecureAuthTestRoute: DevSecureAuthTestRoute,
+  SocialSectionRoute: SocialSectionRoute,
+  ApiPublicFaviconRoute: ApiPublicFaviconRoute,
+  ApiPublicRuntimeRoute: ApiPublicRuntimeRoute,
+  ChatroomDevSecureAuthTestRoute: ChatroomDevSecureAuthTestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

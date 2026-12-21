@@ -1,17 +1,32 @@
+import { getFaviconState } from "@/lib/favicon.functions";
+import { faviconHref } from "@/lib/favicon";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
+  redirect,
   Link,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import chatroomThemesCss from "../components/chat/chatroom-themes.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { ChatAuthState } from "@/components/chat/auth-state";
+import { ChatThemeProvider } from "@/components/chat/chat-theme-context";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import { NotificationFavicon } from "@/components/notifications/notification-favicon";
+import { getThemeBootstrap } from "@/lib/themes.functions";
+import { darkDefaults, resolveTheme, themeArea } from "@/lib/themes";
+import { getPublicSystemRuntime } from "@/lib/system/runtime.functions";
+import { getInstallationStatus } from "@/lib/system/installation.functions";
+import { shouldOpenInstaller } from "@/lib/system/deployment";
+import { SystemRuntimeProvider } from "@/components/admin/system-runtime";
 
 function NotFoundComponent() {
   return (
@@ -74,28 +89,60 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+  beforeLoad: async ({ location }) => {
+    const status = await getInstallationStatus();
+    if (shouldOpenInstaller(status.mode, status.installed, location.pathname))
+      throw redirect({ to: "/install" });
+    return { installationStatus: status };
+  },
+  loader: async ({ context }) => {
+    if (
+      context.installationStatus.mode === "independent" &&
+      !context.installationStatus.installed
+    ) {
+      return {
+        defaults: darkDefaults,
+        available: false,
+        personal: { public: null, application: null },
+        favicon: undefined,
+        systemRuntime: { websocket: null, multiplayer: null, application: null },
+      };
+    }
+    const [theme, favicon, systemRuntime] = await Promise.all([
+      getThemeBootstrap(),
+      getFaviconState(),
+      getPublicSystemRuntime(),
+    ]);
+    return { ...theme, favicon, systemRuntime };
+  },
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Yaarzo" },
+      { name: "description", content: "Yaarzo community chat." },
+      { name: "author", content: "Yaarzo" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      {
+        rel: "stylesheet",
+        href: chatroomThemesCss,
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap",
+      },
+      { rel: "icon", href: faviconHref(loaderData?.favicon), type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -105,8 +152,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const initial = Route.useLoaderData();
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const area = themeArea(path);
+  const theme = resolveTheme(
+    initial?.personal[area] ?? (area === "application" ? initial?.personal.public : null),
+    initial?.defaults[area],
+  );
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${theme} theme-neon`}
+      data-yaarzo-appearance={theme}
+      style={{ colorScheme: theme }}
+    >
       <head>
         <HeadContent />
       </head>
@@ -120,11 +179,28 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const initial = Route.useLoaderData();
+  const { installationStatus } = Route.useRouteContext();
+  if (installationStatus.mode === "independent" && !installationStatus.configured)
+    return (
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+      </QueryClientProvider>
+    );
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <ChatAuthState>
+        <NotificationFavicon href={faviconHref(initial?.favicon)} />
+        <ThemeProvider initial={initial}>
+          <ChatThemeProvider>
+            <SystemRuntimeProvider value={initial.systemRuntime}>
+              <Outlet />
+            </SystemRuntimeProvider>
+          </ChatThemeProvider>
+        </ThemeProvider>
+      </ChatAuthState>
     </QueryClientProvider>
   );
 }

@@ -1,0 +1,21 @@
+# Current tasks
+- Done: portable gateway uses Node 22+ and reproducible npm lockfile; installer/Docker use `npm ci --omit=dev`, and Bun is not required.
+- Done: Bun-free Node 22.24.0/npm 10.9.9 clean install, 29/29 gateway tests, production-only install and real `npm start` health/readiness smoke.
+- Done: isolated upgrade, failed-upgrade auto-restore, manual rollback and uninstall harness; real host services and LIVE infrastructure untouched.
+- External requirement: actual Docker image/container and authorized disposable Linux systemd/Nginx host acceptance; local script harness is not hosted verification.
+- Done: shared endpoint rule includes both developer diagnostic routes; empty independent endpoints fail closed.
+- Done: domain-independent gateway configuration, read-only Admin socket diagnostics, Linux/Docker/systemd package, secret-free downloads and operator guides.
+- Done: clean-package 29 gateway tests; 539 app tests / 86 files; 50 focused checks; fresh TypeScript and changed-web-source lint; systemd and Bash validation; browser safety and ZIP checksums.
+- External requirement: Docker CLI/daemon and authorized disposable Linux host for container startup, installer apply/rollback, service startup and TLS/Nginx acceptance.
+- External requirement: configuration-admin session for authenticated browser Connect/download checks; user-managed Supabase cannot mint a preview session here.
+- External requirement: hosted A/B/C acceptance and isolated Supabase prerequisite; Admin setup prepares/verifies, not remote one-click provisioning.
+- Done: durable recipient-device acknowledgment, authenticated additive SQL draft, bounded receipt snapshots/retries, canonical client-state receipt UI and reconnect replay.
+- Done: per-device room/identity leases across updated gateway and Supabase fallback tabs, explicit leave/typing cleanup, missing-pong expiry and no guessed identity-offline events.
+- Done: persistence-before-ack, post-persistence fanout failure handling and real lost-ack same-ID fallback tests; liveness/dependency readiness remain distinct.
+- Done: 21 gateway tests, 20 focused client tests, 529 application tests, TypeScript, changed-code lint, production build and guest/runtime browser regression.
+- Done: current receipt/presence/recovery/acceptance report, unapplied SQL and refreshed deployment manifest.
+- External requirement: separately authorized isolated Supabase migration and actual PostgREST/JWT acceptance; LIVE SQL remains prohibited.
+- External requirement: VPS source/config inspection and authorized A/B/C browser/socket tests, real suspension/restart/load/privacy checks; no deployment, publish or activation permitted in this task.
+- External verification: existing separate multiplayer live gameplay; service source is outside this workspace.
+- Outside this single-instance scope: multi-replica fanout, new friend-wide notifications, cross-tab native-notification deduplication and legacy uninstrumented-client presence compatibility.
+- Prior independent installation blockers remain isolated customer target/token, private key/owner binding and missing verified schema definitions; unrelated installation SQL was not run.

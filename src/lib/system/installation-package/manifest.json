@@ -1,0 +1,82 @@
+{
+  "formatVersion": 1,
+  "source": "read-only pg_catalog metadata, 2026-12-21",
+  "ready": false,
+  "counts": {
+    "tables": 54,
+    "columns": 369,
+    "enums": 10,
+    "sequences": 1,
+    "constraints": 239,
+    "indexes": 145,
+    "functionsDiscovered": 120,
+    "functionsIncluded": 118,
+    "triggers": 39,
+    "publicPolicies": 47,
+    "storagePolicies": 2,
+    "realtimePoliciesPending": 2
+  },
+  "migrations": [
+    {
+      "id": "0001_tables",
+      "version": 1,
+      "file": "0001_tables.sql",
+      "checksum": "7734530bca759cee42ffb2bbc5c33aab24c9a163724a4a6e60db2476cca76a9c",
+      "dependencies": []
+    },
+    {
+      "id": "0002_functions",
+      "version": 2,
+      "file": "0002_functions.sql",
+      "checksum": "8209b91b940982fc1fdd6b44fa4f5383137009631f43f8d13505f0bb64c87fb9",
+      "dependencies": [
+        "0001_tables"
+      ]
+    },
+    {
+      "id": "0003_constraints_security",
+      "version": 3,
+      "file": "0003_constraints_security.sql",
+      "checksum": "557d2b0052107192b1d46e2ce05345df5f2c2774bf13c1be2b26bd50bfa8e5da",
+      "dependencies": [
+        "0002_functions"
+      ]
+    },
+    {
+      "id": "0004_customer_binding",
+      "version": 4,
+      "file": "0004_customer_binding.sql",
+      "checksum": "dc87e1545acb5297789df52956dc7c86643b7f2c2fa8f2ca0cf81b78fd7fd117",
+      "dependencies": [
+        "0003_constraints_security"
+      ]
+    }
+  ],
+  "unresolved": [
+    "public.social_execute: tool-redacted definition; full safe verified definition required",
+    "public.social_flag: tool-redacted definition; full safe verified definition required",
+    "public.yaarzo_admin_catalog: static source RPC absent from LIVE",
+    "public.yaarzo_save_admin_catalog: static source RPC absent from LIVE",
+    "public.yaarzo_set_global_role: static source RPC absent from LIVE",
+    "Two realtime.messages policies require authorized platform configuration; no postgres_changes publication tables were found",
+    "Fresh Supabase execution/registration/core functionality and inherited storage policy security audit not verified"
+  ],
+  "platform": {
+    "extensionsRequired": [
+      "pgcrypto",
+      "uuid-ossp"
+    ],
+    "bucket": {
+      "id": "chat-attachments",
+      "public": false,
+      "file_size_limit": 52428800,
+      "allowed_mime_types": [
+        "image/png",
+        "image/jpeg",
+        "image/webp",
+        "image/gif"
+      ]
+    },
+    "publicationTables": []
+  }
+}

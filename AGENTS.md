@@ -28,3 +28,17 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Supabase access is app-owned code in `src/lib/yaarzo-supabase` and `src/lib/system` (never `src/integrations/supabase`, which Lovable Cloud generates), bound to the user-managed Supabase project the archive was built on; source public configuration is retained, and privileged Supabase credentials are supplied only through the server secret `YAARZO_SUPABASE_SERVICE_ROLE_KEY` because managed prefixes cannot be set manually.
+- Keep `services/chat-gateway` as an external Node service, separate from multiplayer and public gateway consumers; authorize every target/write/fanout with existing Supabase contracts and preserve same-ID Supabase fallback until hosted acceptance, because the web worker cannot host this long-lived service or prove activation from HTTP health.
+- System configuration belongs in `src/lib/system`: verify the caller with `system_is_config_admin` before any privileged read or write, keep secrets AES-GCM encrypted and expose only explicit public runtime fields; production Supabase binding remains hosting-managed to avoid cross-project account/data loss.
+
+- Installation modes and first-run checks live in `src/lib/system`; independent builds use an app-owned Supabase adapter through the exact Vite alias, never generated-file edits or LIVE fallback, because customer credentials must remain isolated. Only explicit public installation booleans may be read without configuration-admin authorization.
+
+- Independent database DDL uses the private scoped Supabase Management API transport in `src/lib/system`, never service-role REST or the LIVE target; packaged SQL must pass checksum/dependency checks and unresolved definitions block execution. Initial-role bootstrap requires a confirmed authenticated user matching the private hosting owner ID and an atomic database lock because public signup is not installation ownership.
+
+- Chat receipt/presence SQL drafts stay under docs/websocket/sql, never auto-applied; authenticated RPCs own durable device receipts and expiring per-tab leases, because socket writes and process-local maps cannot establish recipient receipt or mixed-transport presence.
+
+- Portable gateway releases use environment-only configuration and a separate community-chat installer; Admin probes verify authentication without leases or configuration writes, because buyer hosts and LIVE activation must remain isolated.
+- Portable gateway production installs use Node 22+ and `npm ci --omit=dev` with the committed npm lockfile; Bun is not an installation prerequisite, because buyer hosts need a standard reproducible Node/npm setup.

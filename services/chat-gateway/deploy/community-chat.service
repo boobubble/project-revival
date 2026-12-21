@@ -1,0 +1,22 @@
+[Unit]
+Description=Portable community chat gateway
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=community-chat
+Group=community-chat
+WorkingDirectory=/opt/community-chat/current
+EnvironmentFile=/etc/community-chat.env
+ExecStart=/usr/bin/node /opt/community-chat/current/server-secure.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictSUIDSGID=true
+UMask=0077
+[Install]
+WantedBy=multi-user.target

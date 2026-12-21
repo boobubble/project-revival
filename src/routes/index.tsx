@@ -1,23 +1,39 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { YaarzoLanding } from "@/components/landing/yaarzo-landing";
+import { PublicEntry } from "@/components/chat/public-entry";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Yaarzo — Free Online Chatrooms & Make Friends Online" },
+      {
+        name: "description",
+        content:
+          "Make friends online with Yaarzo: free online chatrooms, group conversations, interest-based communities, poetry and shayari. An Indian chat app for real connections.",
+      },
+      { property: "og:title", content: "Yaarzo — Free Online Chatrooms & Make Friends Online" },
+      {
+        property: "og:description",
+        content:
+          "Find your people with free chatrooms, communities, poetry and meaningful conversations on Yaarzo.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Yaarzo — Free Online Chatrooms & Make Friends Online" },
+      {
+        name: "twitter:description",
+        content:
+          "Find your people with free chatrooms, communities, poetry and meaningful conversations on Yaarzo.",
+      },
+    ],
+  }),
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function HomePage() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <PublicEntry>
+      <YaarzoLanding />
+    </PublicEntry>
   );
 }
