@@ -28,6 +28,7 @@ import {
   type ChatRoom,
 } from "@/lib/chat/chat.functions";
 import { parseDeliveryStates, type DeliveryState } from "@/lib/chat/delivery-state";
+import { devicePresenceRequested } from "@/lib/chat/device-presence";
 import { mergeMessages } from "@/lib/chat/merge-messages";
 import { chatDoorbell, isChatDoorbell } from "@/lib/chat/realtime-events";
 import { postgresMessageId } from "@/lib/chat/postgres-wakeup";
@@ -107,9 +108,10 @@ export function useYaarzoChat() {
   const gatewayEndpoint = runtime.websocket?.url ?? CHAT_GATEWAY_ENDPOINT;
   const gatewayDiagnosticsEnabled =
     Boolean(gatewayEndpoint) && (runtime.websocket?.enabled ?? true);
-  const chatGatewayEnabled = runtime.websocket
-    ? runtime.websocket.enabled && runtime.websocket.chatEnabled === true
-    : import.meta.env["VITE_CHAT_GATEWAY_CHAT_ENABLED"] === "true";
+  const chatGatewayEnabled = devicePresenceRequested(
+    runtime.websocket,
+    import.meta.env["VITE_CHAT_GATEWAY_CHAT_ENABLED"] as string | undefined,
+  );
   const [realtime, setRealtime] = useState(false);
   const [typing, setTyping] = useState(false);
   const [canModerate, setCanModerate] = useState(false);
@@ -302,7 +304,7 @@ export function useYaarzoChat() {
             setTyping(frame["active"] === true);
           } else if (frame["type"] === "presence" && typeof targetRecord["roomId"] === "string") {
             const roomId = targetRecord["roomId"];
-            void beat({ data: { roomId } })
+            void beat({ data: { roomId, devicePresence: chatGatewayEnabled } })
               .then((result) => {
                 if (result?.ok && targetRef.current?.roomId === roomId) setPresence(result.data);
               })
@@ -639,7 +641,9 @@ export function useYaarzoChat() {
     const run = async () => {
       if (!roomId || beating) return;
       beating = true;
-      const r = await beat({ data: { roomId } }).catch(() => null);
+      const r = await beat({ data: { roomId, devicePresence: chatGatewayEnabled } }).catch(
+        () => null,
+      );
       beating = false;
       if (!cancelled && identity === identityRequest.current && r?.ok) setPresence(r.data);
     };
@@ -649,11 +653,12 @@ export function useYaarzoChat() {
       cancelled = true;
       clearInterval(id);
     };
-  }, [key, target?.roomId, target?.conversationId, me.kind, beat, permissions]);
+  }, [key, target?.roomId, target?.conversationId, me.kind, beat, permissions, chatGatewayEnabled]);
 
-  // Register fallback tabs too. Missing draft RPC never disables existing Supabase chat.
+  // Register fallback tabs too, but only while gateway chat is explicitly activated:
+  // with it off (the default) no lease is written and the original presence is used.
   useEffect(() => {
-    if (!userId || !target) return;
+    if (!chatGatewayEnabled || !userId || !target) return;
     const deviceId = crypto.randomUUID();
     const client = supabase as unknown as {
       rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>;
@@ -679,7 +684,7 @@ export function useYaarzoChat() {
       clearInterval(interval);
       void lease(false);
     };
-  }, [userId, target]);
+  }, [chatGatewayEnabled, userId, target]);
 
   useEffect(() => {
     setDeliveryStates({});

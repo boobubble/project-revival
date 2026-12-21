@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { chatErrorMessage } from "./chat-errors";
+import { mergeDevicePresence, type PresenceRow } from "./device-presence";
 import { messageSearchInput, searchAuthorizedHistory, SEARCH_PAGE_SIZE } from "./message-search";
 import { acknowledgeMutation } from "./mutation-ack";
 import { createSendTiming } from "./send-timing";
@@ -560,7 +561,10 @@ export const markChatRead = createServerFn({ method: "POST" })
   });
 
 export const chatHeartbeat = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ roomId: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) =>
+    // devicePresence is absent in requests from earlier builds: they keep the original list.
+    z.object({ roomId: z.string().uuid(), devicePresence: z.boolean().optional() }).parse(d),
+  )
   .handler(async ({ data }): Promise<Result<ChatPresence[]>> => {
     const a = await resolveActor(false);
     if (a.kind === "none") return fail(chatErrorMessage("not_signed_in"));
@@ -583,15 +587,18 @@ export const chatHeartbeat = createServerFn({ method: "POST" })
       }[]
     >("chat_list_presence", { _room_id: data.roomId, _user_id: a.userId, _guest_id: a.guestId });
     if (!r.ok) return friendly(r);
-    // New leases represent every fallback/gateway tab, including cross-room identities.
-    // On an unmigrated target, retain the original presence contract unchanged.
-    if (a.userId) {
-      const scoped = await rpc<typeof r.data>("chat_list_device_presence", {
+    // Per-device leases replace the signed-in part of the list only when the application
+    // asked for them (gateway chat activated) AND the database switch is on. In every other
+    // case, including an unmigrated or switched-off database, the original list is kept.
+    let scopedRows: PresenceRow[] | null = null;
+    if (a.userId && data.devicePresence === true) {
+      const scoped = await rpc<PresenceRow[]>("chat_list_device_presence", {
         _room_id: data.roomId,
         _user_id: a.userId,
       });
-      if (scoped.ok) r.data = [...(r.data ?? []).filter((p) => p.is_guest), ...(scoped.data ?? [])];
+      if (scoped.ok) scopedRows = scoped.data ?? [];
     }
+    r.data = mergeDevicePresence(r.data ?? [], scopedRows);
     return {
       ok: true,
       data: (r.data ?? []).map((p) => ({

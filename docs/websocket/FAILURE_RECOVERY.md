@@ -10,7 +10,7 @@ Fanout failure does not undo committed history. Offline/reconnecting clients rep
 
 ## Migration/recovery procedure — NOT executed on LIVE
 
-Prepared additive SQL: `sql/20261221_delivery_presence.sql`. It creates two new public tables, indexes, timestamp triggers and bounded authenticated receipt/lease/snapshot functions plus a service-only dependency check. No original tables, policies or functions are replaced. No message history or receipt backfill is performed. Explicit service-role grants and RLS are present; direct authenticated table writes are not granted.
+Prepared additive SQL (revision 2, hardened): `sql/20261221_delivery_presence.sql`. Besides the objects below it creates the `chat_device_settings` activation switch, OFF by default; see `DELIVERY_PRESENCE_MIGRATION.md` for the privilege matrix and activation behaviour. It creates two new public tables, indexes, timestamp triggers and bounded authenticated receipt/lease/snapshot functions plus a service-only dependency check. No original tables, policies or functions are replaced. No message history or receipt backfill is performed. Explicit service-role grants and RLS are present; direct authenticated table writes are not granted.
 
 1. On a separately authorized disposable Supabase target, verify original profiles, rooms, messages, read pointers and `chat_private` authorization functions. Compare original RPC signatures to the deployment manifest.
 2. Review and checksum the exact draft; apply its entire BEGIN/COMMIT transaction once. On any error, roll back; do not partially resume or suppress CREATE conflicts.
@@ -18,7 +18,7 @@ Prepared additive SQL: `sql/20261221_delivery_presence.sql`. It creates two new 
 4. Keep production activation OFF; stage an isolated controlled gateway/client without changing LIVE or ports 3001/3002.
 5. Preserve database backup and canonical Supabase fallback as the recovery path.
 
-Rollback before commit is transactional. After commit, prefer disabling the staged gateway/client and retaining the additive tables/receipts; no rollback SQL drops data. A separately reviewed destructive rollback, if ever required, must remove only these new functions/triggers/tables and export receipt records first. Do not drop `chat_messages`, read pointers, attachment objects or original chat policies. No destructive rollback script is supplied for accidental execution.
+Rollback before commit is transactional. After commit, prefer turning both activation switches OFF and retaining the additive tables/receipts: that state behaves like an unmigrated database. A dedicated destructive rollback, `sql/20261221_delivery_presence_rollback.sql`, removes only the new functions, triggers and tables; it permanently deletes stored receipts and leases, refuses to run without an explicit export confirmation or while the database switch is ON, and is transactional. Export procedure and safeguards: `DELIVERY_PRESENCE_MIGRATION.md`. It never drops `chat_messages`, read pointers, attachment objects or original chat policies.
 
 ## Readiness and logs
 

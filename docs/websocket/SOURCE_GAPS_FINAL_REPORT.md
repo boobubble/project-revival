@@ -45,7 +45,7 @@ The imported TanStack app, original Supabase binding, existing chat history/atta
 
 ## 2. Database changes prepared, NOT executed
 
-`docs/websocket/sql/20261221_delivery_presence.sql` creates:
+`docs/websocket/sql/20261221_delivery_presence.sql` (revision 2 adds the `chat_device_settings` activation switch, explicit privilege revocation and a dedicated rollback script; see `DELIVERY_PRESENCE_MIGRATION.md`) creates:
 
 - `chat_device_receipts`: message, recipient user, connection/device-session ID and original received timestamp; unique per message/user/device.
 - `chat_device_presence`: user/device, transport, nullable room and expiring lease.

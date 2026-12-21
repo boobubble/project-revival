@@ -9,7 +9,7 @@ Every item below starts pending unless explicitly labeled local-only. Record rel
 
 Three evidence classes, never interchangeable:
 
-- **Local tests:** gateway `npm test`, 29 scenarios passed (loopback sockets, signed test JWTs, Supabase fixtures); application suite 86 files / 539 tests passed (simulated socket/unit checks). Details: NPM_INSTALLER_TEST_REPORT.md and PORTABLE_GATEWAY_REPORT.md. Earlier counts (13 and 21 gateway tests) are historical.
+- **Local tests:** gateway `npm test`, 34 scenarios passed (29 recorded on Node 22; 5 database scenarios added with SQL revision 2, run on Node 24) (loopback sockets, signed test JWTs, Supabase fixtures); application suite 87 files / 546 tests passed (simulated socket/unit checks). Details: NPM_INSTALLER_TEST_REPORT.md and PORTABLE_GATEWAY_REPORT.md. Earlier counts (13 and 21 gateway tests) are historical.
 - **Disposable fixtures:** embedded PostgreSQL running the prepared SQL; isolated installer upgrade/rollback harness.
 - **Hosted acceptance:** every checkbox below. None is passed by the first two classes.
 
@@ -32,6 +32,7 @@ Three evidence classes, never interchangeable:
 - [ ] Obtain actual VPS source/config/process snapshot and compare deployed bytes to the manifest; no secrets in exported evidence.
 - [ ] Preserve the existing `/opt/yaarzo-ws` installation and `yaarzo-ws.service` unchanged, the port 3001 gateway, `/secure-test`, Supabase fallback and separate multiplayer service; record their baseline behavior.
 - [ ] Inspect 3002 occupancy and choose a separate free loopback test port if necessary. Do not kill/replace existing processes to make space.
+- [ ] Confirm the delivery/presence activation switch (`chat_device_settings.enabled`) is OFF on every target until its own authorization, and that the privilege matrix in `DELIVERY_PRESENCE_MIGRATION.md` holds on the real target.
 - [ ] Validate exact original Supabase binding, supported JWT signing algorithm and required RPC/table access read-only first; no LIVE schema migrations or policy widening. Prepared additive SQL requires separate isolated-target approval.
 - [ ] Verify the package SHA-256, run `sha256sum -c SHA256SUMS`, confirm Node 22+ and npm, and install only with `npm ci --omit=dev` from the unmodified `package-lock.json`.
 - [ ] Validate approved browser origins, source/lockfile hashes, runtime versions, user/file permissions, private environment and dedicated systemd configuration.

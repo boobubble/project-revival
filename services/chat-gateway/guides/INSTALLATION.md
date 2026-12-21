@@ -20,7 +20,7 @@ After extracting the distributable, run commands from `services/chat-gateway/`. 
 
 ## Prerequisites
 - Full Yaarzo application schema and chat RPCs on the installation's own Supabase. This package is not the full app/database installer.
-- The separately reviewed additive receipt/presence SQL in `sql/` is PREPARED ONLY, never automatically executed. It depends on existing chat/profiles tables and functions. Verify grants, RLS and all dependencies on an authorized isolated installation first. Do not run it on Yaarzo LIVE.
+- The separately reviewed additive receipt/presence SQL in `sql/` is PREPARED ONLY, never automatically executed. Applying it activates nothing: its `chat_device_settings.enabled` switch starts OFF and only the database owner can turn it on; until then `/ready` stays 503 and no lease or receipt is written. A guarded rollback script sits beside it. It depends on existing chat/profiles tables and functions. Verify grants, RLS and all dependencies on an authorized isolated installation first. Do not run it on Yaarzo LIVE.
 - Node 22+ and npm, Linux VPS with root/systemd, curl, outbound HTTPS to that Supabase and its JWKS/Auth endpoints. Bun is not required. Keep `package-lock.json` beside `package.json`; production installation uses exactly `npm ci --omit=dev`.
 - A gateway hostname, DNS to the gateway host, valid TLS certificate, Nginx (or equivalent proxy), app origin on its exact allowlist. Keep Node's port loopback-only.
 - Private environment file outside release source, root-owned mode 0600. Fill `.env.example` locally; never put service-role credentials in the browser, repository, download bundle or logs.

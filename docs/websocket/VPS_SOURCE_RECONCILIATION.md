@@ -8,11 +8,11 @@ This document has two parts. **Part 1 is the current source state.** Part 2 is t
 
 ### Verdict: SOURCE READY FOR CONTROLLED VPS TESTING
 
-Single instance only, and only after the prepared additive SQL (`docs/websocket/sql/20261221_delivery_presence.sql`) is applied to a separately authorized **isolated** Supabase target. It is prepared-only and explicitly **not applied to LIVE Supabase**. This verdict is not production readiness, not hosted acceptance and not permission to deploy, publish or activate.
+Single instance only, and only after the prepared additive SQL (`docs/websocket/sql/20261221_delivery_presence.sql`) is applied to a separately authorized **isolated** Supabase target and its activation switch is explicitly turned on there (revision 2 of the SQL is hardened and OFF by default; see `DELIVERY_PRESENCE_MIGRATION.md`). It is prepared-only and explicitly **not applied to LIVE Supabase**. This verdict is not production readiness, not hosted acceptance and not permission to deploy, publish or activate.
 
 ### Evidence boundary
 
-- **Local tests:** the gateway's `npm test` — 29 scenarios, loopback sockets, signed test JWTs, Supabase Auth/authorization/persistence as fixtures. Re-run on 2026-12-21 from a fresh extraction of the package after `npm ci`: 29 passed, 0 failed, 0 skipped (that re-run used Node v24.24.0 / npm 11.21.3; the recorded Node 22.24.0 / npm 10.9.9 clean-install evidence is in `NPM_INSTALLER_TEST_REPORT.md`). Application suite: 86 files, 539 tests passed.
+- **Local tests:** the gateway's `npm test` — 34 scenarios in the current package (29 at the time of this reconciliation, plus 5 database privilege/activation/rollback scenarios added with SQL revision 2), loopback sockets, signed test JWTs, Supabase Auth/authorization/persistence as fixtures. Re-run on 2026-12-21 from a fresh extraction of the package after `npm ci`: 29 passed, 0 failed, 0 skipped (that re-run used Node v24.24.0 / npm 11.21.3; the recorded Node 22.24.0 / npm 10.9.9 clean-install evidence is in `NPM_INSTALLER_TEST_REPORT.md`). Application suite: 86 files, 539 tests passed.
 - **Disposable fixtures:** embedded PGlite PostgreSQL executing the exact SQL draft and the delivery adapter; isolated installer upgrade/rollback harness.
 - **Hosted acceptance:** none. Actual VPS bytes, processes, ports, Nginx and environment remain uninspected; the VPS facts in Part 2 are user-supplied. No authorized A/B/C sessions were available.
 

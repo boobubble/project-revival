@@ -38,6 +38,7 @@ use the editor.
 
 - Independent database DDL uses the private scoped Supabase Management API transport in `src/lib/system`, never service-role REST or the LIVE target; packaged SQL must pass checksum/dependency checks and unresolved definitions block execution. Initial-role bootstrap requires a confirmed authenticated user matching the private hosting owner ID and an atomic database lock because public signup is not installation ownership.
 
+- Device leases and device-presence reads run only when both the database-owner switch `chat_device_settings.enabled` and the app's gateway chat activation are on (`src/lib/chat/device-presence.ts`); the SQL functions must stay inert or fail (never return empty) while off, because applying a migration must not change presence for existing or cached clients.
 - Chat receipt/presence SQL drafts stay under docs/websocket/sql, never auto-applied; authenticated RPCs own durable device receipts and expiring per-tab leases, because socket writes and process-local maps cannot establish recipient receipt or mixed-transport presence.
 
 - Portable gateway releases use environment-only configuration and a separate community-chat installer; Admin probes verify authentication without leases or configuration writes, because buyer hosts and LIVE activation must remain isolated.

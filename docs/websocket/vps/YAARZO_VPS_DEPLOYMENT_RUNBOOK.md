@@ -22,7 +22,7 @@ Every command in sections 7 to 9 is for a later, separately authorized operator 
 
 Evidence behind these instructions, kept distinct:
 
-- **Local rehearsal (this workspace, disposable folder, placeholder credentials, Node 24.24.0 / npm 11.21.3 — not the Node 22 target):** package checksum and all 32 `SHA256SUMS` entries verified; the seven runtime files installed with `npm ci --omit=dev`; environment template rejected while empty and accepted once filled; gateway bound to `127.0.0.1:3012`; `/health` 200; `/ready` 503 against an unreachable placeholder database; WebSocket upgrade 101 for the allowed origin, 403 for a wrong origin or wrong path; clean stop on SIGTERM; logs contained only `gateway_started` / `gateway_stopping`.
+- **Local rehearsal (this workspace, disposable folder, placeholder credentials, Node 24.24.0 / npm 11.21.3 — not the Node 22 target):** package checksum and all `SHA256SUMS` entries verified (rehearsed with the previous package revision, whose seven runtime files are byte-identical to this one); the seven runtime files installed with `npm ci --omit=dev`; environment template rejected while empty and accepted once filled; gateway bound to `127.0.0.1:3012`; `/health` 200; `/ready` 503 against an unreachable placeholder database; WebSocket upgrade 101 for the allowed origin, 403 for a wrong origin or wrong path; clean stop on SIGTERM; logs contained only `gateway_started` / `gateway_stopping`.
 - **Local Nginx rehearsal (nginx 1.30.9, plain HTTP, stand-in upstreams):** `nginx -t` passed with the snippet included; `/`, `/health`, `/secure-test` and `/socket.io/` still reached their stand-in upstreams; `/chat-health`, `/chat-ready` and the `/chat` upgrade reached the new gateway; removing the include line restored the previous routing.
 - **Read-only checks of real systems (no writes):** public `https://ws.yaarzo.com/health` returns `{"status":"ok","service":"yaarzo-ws"}`; `/chat`, `/chat-health` and `/chat-ready` currently return 404 there; the Supabase project publishes one ES256 signing key in its JWKS; a catalogue query on the database (section 10).
 - **Not verified:** anything on the VPS itself — real Nginx file, real ports, Node version and path, systemd behaviour, TLS, the 3002 process, multiplayer routes. Step A in section 7 collects this before anything is changed.
@@ -31,7 +31,7 @@ Evidence behind these instructions, kept distinct:
 
 | Setting | Value | Reason |
 |---|---|---|
-| Release | `portable-chat-gateway.zip`, SHA-256 `56f177562e8ab6e731eb3a4c0e081d328dd4c035e9f9db0b47a406ba4f76c75b` | Latest reconciled npm-compatible package; unchanged by this task |
+| Release | `portable-chat-gateway.zip`, SHA-256 `84b6191aff56ebf48de7bc710f830a618555dfe60278ffcd7211e389f5e500e5` | Latest reconciled npm-compatible package (revision 2: hardened SQL, rollback script and database tests; the seven runtime files are unchanged) |
 | Install directory | `/opt/yaarzo-chat` | Dedicated; `/opt/yaarzo-ws` is never touched |
 | Service | `yaarzo-chat.service`, user and group `yaarzo-chat` | Dedicated; `yaarzo-ws.service` is never touched |
 | Bind | `127.0.0.1:3012` | Dedicated loopback port. 3001 is `yaarzo-ws`; 3002 is reported as the existing secure-test process, so the package default 3002 is **not** used |
@@ -49,7 +49,7 @@ Operator inputs to transfer to the VPS (4 files):
 
 | File | Source | SHA-256 |
 |---|---|---|
-| `portable-chat-gateway.zip` | release | `56f177562e8ab6e731eb3a4c0e081d328dd4c035e9f9db0b47a406ba4f76c75b` |
+| `portable-chat-gateway.zip` | release | `84b6191aff56ebf48de7bc710f830a618555dfe60278ffcd7211e389f5e500e5` |
 | `yaarzo-chat.env.template` | `docs/websocket/vps/` | `47e76bbc852c613dfcbe0f531249fb8b6d2e2471778bda250c5963258790d85b` |
 | `nginx-yaarzo-chat.conf` | `docs/websocket/vps/` | `9ef25a071c38ab5964989f3dd83183b170184c396cb0cd17ad49038b9e63b7da` |
 | `YAARZO_VPS_DEPLOYMENT_RUNBOOK.md` | `docs/websocket/vps/` | listed in the release `SHA256SUMS` |
@@ -188,12 +188,12 @@ Copy the four operator input files to `/root/yaarzo-chat-stage/` over SSH (`scp`
 ```sh
 cd /root/yaarzo-chat-stage
 sha256sum -c - <<'SUMS'
-56f177562e8ab6e731eb3a4c0e081d328dd4c035e9f9db0b47a406ba4f76c75b  portable-chat-gateway.zip
+84b6191aff56ebf48de7bc710f830a618555dfe60278ffcd7211e389f5e500e5  portable-chat-gateway.zip
 47e76bbc852c613dfcbe0f531249fb8b6d2e2471778bda250c5963258790d85b  yaarzo-chat.env.template
 9ef25a071c38ab5964989f3dd83183b170184c396cb0cd17ad49038b9e63b7da  nginx-yaarzo-chat.conf
 SUMS
 unzip -q portable-chat-gateway.zip -d pkg
-( cd pkg && sha256sum -c SHA256SUMS )        # all 32 lines must end in OK
+( cd pkg && sha256sum -c SHA256SUMS )        # all 33 lines must end in OK
 ```
 
 ### Step C — Install the gateway files
@@ -271,7 +271,7 @@ curl -s https://ws.yaarzo.com/health                       # still service "yaar
 Expected:
 
 - `/health` → `{"status":"ok","service":"chat-gateway","protocol":3} [200]`. Liveness only.
-- `/ready` → **`[503]` with `"ready":false`** while the delivery/presence SQL is absent from the database the gateway points at (section 10). This is the expected result against the LIVE project today and is not an installation fault. `[200]` with `"ready":true` appears only when that prerequisite exists; even then `"acceptanceVerified"` is always `false`.
+- `/ready` → **`[503]` with `"ready":false`** while the delivery/presence SQL is absent from the database the gateway points at, or present with its activation switch OFF (section 10). This is the expected result against the LIVE project today and is not an installation fault. `[200]` with `"ready":true` appears only when that prerequisite exists; even then `"acceptanceVerified"` is always `false`.
 - Journal: `{"event":"gateway_started","service":"chat-gateway"}` and nothing containing a key, token or user identity.
 
 ### 8.2 Public, after step F
@@ -340,12 +340,13 @@ Read-only catalogue check of the existing Yaarzo database on 2026-12-21 (no row 
 | `chat_gateway_dependencies` (read by `/ready`) | **No** | — |
 | `chat_device_received`, `chat_delivery_state`, `chat_device_lease`, `chat_list_device_presence`, `chat_device_touch` | **No** | — |
 | Tables `chat_device_receipts`, `chat_device_presence` | **No** | — |
+| `chat_device_settings` and `chat_device_enabled` (added by revision 2 of the draft) | Not checked on LIVE; repeat the name check before any production run | — |
 
-The missing objects are exactly what the draft `docs/websocket/sql/20261221_delivery_presence.sql` (SHA-256 `d899f969f5372e7a9ba1a99cfad9e9307b5710b2a486d9e4a1460246768f7cb7`) would create. That draft was **not** executed against LIVE, is not executed by any command in this runbook, and must not be, until separately authorized after it has passed on an isolated database.
+The missing objects are exactly what the draft `docs/websocket/sql/20261221_delivery_presence.sql` (SHA-256 `177803c06a4c6a0863cb3e23646dfaed1ab843c9acb0cf043567afd3c6ec3b15`) would create. That draft was **not** executed against LIVE, is not executed by any command in this runbook, and must not be, until separately authorized after it has passed on an isolated database.
 
 Consequences while it is absent on the database the gateway points at:
 
-- `/ready` returns 503.
+- `/ready` returns 503. It also returns 503 after the draft is applied, until the database owner turns the activation switch on (`chat_device_settings.enabled`, OFF by default): applying the draft activates nothing. Privilege matrix, activation and rollback are in `DELIVERY_PRESENCE_MIGRATION.md`; the rollback script is `sql/20261221_delivery_presence_rollback.sql`.
 - Device receipts and per-device presence calls fail, so the gateway must not carry member chat.
 - The existing seven functions and six tables need no change. No other database change is a prerequisite.
 
