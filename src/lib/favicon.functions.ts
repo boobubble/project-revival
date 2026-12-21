@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { requireSupabaseAuth } from "@/lib/yaarzo-supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { base64ToBytes, faviconUploadSchema } from "./favicon";
 
 export const getFaviconState = createServerFn({ method: "GET" }).handler(async () => {

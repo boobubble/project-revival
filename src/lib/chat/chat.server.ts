@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 
-import { supabaseAdmin } from "@/lib/yaarzo-supabase/client.server";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 export const GUEST_COOKIE = "yz_guest";
 

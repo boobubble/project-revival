@@ -24,7 +24,7 @@ The decision is based on implemented recipient acknowledgments, authenticated du
 - `docs/websocket/sql/20261221_delivery_presence.sql`
 - `roadmap.md`
 - `services/chat-gateway/README.md`
-- `services/chat-gateway/bun.lock`
+- `services/chat-gateway/bun.lock` (historical: since removed; the package and source tree now carry `package-lock.json` only)
 - `services/chat-gateway/database.test.js`
 - `services/chat-gateway/delivery.js`
 - `services/chat-gateway/package.json`

@@ -1,7 +1,7 @@
 import { webcrypto } from "node:crypto";
 import { describe, expect, it, vi, afterEach, beforeAll } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/yaarzo-supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 import {
   credentialSchema,
   projectReference,
@@ -25,7 +25,7 @@ import {
   approvedEndpoint,
 } from "@/lib/system/validation.server";
 const mock = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn() }));
-vi.mock("@/lib/yaarzo-supabase/client.server", () => ({ supabaseAdmin: mock }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: mock }));
 import {
   requireConfigurationAdmin,
   commit,

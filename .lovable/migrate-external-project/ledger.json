@@ -1,18 +1,96 @@
 {
   "source": "code-archive: yaarzo-full-source-2026-12-21.zip",
   "capabilities": [
-    {"capability": "code", "source": "archive (TanStack Start app, 419 files)", "outcome": "Import app, tests, docs and chat-gateway service unchanged", "status": "in_progress", "next_action": "Build, tests and browser check"},
-    {"capability": "schema", "source": "user-managed Supabase project; full definition in src/lib/system/installation-package (54 tables)", "outcome": "Undecided: keep existing database or move to Lovable Cloud", "status": "awaiting_user_decision", "next_action": "User answers the database question"},
-    {"capability": "records", "source": "user-managed Supabase project; no export in archive", "outcome": "Undecided, follows the database decision", "status": "awaiting_user_decision", "next_action": "If moving: request per-table CSV/JSON exports"},
-    {"capability": "auth identities", "source": "Supabase Auth on the existing project (email/password, social login)", "outcome": "Undecided, follows the database decision", "status": "awaiting_user_decision", "next_action": "If moving: request user export (IDs and emails) and build first-login verification"},
-    {"capability": "authorization", "source": "RLS, user_roles, system_config_admins, system_is_config_admin", "outcome": "Preserve role checks as imported", "status": "pending", "next_action": "Verify with a signed-in admin after the database decision"},
-    {"capability": "uploaded file bytes", "source": "Supabase Storage (chat attachments, branding)", "outcome": "Undecided, follows the database decision", "status": "awaiting_user_decision", "next_action": "If moving: copy storage objects"},
-    {"capability": "external providers", "source": "chat gateway (services/chat-gateway, hosted by user), multiplayer server (socket.io, source not in archive)", "outcome": "Preserve external services and their URLs", "status": "pending", "next_action": "Verify connection once sign-in is available"},
-    {"capability": "public endpoints", "source": "src/routes/api/public/favicon.ts, runtime.ts", "outcome": "Preserve", "status": "pending", "next_action": "Verify responses in preview"},
-    {"capability": "callbacks/webhooks", "source": "none detected beyond auth redirects", "outcome": "Auth redirect URLs change with the new address", "status": "pending", "next_action": "Record under cutover"},
-    {"capability": "schedules", "source": "LOVABLE_CRON_SECRET referenced in system configuration", "outcome": "Inspect call sites", "status": "pending", "next_action": "Confirm whether a scheduled job exists"},
-    {"capability": "secrets", "source": "env names only: YAARZO_SUPABASE_SERVICE_ROLE_KEY, APP_CONFIG_ENCRYPTION_KEY, CHAT_GATEWAY_TICKET_SECRET, YAARZO_INSTALL_OWNER_USER_ID, YAARZO_INSTALLATION_*", "outcome": "Request through the secure secret form when verification is ready", "status": "pending", "next_action": "Depends on the database decision"},
-    {"capability": "cutover", "source": "previous published address and gateway allowed origins", "outcome": "Not started", "status": "pending", "next_action": "Publish and update allowed origins/redirects after verification"},
-    {"capability": "verification", "source": "vitest suite, build, browser", "outcome": "Run after import", "status": "pending", "next_action": "Run tests and browser check"}
+    {
+      "capability": "code",
+      "source": "archive (TanStack Start app, 419 files)",
+      "outcome": "Imported unchanged except services/chat-gateway/bun.lock (stale, superseded by package-lock.json) and supabase/migrations history",
+      "status": "verified",
+      "next_action": "539 app tests, build OK, home page in browser"
+    },
+    {
+      "capability": "schema",
+      "source": "user-managed Supabase project; full definition in src/lib/system/installation-package (54 tables)",
+      "outcome": "Keep existing user-managed Supabase project (user decision); project connected",
+      "status": "accepted",
+      "next_action": "None; no schema change"
+    },
+    {
+      "capability": "records",
+      "source": "user-managed Supabase project; no export in archive",
+      "outcome": "Remain in the existing project (user decision)",
+      "status": "accepted",
+      "next_action": "None"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Supabase Auth on the existing project (email/password, social login)",
+      "outcome": "Remain in existing Supabase Auth (user decision)",
+      "status": "pending",
+      "next_action": "Verify a real sign-in in preview; preview address may need adding to the project's auth redirect URLs"
+    },
+    {
+      "capability": "authorization",
+      "source": "RLS, user_roles, system_config_admins, system_is_config_admin",
+      "outcome": "Preserve role checks as imported",
+      "status": "pending",
+      "next_action": "Verify with a signed-in admin after the database decision"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Supabase Storage (chat attachments, branding)",
+      "outcome": "Remain in existing storage (user decision)",
+      "status": "accepted",
+      "next_action": "None"
+    },
+    {
+      "capability": "external providers",
+      "source": "chat gateway (services/chat-gateway, hosted by user), multiplayer server (socket.io, source not in archive)",
+      "outcome": "Preserve external services and their URLs",
+      "status": "pending",
+      "next_action": "Verify connection once sign-in is available"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "src/routes/api/public/favicon.ts, runtime.ts",
+      "outcome": "Preserve",
+      "status": "pending",
+      "next_action": "Verify responses in preview"
+    },
+    {
+      "capability": "callbacks/webhooks",
+      "source": "none detected beyond auth redirects",
+      "outcome": "Auth redirect URLs change with the new address",
+      "status": "pending",
+      "next_action": "Record under cutover"
+    },
+    {
+      "capability": "schedules",
+      "source": "LOVABLE_CRON_SECRET referenced in system configuration",
+      "outcome": "Inspect call sites",
+      "status": "verified absent",
+      "next_action": "LOVABLE_CRON_SECRET is only reported as a status flag; no scheduled job in source"
+    },
+    {
+      "capability": "secrets",
+      "source": "env names only: YAARZO_SUPABASE_SERVICE_ROLE_KEY, APP_CONFIG_ENCRYPTION_KEY, CHAT_GATEWAY_TICKET_SECRET, YAARZO_INSTALL_OWNER_USER_ID, YAARZO_INSTALLATION_*",
+      "outcome": "Service role key comes from the connected project; APP_CONFIG_ENCRYPTION_KEY requested through the secure form; CHAT_GATEWAY_TICKET_SECRET not needed while guest gateway access is disabled",
+      "status": "pending",
+      "next_action": "User supplies the two values; other YAARZO_INSTALLATION_* values are only for independent installs"
+    },
+    {
+      "capability": "cutover",
+      "source": "previous published address and gateway allowed origins",
+      "outcome": "Not started",
+      "status": "pending",
+      "next_action": "Publish and update allowed origins/redirects after verification"
+    },
+    {
+      "capability": "verification",
+      "source": "vitest suite, build, browser",
+      "outcome": "Run after import",
+      "status": "pending",
+      "next_action": "Run tests and browser check"
+    }
   ]
 }

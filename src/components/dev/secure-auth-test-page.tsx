@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { useSystemRuntime } from "@/components/admin/system-runtime";
 import { CHAT_GATEWAY_ENDPOINT } from "@/lib/chat/gateway";
 import { useChatAuthState } from "@/components/chat/auth-state";

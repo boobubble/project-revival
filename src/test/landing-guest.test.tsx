@@ -24,7 +24,7 @@ vi.mock("@/components/chat/chat-context", () => ({
   ChatProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   useChat: () => ({ me: state.me, meLoaded: true, joinAsGuest: state.join }),
 }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { signInWithPassword: state.signin, signUp: state.signup } },
 }));
 import { YaarzoLanding } from "@/components/landing/yaarzo-landing";

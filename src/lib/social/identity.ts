@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { useChatAuthState } from "@/components/chat/auth-state";
 export function useSocialIdentity(enabled = true) {
   const { revision } = useChatAuthState();

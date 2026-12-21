@@ -6,7 +6,7 @@ import type { EndpointSettings } from "@/lib/system/contracts";
 const mocks = vi.hoisted(() => ({ check: vi.fn(), session: vi.fn(), probe: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/system/websocket-setup.functions", () => ({ checkWebSocketSetup: mocks.check }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: mocks.session } },
 }));
 vi.mock("@/lib/system/websocket-setup", async (importOriginal) => ({

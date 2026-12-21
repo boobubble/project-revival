@@ -13,7 +13,7 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, ...rest }: { children: React.ReactNode }) => <a {...rest}>{children}</a>,
 }));
 vi.mock("@/lib/social/identity", () => ({ useSocialIdentity: () => ({ id: null, revision: 0 }) }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({ supabase: { auth: { signUp: mock.signup } } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signUp: mock.signup } } }));
 vi.mock("@/lib/system/migration.functions", () => ({
   inspectCustomerDatabase: mock.inspect,
   installCustomerDatabase: mock.install,

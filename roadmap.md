@@ -1,6 +1,7 @@
 # Current tasks
-- Waiting on user: where members and data live (keep existing Supabase project vs move to Lovable Cloud). Schema, records, accounts, storage and secrets work is held until answered.
-- After the answer: request the private keys through the secure secret form (keep), or enable Cloud, recreate schema and request data/user exports (move).
-- Verify signed-in flows (chat, social, games, admin) once sign-in is possible in preview.
-- Cutover: publish, then update auth redirect URLs and chat gateway allowed origins for the new address.
-- Earlier project notes and external requirements: docs/previous-roadmap.md. Ledger: .lovable/migrate-external-project/ledger.json.
+- Decided: keep the existing Supabase project (connected). No move to Lovable Cloud.
+- Waiting on user: APP_CONFIG_ENCRYPTION_KEY (same value as the previous hosting) through the secure secret form; CHAT_GATEWAY_TICKET_SECRET only if guest gateway access is ever enabled; the glossy logo image file.
+- Not yet checked: signed-in flows (chat, social, games, admin) in preview; needs a real account sign-in.
+- Cutover: publish, then add the new address to Supabase auth redirect URLs and to the chat gateway's allowed origins.
+- WebSocket release documents synchronized with the npm package; release ZIP in Files. Hosted acceptance, isolated-Supabase SQL and VPS work remain external and unauthorized here.
+- Earlier project notes: docs/previous-roadmap.md. Ledger: .lovable/migrate-external-project/ledger.json.

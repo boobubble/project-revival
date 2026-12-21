@@ -1,35 +1,60 @@
 # Source-to-VPS deployment manifest
 
-Date: 2026-12-21 UTC. Previous baseline revision: `6d2b1e5095780b06ae4febcd737b092843478b37`. Updated byte fingerprints below cover the portable gateway revision. **Prepared manifest only; not deployed.**
+Date: 2026-12-21 UTC. Regenerated from the exact current npm package `portable-chat-gateway.zip`. **Prepared manifest only; not deployed.**
 Current verdict: **SOURCE READY FOR CONTROLLED VPS TESTING**, single instance and only after the isolated additive-SQL prerequisite. Not production acceptance. Hosted acceptance: **BLOCKED BY EXTERNAL REQUIREMENT**.
 
-## Exact file set (SHA-256 over original file bytes)
+## Release identity
 
-Source root: `services/chat-gateway/`. Future runtime destination: `/opt/yaarzo-chat/`, separate from existing `/opt/yaarzo-ws/`. Preserve subdirectories.
+- Package: `portable-chat-gateway.zip` (served by the app at `/downloads/portable-chat-gateway.zip`).
+- Package SHA-256: `56f177562e8ab6e731eb3a4c0e081d328dd4c035e9f9db0b47a406ba4f76c75b`.
+- The package's own `SHA256SUMS` lists 32 entries. On regeneration every entry was checked three ways: archived bytes, the `SHA256SUMS` line, and the same file in the source tree. All 32 agree.
+- The source is identified by these content hashes. The earlier baseline revision `6d2b1e5095780b06ae4febcd737b092843478b37` belongs to `VPS_SOURCE_RECONCILIATION.md` (historical part) and does not identify this package.
+
+## Exact package file set (SHA-256 over the archived file bytes)
+
+Paths are relative to `services/chat-gateway/` inside the package. Future Yaarzo runtime destination: `/opt/yaarzo-chat/`, separate from the existing `/opt/yaarzo-ws/`, which stays untouched. The portable installer instead uses `/opt/community-chat/` with `community-chat.service`. Do not mix the two roots/units. Preserve subdirectories.
 
 | Relative file | Requirement | SHA-256 |
 |---|---|---|
 | `server-secure.js` | Runtime entrypoint | `1a03a026a7fb04ecc8ae5381dc76a11f243aab41c5cdd650f820cb7d571335a3` |
-| `authentication.js` | Runtime JWT/account verifier | `5af0bbe71fd5e6ff4e96f16ec8e7b554710d7bed7c1b179ec498783e8209a577` |
+| `configuration.js` | Runtime environment-only configuration | `b284765a53bb6b7acb6c089a852740df237bcddd1e2287352b0f75de19ed56a1` |
+| `authentication.js` | Runtime JWT/account verifier (`jwks` or `auth-server` mode) | `5af0bbe71fd5e6ff4e96f16ec8e7b554710d7bed7c1b179ec498783e8209a577` |
 | `protocol.js` | Runtime authorization/persistence adapter | `e6a88ca4cbf9c70cc0178c5dba3253435aa9dca20ccd726da3634bcee110874b` |
-| `package.json` | Node >=22 runtime dependency declarations/start/test scripts | `aba0e72cefc74766fa18fe3ea37b45a7d39103babd40aa7c9661970b0a207875` |
-| `package-lock.json` | Reproducible npm dependency resolution and integrity | `9ad53c72f45484ee83c3a4593455e4f5e22ba2c0191b50e73dfacb2dadf781cd` |
-| `deploy/nginx-chat.conf` | Additive proxy template; not installed | `e3540ed7c0bf983c97fbac731e732bcb6295e78120f3fdbb2aef54cac99ad4b9` |
-| `deploy/yaarzo-chat.service` | Dedicated supervisor template; not installed | `5b8b05d913a623da1b6039a08f85709080e40b89d9b3a0eb36655f298c1e5a11` |
-| `README.md` | Operator reference | `02fb6ecb64f11331df5e900975db28dfeaee00fea48b9c434a5cbca076f24203` |
+| `delivery.js` | Runtime durable receipt/lease adapter | `a51de9de34fd904b510132f2956de2be17d5c2c6d7a64c459dfe329021d4e74b` |
+| `package.json` | Node >=22 dependency declarations, `npm start` / `npm test` | `aba0e72cefc74766fa18fe3ea37b45a7d39103babd40aa7c9661970b0a207875` |
+| `package-lock.json` | Reproducible npm resolution and integrity (lockfileVersion 3) | `9ad53c72f45484ee83c3a4593455e4f5e22ba2c0191b50e73dfacb2dadf781cd` |
 | `protocol.d.ts` | Types/reference; not imported at runtime | `53e9c6b0877ab9a2c00095c90642cf2dab403d7615d54e54d49d30ef7c1e8ada` |
+| `.env.example` | Secret-free environment template | `38d73889722ac3b5f5a081c566c10812160d72212cc3572329cb67e2b672e757` |
+| `.dockerignore` | Docker build exclusions | `111dace7b6a2645a6caa0e256aff5d760e4cbe399a4ec875242c20df3626f053` |
+| `Dockerfile` | Prepared `node:22-alpine` image using `npm ci --omit=dev`; not startup-tested | `295c6d454023a2c7922682465f8652789bc259faec78f9abc174eea3810501d4` |
+| `compose.yaml` | Prepared restricted Compose file; not startup-tested | `0378f6150c8b94501f6724dc0856f50335b2cbfd53a80bd5611fa1af1ec1cf37` |
+| `deploy/nginx-chat.conf` | Additive proxy template; not installed | `e3540ed7c0bf983c97fbac731e732bcb6295e78120f3fdbb2aef54cac99ad4b9` |
+| `deploy/yaarzo-chat.service` | Yaarzo-specific supervisor template; not installed | `5b8b05d913a623da1b6039a08f85709080e40b89d9b3a0eb36655f298c1e5a11` |
+| `deploy/community-chat.service` | Portable supervisor template; not installed | `9ae43d358083950553f579ac6ef78fa3e254f9a766bf49a7e5725886413e5016` |
+| `scripts/configure.mjs` | Configuration/Nginx snippet generator | `a4aa78936d1a56176d96dfd7a91aa5700460ac971f9201722943a454515a7754` |
+| `scripts/install.sh` | Opt-in Linux installer (`npm ci --omit=dev`); not run on any host | `688f3a114d859303bccf455bcdde1970af82a39adc021620c106582f006c2905` |
+| `scripts/rollback.sh` | Manual rollback; not run on any host | `e5211116bf6394ffb5dceabf1e4578b96f594f80001ce53b67b5dc4b773934fe` |
+| `scripts/uninstall.sh` | Uninstall of the NEW service only; not run on any host | `b1b76bcf9b13a93b14d1036773c8742364c134bdc52ac5a88453dea6073a4532` |
+| `README.md` | Operator reference | `02fb6ecb64f11331df5e900975db28dfeaee00fea48b9c434a5cbca076f24203` |
+| `guides/INSTALLATION.md` | Operator guide | `4e707d0e791e5ae18b9372bdc25a3dedf5d5e489e32dfff84ab67a3ae115dfa4` |
+| `guides/UPGRADE.md` | Operator guide | `f274d3007463889d3c102ab10ed892e1ba9f5516347931ba7b4f7ff07817a01c` |
+| `guides/ROLLBACK_UNINSTALL.md` | Operator guide | `304544c168e955591223279dc65d1d1f1de1a963cddd0d0757d6b84d7b4d6526` |
+| `guides/SECURITY.md` | Operator guide | `4729cd42ee276ed56ddeab779d52e60c6551232f9e95629dd2503f40b2603b7e` |
+| `guides/TROUBLESHOOTING.md` | Operator guide | `bcac55eb2e6fae366f0ed09737d861e7a9a7ad79b6f1c7d8ea11653ee4651bd2` |
 | `authentication.test.js` | Local validation only | `4e1a367dde474350e02f5db25234e1370d5a21965f44692a78340f63a6d4b85c` |
+| `configuration.test.js` | Local validation only | `f6a6ecb55f17fd09d8bddc492c77d7d5cb534b2a262aed389d4c5b065901b0d0` |
 | `protocol.test.js` | Local validation only | `ea7a798b4948ac15ef270e481d0d19dda995a3b8fc44d7107d17abb21f3546a6` |
-| `server.test.js` | Local socket validation only | `be2439af0643b5ec4be514e49b0f8ab32b97ab70b6cc09bf4c3ece0153a94a51` |
+| `server.test.js` | Local loopback-socket validation only | `be2439af0643b5ec4be514e49b0f8ab32b97ab70b6cc09bf4c3ece0153a94a51` |
+| `database.test.js` | Disposable embedded PostgreSQL validation; dev dependency only | `6838989132443c453148b35d605b146bdab39d21b10abc8a373ab9b9ac1ff01e` |
 
-### Additional gateway payload
+Package entries outside `services/chat-gateway/`:
 
-| Relative file | Requirement | SHA-256 |
+| Package path | Requirement | SHA-256 |
 |---|---|---|
-| `delivery.js` | Authenticated durable receipt/lease adapter | `a51de9de34fd904b510132f2956de2be17d5c2c6d7a64c459dfe329021d4e74b` |
-| `database.test.js` | Disposable PostgreSQL validation; dev dependency only | `6838989132443c453148b35d605b146bdab39d21b10abc8a373ab9b9ac1ff01e` |
+| `docs/websocket/sql/20261221_delivery_presence.sql` | Prepared additive SQL; NOT applied to LIVE; path kept for the test fixture | `d899f969f5372e7a9ba1a99cfad9e9307b5710b2a486d9e4a1460246768f7cb7` |
+| `REPORT.md` | Copy of `docs/websocket/NPM_INSTALLER_TEST_REPORT.md` | `321554a8a6cf3791407b7fd120ffb643732649672652f39992975f4b85024e82` |
 
-Minimum runtime payload is the entrypoint, configuration module, authentication module, protocol module, delivery module, package and lockfile. Templates are separate operator installation inputs; tests/reference may accompany a controlled release. Do not ship `.env`, credentials, repository metadata, web bundles or prebuilt `node_modules`. Verify hashes before and after transfer. Portable distribution is prepared separately; no VPS transfer or deployment occurred.
+Minimum runtime payload: `server-secure.js`, `configuration.js`, `authentication.js`, `protocol.js`, `delivery.js`, `package.json` and `package-lock.json`. The package contains no `bun.lock`, no `.env`, no credentials, no repository metadata, no web bundle and no prebuilt `node_modules`; do not add any. Templates are separate operator installation inputs; tests/reference may accompany a controlled release. Verify hashes before and after transfer. No VPS transfer or deployment occurred.
 
 ### Related web source fingerprints (NOT Node service payload)
 
@@ -41,8 +66,18 @@ Minimum runtime payload is the entrypoint, configuration module, authentication 
 | `src/lib/chat/chat.functions.ts` | `188203a4b08d8d9056f84e8ffbfd8e5785a15ce8c685a84196c267edd9c336e4` |
 | `src/lib/system/configuration.server.ts` | `d921dc58740b046c3e271bfa847da345d0a2d1c9f20cf55a1d4ad404f9c720c2` |
 | `src/components/admin/gateway-verification.tsx` | `029e453265f3e1597a5dc65fd7b00bfa5fe91877fc5d283e613f9deef1157758` |
+| `src/components/admin/websocket-setup.tsx` | `752a7f14d7ce0168230d4ab5e7c462978bffd05999a3a769d979340dacc54338` |
+| `src/lib/system/websocket-setup.ts` | `1aee0f3b6eb4f698bf469884d71e5ddbfca3e2080d05f4d2088f210a0e989847` |
+| `src/lib/system/websocket-setup.functions.ts` | `0aa23b0eea05faa282a41dcb3e242e55e5a478d1a26258cbc80cf1daf7f2303c` |
 
 Web source is recorded for compatibility only. It must stay in the existing TanStack app and must NOT be copied into the Node service or published/activated by this task. Other imported web modules remain part of the normal application build; this table is not a standalone web release inventory.
+
+## Installation workflow (verified npm path only)
+
+1. Node 22+ and npm on the gateway host; confirm `/usr/bin/node` is that Node.
+2. Verify the package SHA-256 above, extract, and run `sha256sum -c SHA256SUMS` in the extracted root.
+3. Development/verification checkout: `npm ci`, then `npm test` (29 scenarios). Production release directory: `npm ci --omit=dev` with the unmodified `package-lock.json`.
+4. Start with `npm start` (`node server-secure.js`) under the dedicated service. The portable installer `scripts/install.sh --apply` performs step 3's production install itself; it was not run on any host.
 
 ## Dependencies and runtime
 
@@ -52,9 +87,9 @@ Web source is recorded for compatibility only. It must stay in the existing TanS
 | `jose` | `^6.1.0` | `6.3.1` |
 | `ws` | `^8.18.3` | `8.23.4` |
 
-Locked transitive dependencies: Supabase auth/functions/postgrest/realtime/storage packages `2.120.1`, `@supabase/phoenix` `0.4.5`, `iceberg-js` `0.8.1`, `tslib` `2.8.1`. Optional peers are recorded in the npm lockfile; no optional native peer is required by this source. Use `npm ci --omit=dev` for production, not fresh unconstrained dependency resolution. Bun is not required. Clean-install verification used Node `v22.24.0` and npm `10.9.9` with Bun absent from PATH; VPS tools were not inspected. Validate the actual Node executable and global Web Crypto support before deployment.
+Locked transitive dependencies: Supabase auth/functions/postgrest/realtime/storage packages `2.120.1`, `@supabase/phoenix` `0.4.5`, `iceberg-js` `0.8.1`, `tslib` `2.8.1`. Optional peers are recorded in the npm lockfile; no optional native peer is required by this source. Use `npm ci --omit=dev` for production, not fresh unconstrained dependency resolution; `npm ci` then `npm test` for a development checkout. Node 22+ and npm are the only installation prerequisites. Recorded clean-install verification used Node `v22.24.0` and npm `10.9.9` (see `NPM_INSTALLER_TEST_REPORT.md`); VPS tools were not inspected. Validate the actual Node executable and global Web Crypto support before deployment.
 
-From `/opt/yaarzo-chat`, startup command is `node server-secure.js` (equivalent package command: `npm start`). Dedicated service template uses `/usr/bin/node /opt/yaarzo-chat/server-secure.js`. No transpilation/web build is needed for the gateway. See `NPM_INSTALLER_TEST_REPORT.md` for the 29-scenario clean-install, startup and isolated upgrade/rollback evidence.
+From `/opt/yaarzo-chat`, startup command is `node server-secure.js` (equivalent package command: `npm start`). Dedicated service template uses `/usr/bin/node /opt/yaarzo-chat/server-secure.js`. No transpilation/web build is needed for the gateway. See `NPM_INSTALLER_TEST_REPORT.md` for the 29-scenario clean-install, startup and isolated upgrade/rollback evidence. Those are local/disposable-fixture results, not hosted acceptance.
 
 ## Environment contract
 
@@ -70,6 +105,7 @@ All settings belong in a private environment file, never chat, repository, clien
 | `PORT` | Default `3002`; inspect current occupancy; use a free loopback port for parallel test deployment and update every upstream consistently |
 | `CHAT_PATH` | Default `/chat`; exact upgrade path plus trailing slash accepted; `/secure-test` compatibility also accepted by server |
 | `CHAT_GUESTS_VERIFIED` | Leave absent/false; do not enable before separate hosted guest acceptance |
+| `CHAT_AUTH_MODE` | Optional; `jwks` (default, ES256/RS256 via project JWKS) or `auth-server` (legacy symmetric tokens verified online by Supabase Auth). Any other value fails startup |
 | `CHAT_GATEWAY_TICKET_SECRET` | Optional for registered-user startup; only needed with separately verified guests, at least 32 characters and matching private app signing secret |
 
 Do not set `VITE_CHAT_GATEWAY_CHAT_ENABLED=true`, override runtime `chatEnabled` or remove admin activation guards during reconciliation or deployment preparation.
@@ -101,19 +137,8 @@ Actual VPS source hashes; Nginx TLS locations/upstreams; 3002 owner and free por
 
 Prepared SQL `docs/websocket/sql/20261221_delivery_presence.sql` is unapplied to LIVE. Controlled testing requires a separately authorized isolated Supabase target with original chat contracts and this additive schema. PGlite 0.6.3 is declared only as a gateway development/test dependency and is not needed for production runtime. See SOURCE_GAPS_FINAL_REPORT.md for the current evidence boundary.
 
-## Portable additions (not installed on VPS)
+## Evidence classes (keep distinct)
 
-| Repository path | SHA-256 |
-|---|---|
-| `services/chat-gateway/configuration.js` | `b284765a53bb6b7acb6c089a852740df237bcddd1e2287352b0f75de19ed56a1` |
-| `services/chat-gateway/Dockerfile` | `295c6d454023a2c7922682465f8652789bc259faec78f9abc174eea3810501d4` |
-| `services/chat-gateway/compose.yaml` | `0378f6150c8b94501f6724dc0856f50335b2cbfd53a80bd5611fa1af1ec1cf37` |
-| `services/chat-gateway/deploy/community-chat.service` | `9ae43d358083950553f579ac6ef78fa3e254f9a766bf49a7e5725886413e5016` |
-| `services/chat-gateway/scripts/configure.mjs` | `a4aa78936d1a56176d96dfd7a91aa5700460ac971f9201722943a454515a7754` |
-| `services/chat-gateway/scripts/install.sh` | `688f3a114d859303bccf455bcdde1970af82a39adc021620c106582f006c2905` |
-| `services/chat-gateway/configuration.test.js` | `f6a6ecb55f17fd09d8bddc492c77d7d5cb534b2a262aed389d4c5b065901b0d0` |
-| `services/chat-gateway/scripts/rollback.sh` | `e5211116bf6394ffb5dceabf1e4578b96f594f80001ce53b67b5dc4b773934fe` |
-| `services/chat-gateway/scripts/uninstall.sh` | `b1b76bcf9b13a93b14d1036773c8742364c134bdc52ac5a88453dea6073a4532` |
-| `src/components/admin/websocket-setup.tsx` | `752a7f14d7ce0168230d4ab5e7c462978bffd05999a3a769d979340dacc54338` |
-| `src/lib/system/websocket-setup.ts` | `1aee0f3b6eb4f698bf469884d71e5ddbfca3e2080d05f4d2088f210a0e989847` |
-| `src/lib/system/websocket-setup.functions.ts` | `0aa23b0eea05faa282a41dcb3e242e55e5a478d1a26258cbc80cf1daf7f2303c` |
+- **Local tests:** gateway `npm test` (29) and the application suite; loopback sockets, signed test JWTs, Supabase responses are fixtures.
+- **Disposable fixtures:** embedded PGlite PostgreSQL executing the prepared SQL; isolated installer upgrade/rollback harness. Nothing durable, nothing hosted.
+- **Hosted acceptance:** real VPS, Nginx/TLS, isolated Supabase with the additive SQL, authorized A/B/C accounts. **None executed.**

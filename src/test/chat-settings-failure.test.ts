@@ -25,7 +25,7 @@ vi.mock("@tanstack/react-start", () => ({
   },
 }));
 vi.mock("@tanstack/react-start/server", () => ({ deleteCookie: vi.fn(), setCookie: vi.fn() }));
-vi.mock("@/lib/yaarzo-supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/lib/chat/chat.server", () => ({
   GUEST_COOKIE: "guest",
   fail: vi.fn(),

@@ -18,7 +18,7 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/components/chat/auth-state", () => ({
   useChatAuthState: () => ({ revision: mock.revision }),
 }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: { getSession: mock.session },
     realtime: { setAuth: mock.setAuth },

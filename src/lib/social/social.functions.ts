@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { requireSupabaseAuth } from "@/lib/yaarzo-supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { actionSchema, pageInputSchema } from "./contracts";
 export const getSocialPage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import {
   checkSocialLoginInitiation,
   getSocialLoginAvailability,

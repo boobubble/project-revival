@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/lib/yaarzo-supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export type AdminRow = {
   id: string;
   name: string;
@@ -48,7 +48,7 @@ export const getAdminWorkspace = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "private, no-store");
     const { requirePlatformAdmin } = await import("./social.server");
     await requirePlatformAdmin(context.supabase);
-    const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const result: AdminWorkspaceData = {
       ready: true,
       message: null,
@@ -236,7 +236,7 @@ export const adminAction = createServerFn({ method: "POST" })
       z.object({ saved: z.literal(true) }).parse(result.data);
       return { ok: true };
     }
-    const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (data.action === "resolve-report") {
       const r = await supabaseAdmin.rpc("chat_resolve_report", {
         _actor: context.userId,

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { requireSupabaseAuth } from "@/lib/yaarzo-supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getBrandingAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 
 /** Shared email account actions; each returns a message to show, or null on success. */
 export async function signInWithEmail(email: string, password: string): Promise<string | null> {

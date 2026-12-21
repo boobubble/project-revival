@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, setResponseHeader } from "@tanstack/react-start/server";
-import { requireSupabaseAuth } from "@/lib/yaarzo-supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { themeDefaultsSchema, themeSchema, validTheme, themeConfigKeys } from "./themes";
 export const getThemeBootstrap = createServerFn({ method: "GET" }).handler(async () => {
   setResponseHeader("Cache-Control", "private, no-store");
@@ -59,7 +59,7 @@ export const saveAdminThemeDefaults = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "private, no-store");
     const { requirePlatformAdmin } = await import("./social/social.server");
     await requirePlatformAdmin(context.supabase);
-    const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const saved = await supabaseAdmin.from("social_configuration").upsert(
       [
         { key: themeConfigKeys.public, value: data.public === "light", updated_by: context.userId },

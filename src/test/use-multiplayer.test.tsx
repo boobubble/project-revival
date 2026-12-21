@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
     disconnect: () => void;
   }[],
 }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: { getSession: async () => ({ data: { session: { access_token: "test-token" } } }) },
   },

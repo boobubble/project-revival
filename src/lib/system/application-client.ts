@@ -1,7 +1,7 @@
 // App-owned adapter; generated Supabase files remain untouched.
 import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/yaarzo-supabase/types";
-import { brokeredPreviewStorage } from "@/lib/yaarzo-supabase/previewAuthStorage";
+import type { Database } from "@/integrations/supabase/types";
+import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
 import { resolveDeployment } from "./deployment";
 function createApplicationClient() {
   const config = resolveDeployment({

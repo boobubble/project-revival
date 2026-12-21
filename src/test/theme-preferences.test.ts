@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/yaarzo-supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 const mock = vi.hoisted(() => ({
   from: vi.fn(),
   read: vi.fn(),
@@ -8,7 +8,7 @@ const mock = vi.hoisted(() => ({
   update: vi.fn(),
   eq: vi.fn(),
 }));
-vi.mock("@/lib/yaarzo-supabase/client.server", () => ({ supabaseAdmin: { from: mock.from } }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mock.from } }));
 import { mergeVerifiedUserPreferences } from "@/lib/themes.server";
 beforeEach(() => {
   vi.clearAllMocks();

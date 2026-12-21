@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@/lib/yaarzo-supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import {
   DEFAULT_SUPABASE_URL,
   PROTECTED_PROJECT,
@@ -21,7 +21,7 @@ export async function requireConfigurationAdmin(client: SupabaseClient<Database>
     throw new Error("Configuration super-administrator access is required.");
 }
 async function admin() {
-  return (await import("@/lib/yaarzo-supabase/client.server")).supabaseAdmin;
+  return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 }
 function ensure(error: unknown) {
   if (error)

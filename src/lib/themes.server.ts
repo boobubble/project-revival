@@ -1,9 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@/lib/yaarzo-supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 import { defaultsFromRows, darkDefaults, mergePreferences, themeConfigKeys } from "./themes";
 export async function readThemeDefaults() {
   try {
-    const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("social_configuration")
       .select("key,value")
@@ -22,7 +22,7 @@ export async function mergeVerifiedUserPreferences(
   const restricted = await client.rpc("social_caller_banned");
   if (restricted.error || restricted.data !== false)
     throw new Error("Settings cannot be saved for this account.");
-  const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   for (let attempt = 0; attempt < 3; attempt++) {
     const current = await supabaseAdmin
       .from("social_preferences")

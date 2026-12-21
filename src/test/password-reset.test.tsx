@@ -16,7 +16,7 @@ vi.mock("@/components/chat/auth-state", () => ({
     callbackError: false,
   }),
 }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: { getUser: state.getUser, updateUser: state.updateUser, signOut: state.signOut },
   },

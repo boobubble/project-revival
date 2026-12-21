@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { acceptGameRoom } from "./recovery";
 import type { Socket } from "socket.io-client";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { roomSchema, replySchema, type GameRoom, type GameReply } from "./contracts";
 import { useSystemRuntime } from "@/components/admin/system-runtime";
 export function useMultiplayer(id: string | null | undefined, revision: number, resumeId?: string) {

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { deleteCookie, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/lib/yaarzo-supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { chatErrorMessage } from "./chat-errors";
 import { messageSearchInput, searchAuthorizedHistory, SEARCH_PAGE_SIZE } from "./message-search";
 import { acknowledgeMutation } from "./mutation-ack";

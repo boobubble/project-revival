@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/yaarzo-supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 import {
   configureCompetitionRewards,
   finalizeCompetition,

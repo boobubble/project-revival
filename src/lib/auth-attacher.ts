@@ -1,6 +1,6 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { resolveDeployment } from "./system/deployment";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 
 export const attachSupabaseAuth = createMiddleware({ type: "function" }).client(
   async ({ next }) => {

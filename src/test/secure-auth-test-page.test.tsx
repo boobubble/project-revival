@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({ revision: 0, getSession: vi.fn() }));
 vi.mock("@/components/chat/auth-state", () => ({
   useChatAuthState: () => ({ revision: mocks.revision }),
 }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: {
       getSession: mocks.getSession.mockImplementation(async () => ({

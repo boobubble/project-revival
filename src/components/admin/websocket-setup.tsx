@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { checkWebSocketSetup } from "@/lib/system/websocket-setup.functions";
 import { gatewayEnvironment, probeGateway, suggestGateway } from "@/lib/system/websocket-setup";

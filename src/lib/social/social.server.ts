@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/yaarzo-supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { loadVisibleXp } from "./xp.server";
 import {

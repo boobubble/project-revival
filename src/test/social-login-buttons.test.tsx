@@ -6,7 +6,7 @@ vi.mock("@/lib/social-login.functions", () => ({
   getSocialLoginAvailability: mock.load,
   checkSocialLoginInitiation: mock.check,
 }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { signInWithOAuth: mock.oauth } },
 }));
 import { SocialLoginButtons } from "@/components/chat/social-login-buttons";

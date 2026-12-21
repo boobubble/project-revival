@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { NOTIFICATIONS_CHANGED } from "@/lib/notifications/notification-state";
 import { useServerFn } from "@tanstack/react-start";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import {
   chatHeartbeat,
   getChatMe,

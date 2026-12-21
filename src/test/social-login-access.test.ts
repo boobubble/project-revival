@@ -13,7 +13,7 @@ vi.mock("@tanstack/react-start", () => ({
   },
 }));
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }));
-vi.mock("@/lib/yaarzo-supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/lib/social-login.server", () => ({ readProviderAvailability: mock.read }));
 import { getAdminSocialLogin } from "@/lib/social-login.functions";
 const call = getAdminSocialLogin as unknown as (input: {

@@ -8,7 +8,7 @@ import {
 } from "./favicon";
 
 async function admin() {
-  return (await import("@/lib/yaarzo-supabase/client.server")).supabaseAdmin;
+  return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 }
 
 /** Fails closed to the built-in icon when settings cannot be read. */

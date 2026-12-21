@@ -1,0 +1,20 @@
+{
+  "name": "yaarzo-chat-gateway",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server-secure.js",
+    "test": "node --test *.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "jose": "^6.1.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

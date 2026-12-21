@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "@tanstack/react-router";
-import { supabase } from "@/lib/yaarzo-supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { useChatAuthState } from "./auth-state";
 
 /** Public entry redirect only; private handlers retain their own authorization. */

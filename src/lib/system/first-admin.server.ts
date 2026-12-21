@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/yaarzo-supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 import { authorizeInitialOwner } from "./first-admin";
 import { installationTransport, inspectMigrationTarget } from "./migration.server";
 import { sqlLiteral, ledgerSetupSql } from "./migration-engine";

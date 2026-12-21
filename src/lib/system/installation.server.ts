@@ -25,7 +25,7 @@ export async function publicInstallationStatus(): Promise<InstallationStatus> {
     !!process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!configured) return { mode, installed: false, configured: false, available: false };
   try {
-    const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("system_runtime_settings")
       .select("value")
@@ -41,7 +41,7 @@ export async function inspectInstallation(): Promise<InstallationReport> {
   const mode = deploymentMode(process.env["YAARZO_INSTALLATION_MODE"]);
   const state = await loadConfiguration();
   const connection = await testSavedConnection();
-  const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const schemaResult = await supabaseAdmin.rpc("system_schema_readiness");
   const schema = schemaResult.data as {
     tables?: { name: string; rls: boolean; indexes: number }[];

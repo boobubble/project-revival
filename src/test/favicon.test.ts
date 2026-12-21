@@ -16,8 +16,8 @@ vi.mock("@tanstack/react-start", () => ({
   },
 }));
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }));
-vi.mock("@/lib/yaarzo-supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
-vi.mock("@/lib/yaarzo-supabase/client.server", () => ({
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     storage: { from: () => storage },
     from: () => ({

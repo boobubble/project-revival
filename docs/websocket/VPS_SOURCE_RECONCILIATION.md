@@ -1,22 +1,69 @@
-# Historical VPS source reconciliation
+# VPS source reconciliation
 
-This is the previous baseline, not the current source verdict. See SOURCE_GAPS_FINAL_REPORT.md for subsequent receipt/presence work and local verification. No VPS inspection is implied.
+Date: 2026-12-21 UTC. Synchronized with the current npm package `portable-chat-gateway.zip` (SHA-256 in `VPS_DEPLOYMENT_MANIFEST.md`). No VPS inspection, deployment or LIVE change is implied anywhere in this document.
 
-Date: 2026-12-21 UTC. Inspected source revision: `6d2b1e5095780b06ae4febcd737b092843478b37`.
+This document has two parts. **Part 1 is the current source state.** Part 2 is the earlier baseline reconciliation, kept only as historical context; where the two disagree, Part 1 holds.
 
-## Verdict: SOURCE INCOMPLETE
+## Part 1 — Current source state
+
+### Verdict: SOURCE READY FOR CONTROLLED VPS TESTING
+
+Single instance only, and only after the prepared additive SQL (`docs/websocket/sql/20261221_delivery_presence.sql`) is applied to a separately authorized **isolated** Supabase target. It is prepared-only and explicitly **not applied to LIVE Supabase**. This verdict is not production readiness, not hosted acceptance and not permission to deploy, publish or activate.
+
+### Evidence boundary
+
+- **Local tests:** the gateway's `npm test` — 29 scenarios, loopback sockets, signed test JWTs, Supabase Auth/authorization/persistence as fixtures. Re-run on 2026-12-21 from a fresh extraction of the package after `npm ci`: 29 passed, 0 failed, 0 skipped (that re-run used Node v24.24.0 / npm 11.21.3; the recorded Node 22.24.0 / npm 10.9.9 clean-install evidence is in `NPM_INSTALLER_TEST_REPORT.md`). Application suite: 86 files, 539 tests passed.
+- **Disposable fixtures:** embedded PGlite PostgreSQL executing the exact SQL draft and the delivery adapter; isolated installer upgrade/rollback harness.
+- **Hosted acceptance:** none. Actual VPS bytes, processes, ports, Nginx and environment remain uninspected; the VPS facts in Part 2 are user-supplied. No authorized A/B/C sessions were available.
+
+### Current implementation map
+
+| Responsibility | Current source / mechanism |
+|---|---|
+| Node entrypoint | `server-secure.js`; protocol 3; `/health` liveness, `/ready` dependency check via `chat_gateway_dependencies`, always `acceptanceVerified:false` |
+| Configuration | `configuration.js`: environment only — bind host/port, HTTPS Supabase origin, exact allowed origins, `CHAT_PATH`, `CHAT_AUTH_MODE`; fails closed on invalid or missing values; no domain or project ID embedded |
+| Account verification | `authentication.js`: `jwks` mode (ES256/RS256 through the project JWKS) or `auth-server` mode (legacy symmetric tokens verified online by Supabase Auth); identity checks and online `auth.getUser` in both |
+| Authorization / persistence | `protocol.js`: target parsing, authorization, recipient filtering, persistence before acknowledgment through the existing chat RPCs |
+| Delivery receipts | `delivery.js` plus the `device_received` command: durable per-device recipient acknowledgment through authenticated RPCs. The earlier socket-write `dm.message.delivered` frame is no longer emitted |
+| Presence | Per-device, expiring room leases across gateway and Supabase-fallback tabs; explicit leave releases the room lease while the identity stays online; missing-pong expiry |
+| Admin diagnostic | Read-only protocol-3 probe: authenticates without creating a lease, writing a message or changing configuration |
+| Packaging | Node 22+, `package-lock.json`, `npm ci --omit=dev`; Dockerfile/Compose, `community-chat.service`, configure/install/rollback/uninstall scripts and five guides. No `bun.lock` in the package or the source tree |
+| Activation controls | Unchanged: Admin refuses `chatEnabled:true`; production chat delivery stays OFF |
+
+### Status of the baseline's findings
+
+| Baseline finding (Part 2) | Current status |
+|---|---|
+| Delivery receipts partial, not durable | Implemented in source (recipient acknowledgment, durable state, replay, client UI). Depends on the prepared SQL; verified only against local fixtures |
+| Edge 1: room leave / cross-room presence | Addressed by per-device leases; local scenarios cover same-room tabs, cross-room identities, explicit leave, room-to-DM switch and mixed fallback leases. Hosted behaviour unverified |
+| Edge 2: persistence before fanout failure, lost acknowledgment | Persistence-before-ack and post-persistence fanout failure handling implemented; lost-ack same-ID fallback covered locally. Real RPC idempotency unverified |
+| Edge 3: readiness too minimal | `/ready` now checks prepared schema/RPC dependencies. Still not feature acceptance |
+| Edge 4: process-local maps, single instance | **Still true.** No multi-replica fanout or shared presence |
+| Edge 5: ES256/RS256 only | `auth-server` mode now covers legacy symmetric tokens. The real project's signing algorithm is still unconfirmed |
+| Edge 6: guests disabled | **Still true**; guest authentication is hard-disabled in this source |
+| Hardcoded configuration on the VPS (supplied) | Source is environment-only. The VPS itself is uninspected |
+
+### Still external
+
+Actual VPS source/config comparison; isolated Supabase with the additive SQL and real PostgREST/JWT behaviour; hosted A/B/C room/DM privacy, receipts, reconnect, restart and load; Docker image/container start; systemd/Nginx/TLS on an authorized disposable host. The existing `/opt/yaarzo-ws` installation, `yaarzo-ws.service`, port 3001 consumers, `/secure-test` and the multiplayer service are untouched and must stay so until a separately authorized cutover.
+
+## Part 2 — Historical baseline (context only)
+
+Everything below describes the earlier source at revision `6d2b1e5095780b06ae4febcd737b092843478b37`. It is retained to show what was found then. It is **not** the current verdict, its capability table is superseded by Part 1, and its test counts are the counts of that time.
+
+### Verdict at that baseline: SOURCE INCOMPLETE (superseded by Part 1)
 
 The repository contains an implemented authenticated room/DM gateway, not the described `NOT_IMPLEMENTED` stub. It is a candidate for an isolated, controlled VPS test deployment of the core protocol, not a complete production-ready implementation of every requested semantic. Durable delivery receipts are absent; presence edge cases and hosted end-to-end behavior require resolution/acceptance. No deployment, application publication, activation, production SQL or LIVE data change was performed in this reconciliation.
 
 External deployment/acceptance is also blocked by uninspected VPS configuration and unavailable authorized account sessions. This does not mean the repository lacks room/DM handlers.
 
-## Evidence boundary
+### Evidence boundary (historical)
 
 - The uploaded task reports `/opt/yaarzo-ws/server-secure.js` returns `NOT_IMPLEMENTED — Event handling is not enabled yet`, existing gateway port 3001, secure gateway port 3002, Nginx `/secure-test`, no dedicated secure systemd service, hardcoded configuration and stale source.
 - These are **user-supplied VPS findings**, not observations from an SSH session. No VPS file, process, environment or Nginx config was obtained in this task. Consequently, no byte-for-byte VPS diff or deployed hash match is claimed.
 - Repository files below were read directly this turn. Local tests were rerun. No LIVE database query or write was needed for this source reconciliation.
 
-## Exact implementation map
+### Exact implementation map (historical)
 
 | Responsibility | Current source / mechanism |
 |---|---|
@@ -35,7 +82,7 @@ External deployment/acceptance is also blocked by uninspected VPS configuration 
 | Legacy diagnostic connection | `src/lib/chat/gateway.ts`: authentication only; it is NOT the complete chat transport; default endpoint remains `/secure-test` |
 | Activation controls | `src/lib/system/configuration.server.ts` refuses `chatEnabled:true`; `gateway-verification.tsx` labels hosted checks unverified; client checks runtime `enabled && chatEnabled`, otherwise build flag when no runtime config |
 
-## Comparison with supplied VPS description
+### Comparison with supplied VPS description (historical)
 
 | Supplied VPS state | Repository state | Reconciliation action for a future authorized deployment |
 |---|---|---|
@@ -46,7 +93,7 @@ External deployment/acceptance is also blocked by uninspected VPS configuration 
 | Existing `/secure-test` | Server accepts `/secure-test` and `/chat`; prepared Nginx snippet adds `/chat` | Preserve existing route/upstream until explicitly authorized cutover; use isolated additive test route |
 | No dedicated service | `deploy/yaarzo-chat.service` template exists | Inspect user/path/Node binary and install only under later authorization |
 
-## Capability verification and remaining work
+### Capability verification and remaining work (historical)
 
 | Requirement | Source conclusion | Verification limit / missing item |
 |---|---|---|
@@ -60,7 +107,7 @@ External deployment/acceptance is also blocked by uninspected VPS configuration 
 | Multi-tab presence/cleanup | Implemented basic session accounting | Local same-target final-tab cleanup passes; room-leave/cross-room edge below is incomplete; mixed Supabase/gateway sessions and graceful service restart unverified |
 | Reconnect / Supabase fallback | Implemented fresh credentials, rejoin, history recovery and same-ID fallback | 16 focused client tests pass; they do not prove a running browser chat path or end-to-end fallback idempotency |
 
-### Source-visible edge cases, not claimed runtime failures
+#### Source-visible edge cases at that baseline (see Part 1 for current status)
 
 1. `leaveTargetWithPresence` removes a target but `updateRoomPresence(..., "offline")` skips the database offline update whenever ANY identity connection remains, even the leaving connection itself. A room-scoped offline event may therefore differ from the identity-wide database state. The single `lastRoomByIdentity` cannot represent all cross-room device targets. Define expected mixed-tab/mixed-transport semantics and add edge coverage before claiming complete presence.
 2. A send can persist before fanout fails. `persistThenNotify` awaits the callback, so some fanout failures can interrupt the positive acknowledgment. Same-ID fallback must be validated against the actual RPC. The in-memory published-ID cache is not a durable recipient delivery ledger.
@@ -71,11 +118,11 @@ External deployment/acceptance is also blocked by uninspected VPS configuration 
 
 Friend-wide notifications and cross-tab native notification deduplication are outside this reconciliation's core chat scope and remain unimplemented/unverified; existing notification and multiplayer paths must remain untouched.
 
-## Fresh checks this task
+### Checks run at that baseline (historical counts)
 
-- `bun run test -- src/test/gateway-session.test.ts src/test/chat-gateway.test.ts src/test/chat-gateway-ticket.test.ts --maxWorkers=2`: **3 files, 16 tests passed**.
-- `bun run --cwd services/chat-gateway test`: **13 tests passed**. Real loopback sockets and cryptographic test JWTs; Supabase Auth/authorization/persistence are fixtures.
+- Focused application tests (`src/test/gateway-session.test.ts`, `src/test/chat-gateway.test.ts`, `src/test/chat-gateway-ticket.test.ts`, two workers): **3 files, 16 tests passed** at that baseline.
+- Gateway test script in `services/chat-gateway`: **13 tests passed** at that baseline. The current package runs the same script with `npm test` and has 29 scenarios (Part 1). Real loopback sockets and cryptographic test JWTs; Supabase Auth/authorization/persistence are fixtures.
 - No full application suite, hosted chat browser session, VPS deployment or production acceptance was rerun/claimed here. Prior reports remain historical, not fresh evidence.
 - Reported `src/pages/Index.tsx` is absent in this TanStack repository; no stand-in file or second router was created. The attached feature task, not that generated diagnostic, is the reconciliation target.
 
-See `VPS_DEPLOYMENT_MANIFEST.md` for exact files/hashes and `PRODUCTION_ACCEPTANCE_CHECKLIST.md` for release gates.
+The hashes for this baseline are no longer listed anywhere; `VPS_DEPLOYMENT_MANIFEST.md` now records only the current package.

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/lib/yaarzo-supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 import { countByCategory, emptyCounts, type NotificationState } from "./notification-state";
 
 /** Reads the verified caller's own unread notifications, unread direct messages and switches. */
@@ -7,7 +7,7 @@ export async function loadNotificationState(
   client: SupabaseClient<Database>,
   userId: string,
 ): Promise<NotificationState> {
-  const { supabaseAdmin } = await import("@/lib/yaarzo-supabase/client.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [rows, settings, memberships] = await Promise.all([
     client
       .from("social_notifications")

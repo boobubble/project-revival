@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Architecture
-- Supabase access is app-owned code in `src/lib/yaarzo-supabase` and `src/lib/system` (never `src/integrations/supabase`, which Lovable Cloud generates), bound to the user-managed Supabase project the archive was built on; source public configuration is retained, and privileged Supabase credentials are supplied only through the server secret `YAARZO_SUPABASE_SERVICE_ROLE_KEY` because managed prefixes cannot be set manually.
+- Keep the imported TanStack Start app and its existing user-managed Supabase (connected to this project; `src/integrations/supabase` is generated, app-owned access lives in `src/lib/system`); source public configuration is retained, and privileged Supabase credentials come from the connected project's `SUPABASE_SERVICE_ROLE_KEY`, with `YAARZO_SUPABASE_SERVICE_ROLE_KEY` as an optional override, because managed prefixes cannot be set manually.
 - Keep `services/chat-gateway` as an external Node service, separate from multiplayer and public gateway consumers; authorize every target/write/fanout with existing Supabase contracts and preserve same-ID Supabase fallback until hosted acceptance, because the web worker cannot host this long-lived service or prove activation from HTTP health.
 - System configuration belongs in `src/lib/system`: verify the caller with `system_is_config_admin` before any privileged read or write, keep secrets AES-GCM encrypted and expose only explicit public runtime fields; production Supabase binding remains hosting-managed to avoid cross-project account/data loss.
 

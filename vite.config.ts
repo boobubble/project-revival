@@ -30,7 +30,7 @@ export default defineConfig({
     resolve: {
       alias: [
         {
-          find: /^@\/lib\/yaarzo-supabase\/client$/,
+          find: /^@\/integrations\/supabase\/client$/,
           replacement: fileURLToPath(
             new URL("./src/lib/system/application-client.ts", import.meta.url),
           ),

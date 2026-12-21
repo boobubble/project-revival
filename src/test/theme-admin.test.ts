@@ -7,8 +7,8 @@ vi.mock("@tanstack/react-start", () => ({
   },
 }));
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn(), getCookie: vi.fn() }));
-vi.mock("@/lib/yaarzo-supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
-vi.mock("@/lib/yaarzo-supabase/client.server", () => ({ supabaseAdmin: { from: mock.from } }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mock.from } }));
 vi.mock("@/lib/themes.server", () => ({ readThemeDefaults: mock.read }));
 import { saveAdminThemeDefaults } from "@/lib/themes.functions";
 const save = saveAdminThemeDefaults as unknown as (input: {

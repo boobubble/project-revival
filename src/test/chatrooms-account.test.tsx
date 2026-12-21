@@ -16,7 +16,7 @@ vi.mock("@/components/chat/chat-context", () => ({
     signOut: state.logout,
   }),
 }));
-vi.mock("@/lib/yaarzo-supabase/client", () => ({
+vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { signUp: state.signup, signInWithPassword: state.signin } },
 }));
 vi.mock("@/components/chat/chat-tools", () => ({

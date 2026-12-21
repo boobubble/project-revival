@@ -9,7 +9,7 @@ vi.mock("@tanstack/react-start", () => ({
   },
 }));
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }));
-vi.mock("@/lib/yaarzo-supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 import { getBrandingAccess } from "@/lib/branding.functions";
 const call = getBrandingAccess as unknown as (input: {
   context: { supabase: { rpc: ReturnType<typeof vi.fn> } };
