@@ -2,6 +2,8 @@
 
 Date: 2026-12-21. Acceptance: NOT activated on production.
 
+> Historical report: this is the first implementation report. Its counts (13 gateway tests, 83 files / 525 application tests) and its ES256-only wording describe the source at that time. The current package has 29 gateway scenarios run with `npm test`, 86 files / 539 application tests and a second `auth-server` verification mode; see `NPM_INSTALLER_TEST_REPORT.md`, `PORTABLE_GATEWAY_REPORT.md` and `VPS_DEPLOYMENT_MANIFEST.md`. Nothing here is hosted acceptance.
+
 ## Results
 - Production Vite/Nitro build passed. Latest platform TypeScript/build entries passed.
 - Full application suite: 83 files, 525 tests passed (two workers). Existing multiplayer client regression: 2 tests passed; live multiplayer gameplay was not exercised.
