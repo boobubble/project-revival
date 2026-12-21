@@ -116,12 +116,12 @@ No migration payload is part of this manifest. Existing RPC contracts: `chat_lis
 
 ## HTTP health and upgrade routes
 
-- Loopback `GET http://127.0.0.1:<selected-port>/health`: 200 JSON `{"status":"ok","service":"yaarzo-chat-gateway"}`. Liveness only; not proof of Auth or delivery.
+- Loopback `GET http://127.0.0.1:<selected-port>/health`: 200 JSON `{"status":"ok","service":"chat-gateway","protocol":3}` (corrected 2026-12-21 to match `server-secure.js`; an earlier revision of this line named `yaarzo-chat-gateway`). Liveness only; not proof of Auth or delivery.
 - Loopback `/ready`: 200/503 depending on `chat_gateway_dependencies` and shutdown state. JSON includes `protocol:3`, `acceptanceVerified:false`, `guestsEnabled:false` with guests off. Dependency readiness is not complete hosted feature acceptance.
 - Prepared public TLS mappings: `/chat` → same upstream path; `/chat-health` → `/health`; `/chat-ready` → `/ready`. Existing `/secure-test` must remain unchanged until an authorized cutover.
 - Upgrade proxy requires HTTP/1.1, Upgrade and Connection headers, Host and trusted `X-Real-IP`, proxy buffering off and 90-second read/send timeouts. Keep upstream loopback-only; certificate/hostname and exact origin must be tested.
 - Template defines exact `/chat`, not `/chat/`; server accepts both. Do not assume Nginx exposes the trailing-slash variant unless an additive matching location is deliberately provided.
-- If 3002 is occupied, **do not start the template blindly**: inspect owner and choose a separate test port, adjust `PORT` plus all three new proxy upstreams. Keep public root/3001, existing `/secure-test` and every multiplayer/Socket.IO location untouched. Never replace the whole TLS server config.
+- Yaarzo VPS: the dedicated port is `3012` and the route file is `vps/nginx-yaarzo-chat.conf`; see `vps/YAARZO_VPS_DEPLOYMENT_RUNBOOK.md`. For any other host: if 3002 is occupied, **do not start the template blindly**: inspect owner and choose a separate test port, adjust `PORT` plus all three new proxy upstreams. Keep public root/3001, existing `/secure-test` and every multiplayer/Socket.IO location untouched. Never replace the whole TLS server config.
 
 ## Dedicated systemd requirements
 

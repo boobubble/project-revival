@@ -80,7 +80,7 @@ Three evidence classes, never interchangeable:
 
 ## 6. Deployment identity and regression safety
 
-- [ ] Public test health returns `service:yaarzo-chat-gateway`, not an older `yaarzo-ws` service; deployed hashes and upstream PID match the manifest.
+- [ ] Public test health (`/chat-health`) returns `service:chat-gateway` with `protocol:3`, not the older `yaarzo-ws` service, while the existing `/health` still returns `yaarzo-ws`; deployed hashes and upstream PID match the manifest.
 - [ ] `/ready` failures return 503, but 200 is still only minimal reachability and explicitly not acceptance.
 - [ ] Verify TLS, trusted proxy IP handling, correct route/path, origin checks, loopback firewall and dedicated unprivileged supervisor behavior.
 - [ ] Repeat existing port-3001 public flows and `/secure-test` baseline. Verify separate multiplayer actual two-player gameplay/Socket.IO route, not only client unit tests.

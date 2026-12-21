@@ -1,5 +1,7 @@
 # External Node gateway deployment
 
+> Yaarzo VPS: the executable, ordered instructions are in `vps/YAARZO_VPS_DEPLOYMENT_RUNBOOK.md` (dedicated loopback port 3012, `/opt/yaarzo-chat`, `yaarzo-chat.service`). Where this overview mentions port 3002 for Yaarzo, the runbook takes precedence. Still prepared only; nothing deployed.
+
 ## Actual status
 No VPS connection is available in this workspace. Actual Nginx configuration, process supervision, port 3001/3002 state and hosting environment could not be inspected. `services/multiplayer/` and a committed Nginx configuration are not present in this workspace; the existing multiplayer client remains unchanged. No VPS file was overwritten or service restarted. Public `https://ws.yaarzo.com/health` returned HTTP 200 with service `yaarzo-ws`; this does not identify this newly changed service or prove chat authentication. No production gateway or web app was published during this task.
 
