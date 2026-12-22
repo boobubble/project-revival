@@ -3,6 +3,7 @@ vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     const b = {
       middleware: () => b,
+      inputValidator: () => b,
       handler: (h: (i: unknown) => unknown) => (i: unknown) => h(i),
     };
     return b;
@@ -10,6 +11,15 @@ vi.mock("@tanstack/react-start", () => ({
 }));
 vi.mock("@tanstack/react-start/server", () => ({ setResponseHeader: vi.fn() }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+      }),
+    }),
+  },
+}));
 import { getBrandingAccess } from "@/lib/branding.functions";
 const call = getBrandingAccess as unknown as (input: {
   context: { supabase: { rpc: ReturnType<typeof vi.fn> } };
@@ -24,10 +34,14 @@ describe("branding administrator boundary", () => {
     const rpc = vi.fn().mockResolvedValue({ data: true, error: { message: "denied" } });
     await expect(call({ context: { supabase: { rpc } } })).rejects.toThrow("Administrator access");
   });
-  it("allows verified admin previews but never claims saving exists", async () => {
+  it("lets a verified admin preview and save, reporting the built-in logo when none is saved", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
     await expect(call({ context: { supabase: { rpc } } })).resolves.toEqual(
-      expect.objectContaining({ canPreview: true, canSave: false }),
+      expect.objectContaining({
+        canPreview: true,
+        canSave: true,
+        logo: { custom: false, version: 0 },
+      }),
     );
     expect(rpc).toHaveBeenCalledTimes(1);
   });

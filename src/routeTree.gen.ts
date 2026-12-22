@@ -34,6 +34,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DevSecureAuthTestRouteImport } from './routes/dev.secure-auth-test'
 import { Route as SocialSectionRouteImport } from './routes/social.$section'
 import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
+import { Route as ApiPublicLogoRouteImport } from './routes/api/public/logo'
 import { Route as ApiPublicRuntimeRouteImport } from './routes/api/public/runtime'
 import { Route as ChatroomDevSecureAuthTestRouteImport } from './routes/chatroom_.dev.secure-auth-test'
 import { Route as ApiPublicSeoMediaSplatRouteImport } from './routes/api/public/seo-media/$'
@@ -163,6 +164,11 @@ const ApiPublicFaviconRoute = ApiPublicFaviconRouteImport.update({
   path: '/api/public/favicon',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLogoRoute = ApiPublicLogoRouteImport.update({
+  id: '/api/public/logo',
+  path: '/api/public/logo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRuntimeRoute = ApiPublicRuntimeRouteImport.update({
   id: '/api/public/runtime',
   path: '/api/public/runtime',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
   '/api/public/seo-media/$': typeof ApiPublicSeoMediaSplatRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
   '/api/public/seo-media/$': typeof ApiPublicSeoMediaSplatRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom_/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
   '/api/public/seo-media/$': typeof ApiPublicSeoMediaSplatRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/api/public/favicon'
+    | '/api/public/logo'
     | '/api/public/runtime'
     | '/chatroom/dev/secure-auth-test'
     | '/api/public/seo-media/$'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blog'
     | '/api/public/favicon'
+    | '/api/public/logo'
     | '/api/public/runtime'
     | '/chatroom/dev/secure-auth-test'
     | '/api/public/seo-media/$'
@@ -357,6 +368,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/api/public/favicon'
+    | '/api/public/logo'
     | '/api/public/runtime'
     | '/chatroom_/dev/secure-auth-test'
     | '/api/public/seo-media/$'
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   SocialSectionRoute: typeof SocialSectionRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
+  ApiPublicLogoRoute: typeof ApiPublicLogoRoute
   ApiPublicRuntimeRoute: typeof ApiPublicRuntimeRoute
   ChatroomDevSecureAuthTestRoute: typeof ChatroomDevSecureAuthTestRoute
   ApiPublicSeoMediaSplatRoute: typeof ApiPublicSeoMediaSplatRoute
@@ -559,6 +572,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFaviconRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/logo': {
+      id: '/api/public/logo'
+      path: '/api/public/logo'
+      fullPath: '/api/public/logo'
+      preLoaderRoute: typeof ApiPublicLogoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/runtime': {
       id: '/api/public/runtime'
       path: '/api/public/runtime'
@@ -628,6 +648,7 @@ const rootRouteChildren: RootRouteChildren = {
   SocialSectionRoute: SocialSectionRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicFaviconRoute: ApiPublicFaviconRoute,
+  ApiPublicLogoRoute: ApiPublicLogoRoute,
   ApiPublicRuntimeRoute: ApiPublicRuntimeRoute,
   ChatroomDevSecureAuthTestRoute: ChatroomDevSecureAuthTestRoute,
   ApiPublicSeoMediaSplatRoute: ApiPublicSeoMediaSplatRoute,

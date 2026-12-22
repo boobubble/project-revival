@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ImagePlus, RotateCcw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSocialIdentity } from "@/lib/social/identity";
-import { getBrandingAccess } from "@/lib/branding.functions";
+import { getBrandingAccess, resetAdminLogo, saveAdminLogo } from "@/lib/branding.functions";
 import { validateLogo, LOGO_MAX_BYTES } from "@/lib/branding";
+import { bytesToBase64 } from "@/lib/favicon";
 import { BrandLogo } from "./brand-logo";
 import { FaviconSettings } from "./favicon-settings";
 
 export function BrandingSettings() {
   const { id, revision } = useSocialIdentity();
   const access = useServerFn(getBrandingAccess);
+  const router = useRouter();
   const query = useQuery({
     queryKey: ["admin", "branding", revision, id],
     queryFn: () => access(),
@@ -47,13 +49,13 @@ export function BrandingSettings() {
         </p>
       ) : (
         <>
-          <p
-            role="status"
-            className="rounded-lg border border-primary/30 bg-primary/10 p-4 text-sm"
-          >
-            {query.data.message}
-          </p>
-          <LogoPreview key={`${revision}:${id}`} />
+          <LogoPreview
+            key={`${revision}:${id}`}
+            custom={query.data.logo.custom}
+            onChanged={async () => {
+              await Promise.all([query.refetch(), router.invalidate()]);
+            }}
+          />
           <FaviconSettings key={`favicon:${revision}:${id}`} />
         </>
       )}
@@ -61,8 +63,20 @@ export function BrandingSettings() {
   );
 }
 
-export function LogoPreview() {
+export function LogoPreview({
+  custom = false,
+  onChanged,
+}: {
+  /** True while a saved logo replaces the built-in one. */
+  custom?: boolean;
+  onChanged?: () => Promise<void> | void;
+}) {
+  const save = useServerFn(saveAdminLogo);
+  const reset = useServerFn(resetAdminLogo);
   const [source, setSource] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -84,6 +98,7 @@ export function LogoPreview() {
     if (!file) return;
     setBusy(true);
     setNote(null);
+    setDone(null);
     try {
       if (file.size > LOGO_MAX_BYTES) {
         setNote("Choose a logo smaller than 2 MiB.");
@@ -124,11 +139,42 @@ export function LogoPreview() {
         return;
       }
       setSource(url);
+      setFile(file);
       setName(file.name);
     } catch {
       if (current === generation.current) setNote("The file could not be read. Please try again.");
     } finally {
       if (current === generation.current) setBusy(false);
+    }
+  }
+  function clear() {
+    generation.current++;
+    setSource(null);
+    setFile(null);
+    setName("");
+    setNote(null);
+    setBusy(false);
+  }
+  /** Saves the previewed file for every visitor, or restores the built-in logo when none is given. */
+  async function apply(chosen: File | null) {
+    setSaving(true);
+    setNote(null);
+    setDone(null);
+    try {
+      if (chosen)
+        await save({ data: { image: bytesToBase64(new Uint8Array(await chosen.arrayBuffer())) } });
+      else await reset();
+      clear();
+      setDone(chosen ? "Logo saved. It now shows across the website." : "Default logo restored.");
+      await onChanged?.();
+    } catch (error) {
+      setNote(
+        error instanceof Error && /logo/i.test(error.message)
+          ? error.message
+          : "The logo could not be updated. Please retry.",
+      );
+    } finally {
+      setSaving(false);
     }
   }
   return (
@@ -139,12 +185,14 @@ export function LogoPreview() {
           <BrandLogo />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Your supplied glossy Yaarzo logo is the default. Replacement previews stay local until
-          logo storage and settings are separately approved.
+          {custom
+            ? "A saved logo is in use. Restore the default to return to the glossy Yaarzo logo."
+            : "The glossy Yaarzo logo is the default."}{" "}
+          A replacement is only a preview until you press Save logo.
         </p>
         <h2 className="mt-7 font-bold">Choose a replacement</h2>
         <label htmlFor="brand-logo-file" className="mt-3 block text-sm text-muted-foreground">
-          PNG, JPEG or WebP · maximum 2 MiB · local preview only
+          PNG, JPEG or WebP · maximum 2 MiB · preview first, then save
         </label>
         <Input
           id="brand-logo-file"
@@ -158,24 +206,28 @@ export function LogoPreview() {
           }}
         />
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button disabled title="Logo storage and settings need separate approval">
+          <Button
+            disabled={!file || busy || saving}
+            title={file ? undefined : "Choose a logo first"}
+            onClick={() => void apply(file)}
+          >
             <ImagePlus size={16} />
-            Save logo
+            {saving && file ? "Saving…" : "Save logo"}
           </Button>
-          <Button disabled title="There is no persisted custom logo to remove">
+          <Button
+            variant="outline"
+            disabled={!custom || saving}
+            title={custom ? undefined : "The default logo is already in use"}
+            onClick={() => void apply(null)}
+          >
             <RotateCcw size={16} />
             Restore default logo
           </Button>
           {source && (
             <Button
               variant="outline"
-              onClick={() => {
-                generation.current++;
-                setSource(null);
-                setName("");
-                setNote(null);
-                setBusy(false);
-              }}
+              disabled={saving}
+              onClick={clear}
             >
               Clear preview
             </Button>
@@ -189,6 +241,11 @@ export function LogoPreview() {
         {note && (
           <p role="alert" className="mt-3 text-sm text-alert">
             {note}
+          </p>
+        )}
+        {done && (
+          <p role="status" className="mt-3 text-sm">
+            {done}
           </p>
         )}
       </article>
@@ -207,8 +264,7 @@ export function LogoPreview() {
           <BrandLogo source={source} compact />
         </div>
         <p className="mt-4 text-xs text-muted-foreground">
-          Aspect ratio is preserved. Previews never replace the active website logo; no file leaves
-          this browser.
+          Aspect ratio is preserved. The website logo changes only after you press Save logo.
         </p>
       </article>
     </div>

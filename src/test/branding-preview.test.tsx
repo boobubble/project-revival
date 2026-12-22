@@ -1,7 +1,13 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/social/identity", () => ({ useSocialIdentity: () => ({ id: null, revision: 1 }) }));
-vi.mock("@/lib/branding.functions", () => ({ getBrandingAccess: vi.fn() }));
+const saveLogo = vi.fn();
+const resetLogo = vi.fn();
+vi.mock("@/lib/branding.functions", () => ({
+  getBrandingAccess: vi.fn(),
+  saveAdminLogo: (...args: unknown[]) => saveLogo(...args),
+  resetAdminLogo: (...args: unknown[]) => resetLogo(...args),
+}));
 vi.mock("@/lib/favicon.functions", () => ({
   getAdminFavicon: vi.fn(),
   saveAdminFavicon: vi.fn(),
@@ -25,10 +31,43 @@ function imageFile(name: string) {
   return file;
 }
 describe("local logo preview", () => {
-  it("keeps saving and restore disabled without approved persistence", () => {
+  it("keeps Save disabled until a logo is chosen and Restore disabled on the default logo", () => {
     render(<LogoPreview />);
     expect(screen.getByRole("button", { name: "Save logo" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Restore default logo" })).toBeDisabled();
+  });
+  it("saves the previewed logo only when Save logo is pressed", async () => {
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:new", revokeObjectURL: vi.fn() });
+    vi.stubGlobal(
+      "Image",
+      class {
+        src = "";
+        naturalWidth = 1200;
+        naturalHeight = 200;
+        decode = async () => {};
+      },
+    );
+    saveLogo.mockResolvedValue({ custom: true, version: 2 });
+    const changed = vi.fn();
+    render(<LogoPreview onChanged={changed} />);
+    const file = imageFile("new.png");
+    Object.defineProperty(file, "arrayBuffer", {
+      value: async () => new Uint8Array([137, 80, 78, 71]).buffer,
+    });
+    fireEvent.change(screen.getByLabelText(/PNG, JPEG or WebP/), { target: { files: [file] } });
+    await screen.findByText("new.png");
+    expect(saveLogo).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Save logo" }));
+    await screen.findByText(/Logo saved/);
+    expect(saveLogo).toHaveBeenCalledWith({ data: { image: btoa("\x89PNG") } });
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+  it("restores the default logo when a saved logo is in use", async () => {
+    resetLogo.mockResolvedValue({ custom: false, version: 0 });
+    render(<LogoPreview custom />);
+    fireEvent.click(screen.getByRole("button", { name: "Restore default logo" }));
+    await screen.findByText("Default logo restored.");
+    expect(resetLogo).toHaveBeenCalledTimes(1);
   });
   it("previews, replaces and clears local files without changing the active logo", async () => {
     const create = vi.fn().mockReturnValueOnce("blob:first").mockReturnValueOnce("blob:second");

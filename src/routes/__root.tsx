@@ -1,4 +1,7 @@
 import { getFaviconState } from "@/lib/favicon.functions";
+import { getLogoState } from "@/lib/branding.functions";
+import { logoHref } from "@/lib/branding";
+import { ActiveLogoProvider } from "@/components/branding/brand-logo";
 import { faviconHref } from "@/lib/favicon";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -105,15 +108,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         available: false,
         personal: { public: null, application: null },
         favicon: undefined,
+        logo: undefined,
         systemRuntime: { websocket: null, multiplayer: null, application: null },
       };
     }
-    const [theme, favicon, systemRuntime] = await Promise.all([
+    const [theme, favicon, logo, systemRuntime] = await Promise.all([
       getThemeBootstrap(),
       getFaviconState(),
+      getLogoState(),
       getPublicSystemRuntime(),
     ]);
-    return { ...theme, favicon, systemRuntime };
+    return { ...theme, favicon, logo, systemRuntime };
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -196,7 +201,9 @@ function RootComponent() {
         <ThemeProvider initial={initial}>
           <ChatThemeProvider>
             <SystemRuntimeProvider value={initial.systemRuntime}>
-              <Outlet />
+              <ActiveLogoProvider value={logoHref(initial?.logo)}>
+                <Outlet />
+              </ActiveLogoProvider>
             </SystemRuntimeProvider>
           </ChatThemeProvider>
         </ThemeProvider>
