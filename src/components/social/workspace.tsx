@@ -328,6 +328,8 @@ function WorkspaceData({
     enabled: section === "profile",
   });
   const myCoverUrl = myImagesQuery.data?.cover ?? null;
+  const ownProfile = data.profiles.find((p) => p.id === userId);
+  const myProfile = ownProfile ? { ...ownProfile, coverUrl: myCoverUrl } : undefined;
   const mutation = useMutation({
     mutationFn: (value: SocialAction) => change({ data: actionSchema.parse(value) }),
     onSuccess: (r, value) => {
@@ -601,19 +603,11 @@ function WorkspaceData({
       {section === "profile" ? (
         <ProfileHub
           key={`${userId}:${revision}`}
-          profile={
-            data.profiles.find((p) => p.id === userId)
-              ? { ...data.profiles.find((p) => p.id === userId), coverUrl: myCoverUrl }
-              : undefined
-          }
+          profile={myProfile}
           stats={data.stats}
         >
           <ProfileEditor
-            profile={
-              data.profiles.find((p) => p.id === userId)
-                ? { ...data.profiles.find((p) => p.id === userId), coverUrl: myCoverUrl }
-                : undefined
-            }
+            profile={myProfile}
             onSaved={() => {
               void refetch();
               client.invalidateQueries({ queryKey: ["profile-images", userId, revision] });
