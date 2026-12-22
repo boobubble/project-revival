@@ -14,9 +14,9 @@ export function SeoSitemap({ scope }: { scope: SeoScope }) {
   return (
     <div className="space-y-6">
       <SeoNotice tone="info">
-        The sitemap at /sitemap.xml lists the home page, the blog (once it has posts) and every
-        published page that search engines may index. Drafts, pages in review, archived pages and
-        pages hidden from search are left out.
+        The sitemap at /sitemap.xml lists the home, chatroom and games pages, the blog (once it has
+        posts) and every published page that search engines may index. Drafts, pages in review,
+        archived pages and pages hidden from search are left out.
       </SeoNotice>
       <SeoPanel
         title={`Included (${included.length})`}

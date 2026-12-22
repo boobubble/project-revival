@@ -727,6 +727,12 @@ describe("SEO CMS database rules (embedded PostgreSQL, applied migration)", () =
     expect(second.value?.["revisionNumber"]).toBe(2);
     let detail = await rpc(ADMIN, "seo_admin_get_content", [first.contentId]);
     expect(detail.value?.["revisions"]).toHaveLength(2);
+    const firstHistory = await rpc(ADMIN, "seo_admin_get_revision", [first.revisionId]);
+    const secondHistory = await rpc(ADMIN, "seo_admin_get_revision", [
+      second.value?.["revisionId"],
+    ]);
+    expect(firstHistory.value?.["snapshot"]).toMatchObject({ title: "First version" });
+    expect(secondHistory.value?.["snapshot"]).toMatchObject({ title: "Second version" });
 
     await rpc(ADMIN, "seo_submit_revision", [first.contentId, second.value?.["revisionId"]]);
     await rpc(ADMIN, "seo_record_approval", [
@@ -739,6 +745,14 @@ describe("SEO CMS database rules (embedded PostgreSQL, applied migration)", () =
       (await as(null, "postgres", "SELECT status FROM seo_contents WHERE id=$1", [first.contentId]))
         .rows[0]?.["status"],
     ).toBe("draft");
+    detail = await rpc(ADMIN, "seo_admin_get_content", [first.contentId]);
+    expect(detail.value?.["approvals"]).toContainEqual(
+      expect.objectContaining({
+        revisionId: second.value?.["revisionId"],
+        decision: "rejected",
+        notes: "Needs revision",
+      }),
+    );
 
     await rpc(ADMIN, "seo_submit_revision", [first.contentId, second.value?.["revisionId"]]);
     await rpc(ADMIN, "seo_record_approval", [

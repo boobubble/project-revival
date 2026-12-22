@@ -151,6 +151,27 @@ const queueItem = (decision: "approved" | null) => ({
 beforeEach(() => {
   vi.clearAllMocks();
   fns.listSeoContents.mockResolvedValue({ rows: [row], hasMore: false });
+  fns.getSeoDashboard.mockResolvedValue({
+    counts: {
+      landingPages: 0,
+      blogPosts: 0,
+      draft: 0,
+      inReview: 0,
+      published: 0,
+      pendingApprovals: 0,
+      upcomingReviews: 0,
+      mediaTotal: 0,
+      mediaUnused: 0,
+    },
+    validation: { pagesWithErrors: 0, pagesWithWarnings: 0, rows: [] },
+    upcoming: [],
+    pending: [],
+  });
+  fns.listSeoCategories.mockResolvedValue([]);
+  fns.listSeoMediaLibrary.mockResolvedValue({ rows: [], hasMore: false });
+  fns.getSeoApprovalQueue.mockResolvedValue([]);
+  fns.getSeoReviewSchedule.mockResolvedValue([]);
+  fns.getSeoSitemapOverview.mockResolvedValue({ included: [], excluded: [] });
   fns.getSeoEditorContext.mockResolvedValue({
     index: { contents: [], media: [], categories: [] },
     categories: [],
@@ -188,6 +209,28 @@ describe("SEO admin workspace", () => {
       "aria-current",
       "page",
     );
+  });
+  it.each([
+    ["seo", "SEO dashboard", "No problems found."],
+    ["landing-pages", "Landing pages", "Free chatrooms in India"],
+    ["blog", "Blog manager", "Free chatrooms in India"],
+    ["categories", "Categories", "No categories yet."],
+    ["seo-media", "Media library", "No images match."],
+    ["seo-approvals", "Approval queue", "No revisions are waiting for review."],
+    ["seo-reviews", "Review schedule", "No published pages match these filters."],
+    ["sitemap", "Sitemap", "No SEO pages are published yet."],
+  ] as const)("opens the %s administrator screen", async (section, title, confirmation) => {
+    wrap(<AdminWorkbench section={section} title={title} />);
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    if (section === "landing-pages" || section === "blog") {
+      expect(
+        await screen.findByRole("button", { name: `Open ${confirmation}` }),
+      ).toBeInTheDocument();
+    } else {
+      expect(await screen.findByText(confirmation, { exact: true })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("heading", { name: "Administrator sign-in required" })).toBeNull();
+    cleanup();
   });
   it("keeps the generic catalog for sections that are not SEO", () => {
     for (const section of ["badges", "plans", "stickers"]) {
