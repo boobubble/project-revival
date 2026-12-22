@@ -1,14 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { SEO_CONTENT_TYPES } from "./seo.constants";
-
-function requestOrigin(): string {
-  const request = getRequest();
-  const url = new URL(request.url);
-  const sandboxHost = url.hostname === "localhost" ? request.headers.get("x-forwarded-host") : null;
-  return sandboxHost ? `https://${sandboxHost}` : url.origin;
-}
+import { SEO_CANONICAL_ORIGIN, SEO_CONTENT_TYPES } from "./seo.constants";
 
 /** Public and unauthenticated by design: returns published content only, or null. */
 export const getPublicSeoContent = createServerFn({ method: "GET" })
@@ -22,7 +14,7 @@ export const getPublicSeoContent = createServerFn({ method: "GET" })
     const { loadPublicContent } = await import("./seo.public.server");
     return {
       content: await loadPublicContent(data.slug, data.contentType),
-      origin: requestOrigin(),
+      origin: SEO_CANONICAL_ORIGIN,
     };
   });
 
@@ -41,6 +33,6 @@ export const listPublicSeoContent = createServerFn({ method: "GET" })
     const { loadPublicList } = await import("./seo.public.server");
     return {
       list: await loadPublicList(data.contentType, data.category, data.page),
-      origin: requestOrigin(),
+      origin: SEO_CANONICAL_ORIGIN,
     };
   });

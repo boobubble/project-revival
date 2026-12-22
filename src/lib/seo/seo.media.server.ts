@@ -175,8 +175,30 @@ export async function demoteSeoMedia(items: Variant[]): Promise<void> {
   await demoteSeoMediaPaths(variantPaths(items));
 }
 
-/** Reads one published image. Only files copied here by an approved publication exist in this bucket. */
+/**
+ * Reads one optimized image only while the database ties it to a currently published revision.
+ * This fails closed if authorization cannot be checked, so a leftover storage object is never enough.
+ */
 export async function readPublishedSeoMedia(path: string): Promise<Blob | null> {
-  const { data, error } = await (await storage()).from(SEO_MEDIA_PUBLIC_BUCKET).download(path);
+  const match =
+    /^media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/image\.(webp|avif)$/.exec(
+      path,
+    );
+  const mediaId = match?.[1];
+  const variant = match?.[2];
+  if (!mediaId || (variant !== "webp" && variant !== "avif")) return null;
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: authorized, error: authorizationError } = await supabaseAdmin.rpc(
+    "seo_private_public_media_authorized",
+    { _media_id: mediaId, _variant: variant },
+  );
+  if (authorizationError) {
+    console.error("[SEO] public media authorization failed:", authorizationError.message);
+    return null;
+  }
+  if (authorized !== true) return null;
+
+  const { data, error } = await supabaseAdmin.storage.from(SEO_MEDIA_PUBLIC_BUCKET).download(path);
   return error || !data ? null : data;
 }

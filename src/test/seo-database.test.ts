@@ -15,7 +15,7 @@ let counter = 0;
 type Outcome = { rows: Record<string, unknown>[]; error: string | null };
 async function as(
   uid: string | null,
-  role: "anon" | "authenticated" | "postgres",
+  role: "anon" | "authenticated" | "service_role" | "postgres",
   sql: string,
   params: unknown[] = [],
 ): Promise<Outcome> {
@@ -659,6 +659,118 @@ describe("SEO CMS database rules (embedded PostgreSQL, applied migration)", () =
     expect(result.value?.["demotedMedia"]).toEqual([
       { id: mediaId, webpPath: `media/${mediaId}/image.webp`, avifPath: null },
     ]);
+  });
+
+  it("authorizes public media only while its exact revision is published", async () => {
+    const mediaId = await addMedia();
+    const slug = unique("media-access");
+    const snap = snapshot(slug, {
+      media: [{ mediaId, role: "hero", position: 0, altOverride: "", decorative: false }],
+    });
+    const created = await create(slug, "landing_page", snap);
+    const authorized = (variant = "webp") =>
+      as(
+        ADMIN,
+        "service_role",
+        "SELECT public.seo_private_public_media_authorized($1,$2) AS allowed",
+        [mediaId, variant],
+      );
+
+    expect((await authorized()).rows[0]?.["allowed"]).toBe(false);
+    await rpc(ADMIN, "seo_submit_revision", [created.contentId, created.revisionId]);
+    await rpc(ADMIN, "seo_record_approval", [
+      created.contentId,
+      created.revisionId,
+      "approved",
+      "ok",
+    ]);
+    expect((await authorized()).rows[0]?.["allowed"]).toBe(false);
+    await rpc(ADMIN, "seo_publish_revision", [
+      created.contentId,
+      created.revisionId,
+      created.checksum,
+      true,
+    ]);
+    expect((await authorized()).rows[0]?.["allowed"]).toBe(true);
+    expect((await authorized("avif")).rows[0]?.["allowed"]).toBe(false);
+    expect((await authorized("original")).rows[0]?.["allowed"]).toBe(false);
+    expect(
+      (
+        await as(null, "anon", "SELECT public.seo_private_public_media_authorized($1,'webp')", [
+          mediaId,
+        ])
+      ).error,
+    ).toMatch("permission denied");
+    expect(
+      (
+        await as(
+          MEMBER,
+          "authenticated",
+          "SELECT public.seo_private_public_media_authorized($1,'webp')",
+          [mediaId],
+        )
+      ).error,
+    ).toMatch("permission denied");
+    await rpc(ADMIN, "seo_unpublish_content", [created.contentId, "unpublish", "test"]);
+    expect((await authorized()).rows[0]?.["allowed"]).toBe(false);
+  });
+
+  it("supports rejection, resubmission and rollback without publishing test content", async () => {
+    const slug = unique("workflow");
+    const first = await create(slug, "landing_page", snapshot("First version"));
+    const second = await rpc(ADMIN, "seo_save_revision", [
+      first.contentId,
+      1,
+      snapshot("Second version"),
+      "second revision",
+    ]);
+    expect(second.value?.["revisionNumber"]).toBe(2);
+    let detail = await rpc(ADMIN, "seo_admin_get_content", [first.contentId]);
+    expect(detail.value?.["revisions"]).toHaveLength(2);
+
+    await rpc(ADMIN, "seo_submit_revision", [first.contentId, second.value?.["revisionId"]]);
+    await rpc(ADMIN, "seo_record_approval", [
+      first.contentId,
+      second.value?.["revisionId"],
+      "rejected",
+      "Needs revision",
+    ]);
+    expect(
+      (await as(null, "postgres", "SELECT status FROM seo_contents WHERE id=$1", [first.contentId]))
+        .rows[0]?.["status"],
+    ).toBe("draft");
+
+    await rpc(ADMIN, "seo_submit_revision", [first.contentId, second.value?.["revisionId"]]);
+    await rpc(ADMIN, "seo_record_approval", [
+      first.contentId,
+      second.value?.["revisionId"],
+      "approved",
+      "Approved exact second revision",
+    ]);
+    const third = await rpc(ADMIN, "seo_save_revision", [
+      first.contentId,
+      2,
+      snapshot("Third version"),
+      "edit after approval",
+    ]);
+    expect(
+      (
+        await rpc(ADMIN, "seo_publish_revision", [
+          first.contentId,
+          third.value?.["revisionId"],
+          third.value?.["checksum"],
+          true,
+        ])
+      ).error,
+    ).toMatch("seo_not_in_review");
+
+    const rolled = await rpc(ADMIN, "seo_rollback_content", [first.contentId, first.revisionId, 3]);
+    expect(rolled.value?.["revisionNumber"]).toBe(4);
+    detail = await rpc(ADMIN, "seo_admin_get_content", [first.contentId]);
+    expect(detail.value?.["content"]).toMatchObject({ status: "draft", reviewRevisionId: null });
+    expect(detail.value?.["revisions"]).toHaveLength(4);
+    expect(detail.value?.["history"].at(-1)).toMatchObject({ action: "rollback" });
+    expect((await rpc(null, "seo_get_public_content", [slug, "landing_page"])).value).toBeNull();
   });
 
   it("requires a description for meaningful images and allows decorative ones without", async () => {

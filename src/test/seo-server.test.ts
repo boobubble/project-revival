@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const storage = vi.hoisted(() => {
   const calls: string[] = [];
-  const state = { failUpload: false };
+  const state = { failUpload: false, mediaAuthorized: false, mediaAuthorizationError: false };
   const bucket = (name: string) => ({
     download: vi.fn(async (path: string) => {
       calls.push(`download ${name} ${path}`);
@@ -27,11 +27,19 @@ const storage = vi.hoisted(() => {
   return { calls, state, from: vi.fn((name: string) => bucket(name)) };
 });
 vi.mock("@/integrations/supabase/client.server", () => ({
-  supabaseAdmin: { storage: { from: storage.from } },
+  supabaseAdmin: {
+    storage: { from: storage.from },
+    rpc: vi.fn(async (name: string) => {
+      storage.calls.push(`authorize ${name}`);
+      return storage.state.mediaAuthorizationError
+        ? { data: null, error: { message: "authorization unavailable" } }
+        : { data: storage.state.mediaAuthorized, error: null };
+    }),
+  },
 }));
 
 import { publishRevision, unpublishContent } from "@/lib/seo/seo.publishing.server";
-import { storeSeoMedia } from "@/lib/seo/seo.media.server";
+import { readPublishedSeoMedia, storeSeoMedia } from "@/lib/seo/seo.media.server";
 import { isPublicSlug, loadPublicContent } from "@/lib/seo/seo.public.server";
 import {
   requireSeoAdmin,
@@ -88,6 +96,8 @@ const media = (status: string) => ({
 beforeEach(() => {
   storage.calls.length = 0;
   storage.state.failUpload = false;
+  storage.state.mediaAuthorized = false;
+  storage.state.mediaAuthorizationError = false;
 });
 
 describe("SEO publishing on the server", () => {
@@ -166,6 +176,37 @@ describe("SEO publishing on the server", () => {
       unpublishContent(api, { contentId: CONTENT, action: "unpublish", reason: "" }),
     ).resolves.toEqual({ status: "draft" });
     expect(storage.calls.at(-1)).toBe(`remove seo-media-public media/${MEDIA}/image.webp`);
+  });
+});
+
+describe("SEO public media authorization", () => {
+  it("serves an optimized variant only after the database authorizes it", async () => {
+    storage.state.mediaAuthorized = true;
+    const file = await readPublishedSeoMedia(`media/${MEDIA}/image.webp`);
+    expect(file).toBeInstanceOf(Blob);
+    expect(storage.calls).toEqual([
+      "authorize seo_private_public_media_authorized",
+      `download seo-media-public media/${MEDIA}/image.webp`,
+    ]);
+  });
+
+  it("fails closed for denied or unavailable authorization without reading storage", async () => {
+    await expect(readPublishedSeoMedia(`media/${MEDIA}/image.webp`)).resolves.toBeNull();
+    storage.state.mediaAuthorizationError = true;
+    await expect(readPublishedSeoMedia(`media/${MEDIA}/image.avif`)).resolves.toBeNull();
+    expect(storage.calls.filter((call) => call.startsWith("download"))).toEqual([]);
+  });
+
+  it("rejects originals, malformed IDs and traversal before authorization or storage", async () => {
+    for (const path of [
+      `media/${MEDIA}/original.jpg`,
+      "media/not-a-uuid/image.webp",
+      `media/${MEDIA}/../image.webp`,
+      `media/${MEDIA}/image.png`,
+    ]) {
+      await expect(readPublishedSeoMedia(path)).resolves.toBeNull();
+    }
+    expect(storage.calls).toEqual([]);
   });
 });
 
@@ -259,6 +300,52 @@ describe("SEO server safeguards", () => {
     );
     expect(called.map((c) => c.name)).not.toContain("seo_submit_revision");
   });
+  it("stores a valid original and optimized WebP privately, then creates an admin preview", async () => {
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    png.set([0x49, 0x48, 0x44, 0x52], 12);
+    png[19] = 1;
+    png[23] = 1;
+    const webp = new Uint8Array(30);
+    webp.set([0x52, 0x49, 0x46, 0x46]);
+    webp.set([0x57, 0x45, 0x42, 0x50], 8);
+    webp.set([0x56, 0x50, 0x38, 0x58], 12);
+    const { api } = client({
+      seo_record_media: (args) => ({
+        data: {
+          id: args["_id"],
+          originalPath: args["_original_path"],
+          webpPath: args["_webp_path"],
+          avifPath: null,
+          mimeType: "image/png",
+          fileSizeBytes: png.length,
+          width: 1,
+          height: 1,
+          altText: "Friends chatting",
+          caption: "",
+          attribution: "",
+          status: "staged",
+          createdAt: "2026-12-01T00:00:00Z",
+          usageCount: 0,
+        },
+      }),
+    });
+    const form = new FormData();
+    form.set("original", new File([png], "original.png"));
+    form.set("webp", new File([webp], "image.webp"));
+    form.set("altText", "Friends chatting");
+    const result = await storeSeoMedia(api, form);
+    expect(result.status).toBe("staged");
+    expect(result.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(result.previewUrl).toBe(`signed:media/${result.id}/image.webp`);
+    expect(storage.calls).toEqual([
+      `upload seo-media-private media/${result.id}/original.png`,
+      `upload seo-media-private media/${result.id}/image.webp`,
+      "rpc seo_record_media",
+    ]);
+    expect(storage.calls.join(" ")).not.toContain("upload seo-media-public");
+  });
+
   it("refuses an SVG or a mislabelled file before anything is stored", async () => {
     const { api, called } = client({});
     const form = new FormData();

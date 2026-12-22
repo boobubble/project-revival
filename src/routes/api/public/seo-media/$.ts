@@ -9,7 +9,11 @@ export const Route = createFileRoute("/api/public/seo-media/$")({
     handlers: {
       GET: async ({ params }) => {
         const target = seoPublicMediaPath(params._splat ?? "");
-        if (!target) return new Response("Not found", { status: 404 });
+        if (!target)
+          return new Response("Not found", {
+            status: 404,
+            headers: { "Cache-Control": "no-store" },
+          });
         const { readPublishedSeoMedia } = await import("@/lib/seo/seo.media.server");
         const file = await readPublishedSeoMedia(target.path);
         if (!file)

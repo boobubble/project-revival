@@ -3409,6 +3409,10 @@ export type Database = {
         Args: { _roles: string[]; _snapshot: Json }
         Returns: Json
       }
+      seo_private_public_media_authorized: {
+        Args: { _media_id: string; _variant: string }
+        Returns: boolean
+      }
       seo_private_publish_guard: {
         Args: { _checksum: string; _content_id: string; _revision_id: string }
         Returns: undefined

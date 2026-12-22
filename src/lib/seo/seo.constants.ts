@@ -89,6 +89,8 @@ export const SEO_MEDIA_MAX_DIMENSION = 12000;
 export const SEO_MEDIA_PRIVATE_BUCKET = "seo-media-private";
 export const SEO_MEDIA_PUBLIC_BUCKET = "seo-media-public";
 export const SEO_MEDIA_PUBLIC_ROUTE = "/api/public/seo-media";
+/** Canonical production origin supplied by the site owner; previews use the same public metadata. */
+export const SEO_CANONICAL_ORIGIN = "https://yaarzo.com";
 
 /** Admin sections handled by the SEO workspace instead of the generic catalog. */
 export const SEO_ADMIN_SECTIONS = [

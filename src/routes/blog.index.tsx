@@ -2,7 +2,11 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { z } from "zod";
 import { SeoPublicShell } from "@/components/seo/seo-article";
-import { SEO_MEDIA_PUBLIC_ROUTE, languageDirection } from "@/lib/seo/seo.constants";
+import {
+  SEO_CANONICAL_ORIGIN,
+  SEO_MEDIA_PUBLIC_ROUTE,
+  languageDirection,
+} from "@/lib/seo/seo.constants";
 import { seoPublicMediaUrl } from "@/lib/seo/seo.media";
 import { listPublicSeoContent } from "@/lib/seo/seo.public.functions";
 
@@ -42,6 +46,7 @@ export const Route = createFileRoute("/blog/")({
         { property: "og:title", content: "Yaarzo Blog — Chatrooms, Friendship and Community" },
         { property: "og:description", content: DESCRIPTION },
         { property: "og:type", content: "website" },
+        { property: "og:url", content: `${SEO_CANONICAL_ORIGIN}/blog` },
         { name: "twitter:card", content: "summary" },
         // An empty list is not worth indexing; it becomes indexable once posts are published.
         { name: "robots", content: empty ? "noindex, follow" : "index, follow" },

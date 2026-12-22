@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { YaarzoChat } from "@/components/chat/yaarzo-screen";
+import { SEO_CANONICAL_ORIGIN } from "@/lib/seo/seo.constants";
+
 export const Route = createFileRoute("/games")({
   validateSearch: z.object({
     room: z.string().optional(),
@@ -10,6 +12,7 @@ export const Route = createFileRoute("/games")({
     page: z.number().optional(),
   }),
   head: () => ({
+    links: [{ rel: "canonical", href: `${SEO_CANONICAL_ORIGIN}/games` }],
     meta: [
       { title: "Multiplayer Games — Yaarzo" },
       {
@@ -22,6 +25,7 @@ export const Route = createFileRoute("/games")({
         content: "Four games, your Yaarzo identity, and verified multiplayer results.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SEO_CANONICAL_ORIGIN}/games` },
       { name: "twitter:card", content: "summary" },
     ],
   }),

@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { YaarzoLanding } from "@/components/landing/yaarzo-landing";
 import { PublicEntry } from "@/components/chat/public-entry";
+import { SEO_CANONICAL_ORIGIN } from "@/lib/seo/seo.constants";
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "canonical", href: `${SEO_CANONICAL_ORIGIN}/` }],
     meta: [
       { title: "Yaarzo — Free Online Chatrooms & Make Friends Online" },
       {
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/")({
           "Find your people with free chatrooms, communities, poetry and meaningful conversations on Yaarzo.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SEO_CANONICAL_ORIGIN}/` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Yaarzo — Free Online Chatrooms & Make Friends Online" },
       {
