@@ -256,9 +256,6 @@
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row:not([data-chat-message-own="true"]) .chat-message-copy {
   margin-right: auto;
 }
-.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] .chat-message-copy {
-  margin-left: auto;
-}
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-message-sender {
   color: #c4a8ff;
 }
@@ -1693,25 +1690,31 @@ html.light .chatroom-layout[data-chat-theme="gaming_arena"] .chatroom-message-ro
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chatroom-message-row .chat-message-copy { padding-block: 7px; }
 /* Own-message mirror (all themes): flip the row into a tight right-packed
    cluster — [actions] [bubble] [avatar] — so the sender's DP hugs their own
-   message without the empty columns a mirrored grid layout leaves behind. */
-.chatroom-layout[data-chat-theme] .chatroom-message-row[data-chat-message-own="true"] {
+   message without the empty columns a mirrored grid layout leaves behind.
+   The doubled attribute selectors raise specificity so theme-scoped rules
+   (e.g. Yaarzo's width:100% bubble, WhatsApp's order overrides) cannot undo
+   the mirror. This block must stay after every theme section. */
+.chatroom-layout[data-chat-theme][data-chat-theme] .chatroom-message-row[data-chat-message-own="true"][data-chat-message-own="true"] {
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-start;
   gap: 8px;
 }
-.chatroom-layout[data-chat-theme] .chatroom-message-row[data-chat-message-own="true"] > :is(.chat-avatar, .chat-message-copy, button) {
-  order: 0;
-}
-.chatroom-layout[data-chat-theme] .chatroom-message-row[data-chat-message-own="true"] > .chat-message-copy {
+.chatroom-layout[data-chat-theme][data-chat-theme] .chatroom-message-row[data-chat-message-own="true"][data-chat-message-own="true"] > .chat-message-copy {
   width: auto;
   flex: 0 1 auto;
   min-width: 0;
   margin: 0;
 }
-/* The own avatar reads better as a rounded square than a circle. */
-.chatroom-layout[data-chat-theme] .chatroom-message-row[data-chat-message-own="true"] > .chat-avatar {
+.chatroom-layout[data-chat-theme][data-chat-theme] .chatroom-message-row[data-chat-message-own="true"][data-chat-message-own="true"] > .chat-avatar {
+  /* The own avatar reads better as a rounded square than a circle. */
   border-radius: 8px;
+}
+.chatroom-layout[data-chat-theme][data-chat-theme] .chatroom-message-row[data-chat-message-own="true"][data-chat-message-own="true"] > button {
+  flex: 0 0 auto;
+}
+.chatroom-layout[data-chat-theme][data-chat-theme] .chatroom-message-row[data-chat-message-own="true"][data-chat-message-own="true"] > :is(.chat-avatar, .chat-message-copy, button) {
+  order: 0;
 }
 @media (max-width: 767px) {
   .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .platform-topbar { height: 56px; min-height: 56px; }
