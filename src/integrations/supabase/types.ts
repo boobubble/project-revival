@@ -1368,6 +1368,416 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_categories: {
+        Row: {
+          created_at: string
+          description: string
+          enabled: boolean
+          id: string
+          name: string
+          parent_id: string | null
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          parent_id?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          parent_id?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "seo_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_content_approvals: {
+        Row: {
+          approver_id: string
+          content_id: string
+          created_at: string
+          decision: string
+          id: string
+          notes: string
+          revision_id: string
+          seq: number
+        }
+        ComputedFields: never
+        Insert: {
+          approver_id: string
+          content_id: string
+          created_at?: string
+          decision: string
+          id?: string
+          notes?: string
+          revision_id: string
+          seq?: never
+        }
+        Update: {
+          approver_id?: string
+          content_id?: string
+          created_at?: string
+          decision?: string
+          id?: string
+          notes?: string
+          revision_id?: string
+          seq?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_content_approvals_revision_fk"
+            columns: ["content_id", "revision_id"]
+            isOneToOne: false
+            referencedRelation: "seo_content_revisions"
+            referencedColumns: ["content_id", "id"]
+          },
+        ]
+      }
+      seo_content_media: {
+        Row: {
+          alt_override: string
+          content_id: string
+          created_at: string
+          decorative: boolean
+          id: string
+          media_id: string
+          position: number
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_override?: string
+          content_id: string
+          created_at?: string
+          decorative?: boolean
+          id?: string
+          media_id: string
+          position?: number
+          role: string
+        }
+        Update: {
+          alt_override?: string
+          content_id?: string
+          created_at?: string
+          decorative?: boolean
+          id?: string
+          media_id?: string
+          position?: number
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_content_media_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "seo_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_content_media_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "seo_media"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_content_relations: {
+        Row: {
+          anchor_text: string
+          created_at: string
+          id: string
+          position: number
+          relation_type: string
+          source_content_id: string
+          target_content_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          anchor_text?: string
+          created_at?: string
+          id?: string
+          position?: number
+          relation_type: string
+          source_content_id: string
+          target_content_id: string
+        }
+        Update: {
+          anchor_text?: string
+          created_at?: string
+          id?: string
+          position?: number
+          relation_type?: string
+          source_content_id?: string
+          target_content_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_content_relations_source_content_id_fkey"
+            columns: ["source_content_id"]
+            isOneToOne: false
+            referencedRelation: "seo_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_content_relations_target_content_id_fkey"
+            columns: ["target_content_id"]
+            isOneToOne: false
+            referencedRelation: "seo_contents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_content_revisions: {
+        Row: {
+          change_summary: string
+          checksum: string
+          content_id: string
+          created_at: string
+          created_by: string
+          id: string
+          revision_number: number
+          snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          change_summary?: string
+          checksum: string
+          content_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          revision_number: number
+          snapshot: NonNullable<Json>
+        }
+        Update: {
+          change_summary?: string
+          checksum?: string
+          content_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          revision_number?: number
+          snapshot?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_content_revisions_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "seo_contents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_contents: {
+        Row: {
+          category_id: string | null
+          content_type: string
+          country_code: string | null
+          created_at: string
+          created_by: string
+          id: string
+          language_code: string
+          last_meaningful_update_at: string | null
+          last_reviewed_at: string | null
+          last_reviewed_by: string | null
+          next_review_at: string | null
+          original_published_at: string | null
+          published_revision_id: string | null
+          review_revision_id: string | null
+          slug: string
+          status: string
+          updated_at: string
+          updated_by: string
+          seo_private_content_json: Json | null
+          seo_private_list_row: Json | null
+        }
+        ComputedFields: "seo_private_content_json" | "seo_private_list_row"
+        Insert: {
+          category_id?: string | null
+          content_type: string
+          country_code?: string | null
+          created_at?: string
+          created_by: string
+          id?: string
+          language_code: string
+          last_meaningful_update_at?: string | null
+          last_reviewed_at?: string | null
+          last_reviewed_by?: string | null
+          next_review_at?: string | null
+          original_published_at?: string | null
+          published_revision_id?: string | null
+          review_revision_id?: string | null
+          slug: string
+          status?: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          category_id?: string | null
+          content_type?: string
+          country_code?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          language_code?: string
+          last_meaningful_update_at?: string | null
+          last_reviewed_at?: string | null
+          last_reviewed_by?: string | null
+          next_review_at?: string | null
+          original_published_at?: string | null
+          published_revision_id?: string | null
+          review_revision_id?: string | null
+          slug?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_contents_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "seo_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_contents_published_revision_fk"
+            columns: ["id", "published_revision_id"]
+            isOneToOne: false
+            referencedRelation: "seo_content_revisions"
+            referencedColumns: ["content_id", "id"]
+          },
+          {
+            foreignKeyName: "seo_contents_review_revision_fk"
+            columns: ["id", "review_revision_id"]
+            isOneToOne: false
+            referencedRelation: "seo_content_revisions"
+            referencedColumns: ["content_id", "id"]
+          },
+        ]
+      }
+      seo_media: {
+        Row: {
+          alt_text: string
+          attribution: string
+          avif_path: string | null
+          caption: string
+          created_at: string
+          created_by: string
+          file_size_bytes: number
+          height: number
+          id: string
+          mime_type: string
+          original_path: string
+          status: string
+          webp_path: string
+          width: number
+          seo_private_media_json: Json | null
+        }
+        ComputedFields: "seo_private_media_json"
+        Insert: {
+          alt_text?: string
+          attribution?: string
+          avif_path?: string | null
+          caption?: string
+          created_at?: string
+          created_by: string
+          file_size_bytes: number
+          height: number
+          id?: string
+          mime_type: string
+          original_path: string
+          status?: string
+          webp_path: string
+          width: number
+        }
+        Update: {
+          alt_text?: string
+          attribution?: string
+          avif_path?: string | null
+          caption?: string
+          created_at?: string
+          created_by?: string
+          file_size_bytes?: number
+          height?: number
+          id?: string
+          mime_type?: string
+          original_path?: string
+          status?: string
+          webp_path?: string
+          width?: number
+        }
+        Relationships: []
+      }
+      seo_publishing_history: {
+        Row: {
+          action: string
+          actor_id: string
+          content_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          new_status: string
+          previous_status: string
+          revision_id: string
+          seq: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          content_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          new_status: string
+          previous_status: string
+          revision_id: string
+          seq?: never
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          content_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          new_status?: string
+          previous_status?: string
+          revision_id?: string
+          seq?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_publishing_history_revision_fk"
+            columns: ["content_id", "revision_id"]
+            isOneToOne: false
+            referencedRelation: "seo_content_revisions"
+            referencedColumns: ["content_id", "id"]
+          },
+        ]
+      }
       social_audit: {
         Row: {
           action: string
@@ -2894,6 +3304,234 @@ export type Database = {
       }
       dashboard_set_visibility: {
         Args: { _changes: Json; _guest_id: string; _user_id: string }
+        Returns: Json
+      }
+      seo_admin_approval_queue: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      seo_admin_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
+      seo_admin_get_content: { Args: { _content_id: string }; Returns: Json }
+      seo_admin_get_revision: { Args: { _revision_id: string }; Returns: Json }
+      seo_admin_latest_documents: { Args: { _limit: number }; Returns: Json }
+      seo_admin_list_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      seo_admin_list_contents: {
+        Args: {
+          _content_type: string
+          _country_code: string
+          _language_code: string
+          _page: number
+          _search: string
+          _status: string
+        }
+        Returns: Json
+      }
+      seo_admin_list_media: {
+        Args: { _page: number; _search: string; _status: string }
+        Returns: Json
+      }
+      seo_admin_review_schedule: {
+        Args: {
+          _before: string
+          _content_type: string
+          _country_code: string
+          _language_code: string
+        }
+        Returns: Json
+      }
+      seo_admin_validation_context: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      seo_complete_review: {
+        Args: { _content_id: string; _next_review_at: string }
+        Returns: Json
+      }
+      seo_create_content: {
+        Args: {
+          _category_id: string
+          _change_summary: string
+          _content_type: string
+          _country_code: string
+          _language_code: string
+          _slug: string
+          _snapshot: Json
+        }
+        Returns: Json
+      }
+      seo_delete_category: { Args: { _id: string }; Returns: Json }
+      seo_get_public_content: {
+        Args: { _content_type: string; _slug: string }
+        Returns: Json
+      }
+      seo_list_public_content: {
+        Args: { _category_slug: string; _content_type: string; _page: number }
+        Returns: Json
+      }
+      seo_private_checksum: { Args: { _snapshot: Json }; Returns: string }
+      seo_private_content_json: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["seo_contents"]["Row"],
+            Database["public"]["Tables"]["seo_contents"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      seo_private_latest_decision: {
+        Args: { _revision_id: string }
+        Returns: string
+      }
+      seo_private_list_row: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["seo_contents"]["Row"],
+            Database["public"]["Tables"]["seo_contents"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      seo_private_media_alt_gaps: { Args: { _snapshot: Json }; Returns: number }
+      seo_private_media_ids: { Args: { _snapshot: Json }; Returns: string[] }
+      seo_private_media_json: {
+        Args: {
+          m: Omit<
+            Database["public"]["Tables"]["seo_media"]["Row"],
+            Database["public"]["Tables"]["seo_media"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      seo_private_public_media: {
+        Args: { _roles: string[]; _snapshot: Json }
+        Returns: Json
+      }
+      seo_private_publish_guard: {
+        Args: { _checksum: string; _content_id: string; _revision_id: string }
+        Returns: undefined
+      }
+      seo_private_require_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      seo_private_reserved_slugs: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      seo_private_revision_json: {
+        Args: {
+          _with_snapshot: boolean
+          r: Omit<
+            Database["public"]["Tables"]["seo_content_revisions"]["Row"],
+            Database["public"]["Tables"]["seo_content_revisions"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      seo_private_sync_associations: {
+        Args: { _content_id: string; _snapshot: Json }
+        Returns: undefined
+      }
+      seo_public_sitemap: { Args: Record<PropertyKey, never>; Returns: Json }
+      seo_publish_check: {
+        Args: { _checksum: string; _content_id: string; _revision_id: string }
+        Returns: Json
+      }
+      seo_publish_revision: {
+        Args: {
+          _checksum: string
+          _content_id: string
+          _meaningful: boolean
+          _revision_id: string
+        }
+        Returns: Json
+      }
+      seo_record_approval: {
+        Args: {
+          _content_id: string
+          _decision: string
+          _notes: string
+          _revision_id: string
+        }
+        Returns: Json
+      }
+      seo_record_media: {
+        Args: {
+          _alt_text: string
+          _attribution: string
+          _avif_path: string
+          _caption: string
+          _file_size_bytes: number
+          _height: number
+          _id: string
+          _mime_type: string
+          _original_path: string
+          _webp_path: string
+          _width: number
+        }
+        Returns: Json
+      }
+      seo_restore_content: { Args: { _content_id: string }; Returns: Json }
+      seo_rollback_content: {
+        Args: {
+          _content_id: string
+          _expected_revision_number: number
+          _revision_id: string
+        }
+        Returns: Json
+      }
+      seo_save_category: {
+        Args: {
+          _description: string
+          _enabled: boolean
+          _id: string
+          _name: string
+          _parent_id: string
+          _slug: string
+        }
+        Returns: Json
+      }
+      seo_save_revision: {
+        Args: {
+          _change_summary: string
+          _content_id: string
+          _expected_revision_number: number
+          _snapshot: Json
+        }
+        Returns: Json
+      }
+      seo_set_media_archived: {
+        Args: { _archived: boolean; _id: string }
+        Returns: Json
+      }
+      seo_submit_revision: {
+        Args: { _content_id: string; _revision_id: string }
+        Returns: Json
+      }
+      seo_unpublish_content: {
+        Args: { _action: string; _content_id: string; _reason: string }
+        Returns: Json
+      }
+      seo_update_content_settings: {
+        Args: {
+          _category_id: string
+          _content_id: string
+          _country_code: string
+          _language_code: string
+          _slug: string
+        }
+        Returns: Json
+      }
+      seo_update_media: {
+        Args: {
+          _alt_text: string
+          _attribution: string
+          _caption: string
+          _id: string
+        }
         Returns: Json
       }
       social_award_badges: { Args: { _user: string }; Returns: undefined }
