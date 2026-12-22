@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "country": {
+      "type": "string",
+      "enum": [
+        "IN",
+        "PK",
+        "US",
+        "GB",
+        "CA",
+        "AU"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "evidence": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "expectedDeliverable": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "acceptanceCriteria": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    }
+  },
+  "required": [
+    "objective",
+    "country",
+    "language",
+    "evidence",
+    "expectedDeliverable",
+    "acceptanceCriteria"
+  ],
+  "additionalProperties": false
+}

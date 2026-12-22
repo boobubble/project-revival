@@ -2007,6 +2007,7 @@ export type Database = {
           acceptance_criteria: string
           agent: number
           campaign_id: string
+          cms_content_id: string | null
           created_at: string
           created_by: string
           deliverable: string
@@ -2025,6 +2026,7 @@ export type Database = {
           acceptance_criteria: string
           agent: number
           campaign_id: string
+          cms_content_id?: string | null
           created_at?: string
           created_by?: string
           deliverable?: string
@@ -2042,6 +2044,7 @@ export type Database = {
           acceptance_criteria?: string
           agent?: number
           campaign_id?: string
+          cms_content_id?: string | null
           created_at?: string
           created_by?: string
           deliverable?: string
@@ -2061,6 +2064,13 @@ export type Database = {
             columns: ["campaign_id"]
             isOneToOne: false
             referencedRelation: "seo_studio_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_studio_tasks_cms_content_id_fkey"
+            columns: ["cms_content_id"]
+            isOneToOne: false
+            referencedRelation: "seo_contents"
             referencedColumns: ["id"]
           },
         ]
@@ -3804,6 +3814,10 @@ export type Database = {
       }
       seo_studio_finish_run: {
         Args: { _error: string; _id: string; _output: Json; _status: string }
+        Returns: Json
+      }
+      seo_studio_private_command: {
+        Args: { _action: string; _data: Json }
         Returns: Json
       }
       seo_studio_snapshot: {

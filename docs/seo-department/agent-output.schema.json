@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "deliverable": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50000
+    },
+    "evidence": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "classification": {
+            "type": "string",
+            "enum": [
+              "Verified fact",
+              "Third-party reported metric",
+              "Estimate",
+              "Hypothesis",
+              "Recommendation",
+              "Unverified assumption"
+            ]
+          },
+          "claim": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "collectedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "classification",
+          "claim",
+          "source",
+          "collectedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "recommendations": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blockers": {
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "deliverable",
+    "evidence",
+    "recommendations",
+    "blockers"
+  ],
+  "additionalProperties": false
+}

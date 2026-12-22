@@ -4,7 +4,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AdminWorkbench } from "@/components/social/admin-workspace";
 
 export const Route = createFileRoute("/admin/$section")({
-  validateSearch: z.object({ studioTab: z.string().optional(), campaign: z.string().optional(), studioPage: z.number().optional() }),
+  validateSearch: z.object({
+    studioTab: z.string().optional(),
+    campaign: z.string().optional(),
+    studioPage: z.number().optional(),
+  }),
   head: ({ params }) => {
     const title = titleFor(params.section);
     return {

@@ -46,3 +46,5 @@ use the editor.
 
 - SEO CMS lives in `src/lib/seo` and `src/components/seo`; every write goes through an admin-checked `seo_*` SECURITY DEFINER database function called as the signed-in user, tables have no browser write grants, and visitors read only through `seo_get_public_content`, `seo_list_public_content` and `seo_public_sitemap`, because approval must be bound to an exact revision inside one transaction and never to anything the browser sends.
 - Published SEO images are copied to the private `seo-media-public` bucket and served by `/api/public/seo-media/$`; originals stay in `seo-media-private`, and every anonymous download must first pass the database's exact-published-revision authorization check and fail closed on errors, because an orphaned storage object must never become public.
+
+- SEO Studio lives in src/lib/seo-studio and src/components/seo-studio; governance.ts defines both runtime instructions and exported documents. Admin-checked RPCs own durable tasks/runs/registers; execution starts off, and CMS handoff creates only an existing-CMS draft, because research approval must never imply publication.
