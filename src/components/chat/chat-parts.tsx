@@ -1,4 +1,3 @@
-import { deliveryLabel } from "@/lib/chat/delivery-state";
 import { BrandLogo } from "@/components/branding/brand-logo";
 import { MemberXp, useMemberXp } from "@/components/social/member-xp";
 import { XpSummary } from "@/components/social/xp-summary";
@@ -504,12 +503,10 @@ const MessageRow = memo(function MessageRow({
   showDms,
   sendMessage,
   toggleReaction,
-  deliveryLabel,
 }: {
   m: UiMessage;
   quoted: UiMessage | undefined;
   read: boolean;
-  deliveryLabel?: string;
   isOwn: boolean;
   isUser: boolean;
   showDms: boolean;
@@ -533,12 +530,6 @@ const MessageRow = memo(function MessageRow({
       )}
       <div className="chat-message-copy min-w-0">
         <div className="chat-message-meta flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <span className="chat-message-sender truncate text-[11px] font-extrabold text-foreground">
-            {m.senderName}
-          </span>
-          {m.senderGuestId ? (
-            <span className="text-[8px] font-bold uppercase text-muted-foreground">Guest</span>
-          ) : null}
           <time className="shrink-0 text-[9px] text-muted-foreground" dateTime={m.createdAt}>
             {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </time>
@@ -567,9 +558,6 @@ const MessageRow = memo(function MessageRow({
           <span className="inline-flex items-center gap-1 text-[9px] text-cyan">
             <CheckCheck className="size-3" /> Read
           </span>
-        ) : null}
-        {isOwn && !read && !m.state && !m.deletedAt ? (
-          <span className="text-[9px] text-muted-foreground">{deliveryLabel ?? "Saved"}</span>
         ) : null}
         {m.state === "pending" ? (
           <p className="text-[9px] text-muted-foreground">Sending…</p>
@@ -717,7 +705,6 @@ export function ChatFeed({ showDms = false }: { showDms?: boolean }) {
           key={m.id}
           m={m}
           quoted={m.replyToId ? byId.get(m.replyToId) : undefined}
-          deliveryLabel={deliveryLabel(deliveryStates[m.id], !target?.conversationId)}
           read={
             m.seq <= readSeq &&
             ((me.kind === "user" && m.senderUserId === me.id) ||
