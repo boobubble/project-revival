@@ -158,18 +158,21 @@ export function useYaarzoChat() {
     try {
       const next = await fetchMe();
       if (request !== identityRequest.current) return next;
-      if (next.kind === "user") {
-        const settings = await fetchUserSettings();
-        if (request !== identityRequest.current) return next;
-        setBlockedIds(settings.blockedIds);
-      } else setBlockedIds([]);
-      const [r, c] = await Promise.all([fetchRooms(), fetchConvs()]);
+      // Settings are only needed to filter blocked senders, so they run in
+      // parallel with the room/conversation loads instead of blocking them.
+      const [r, c, settings] = await Promise.all([
+        fetchRooms(),
+        fetchConvs(),
+        next.kind === "user" ? fetchUserSettings() : null,
+      ]);
       if (request !== identityRequest.current) return next;
       setMe(next);
       if (r.ok) setRooms(r.data);
       else setError(r.error);
       if (c.ok) setConversations(c.data);
       else setError(c.error);
+      if (settings) setBlockedIds(settings.blockedIds);
+      else setBlockedIds([]);
       return next;
     } catch {
       if (request === identityRequest.current) {

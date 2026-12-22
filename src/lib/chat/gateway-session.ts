@@ -64,6 +64,9 @@ export type ChatGatewaySession = {
 
 const AUTH_RESPONSE_TIMEOUT_MS = 5_000;
 const ACK_TIMEOUT_MS = 10_000;
+// The browser has no built-in timeout for the WebSocket handshake, so a dead
+// gateway host can hold a socket "pending" for ~40s and stall first paint.
+const CONNECT_TIMEOUT_MS = 10_000;
 const RECONNECT_BASE_DELAY_MS = 1_000;
 const RECONNECT_MAX_DELAY_MS = 30_000;
 
@@ -148,6 +151,7 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
   let socket: WebSocket | null = null;
   let ready = false;
   let authTimer: ReturnType<typeof setTimeout> | null = null;
+  let connectTimer: ReturnType<typeof setTimeout> | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let reconnectAttempt = 0;
   let desiredTarget: GatewayTarget | null = null;
@@ -169,6 +173,11 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
     authTimer = null;
   };
 
+  const clearConnectTimer = () => {
+    if (connectTimer !== null) clearTimeout(connectTimer);
+    connectTimer = null;
+  };
+
   const rejectPending = () => {
     for (const [id, request] of pending) {
       clearTimeout(request.timer);
@@ -186,6 +195,7 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
   const releaseSocket = (close: boolean) => {
     const current = socket;
     socket = null;
+    clearConnectTimer();
     if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
     heartbeatTimer = null;
     if (!current) return;
@@ -281,7 +291,16 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
     let authenticationSent = false;
     const isCurrent = () => active && socket === current;
 
+    // A dead gateway host can hold the handshake "pending" for tens of seconds
+    // (the browser has no native connect timeout). Give up and retry on our own
+    // backoff cadence instead of stalling first paint.
+    clearConnectTimer();
+    connectTimer = setTimeout(() => {
+      if (isCurrent() && current.readyState < 2) scheduleReconnect();
+    }, CONNECT_TIMEOUT_MS);
+
     current.onopen = () => {
+      clearConnectTimer();
       void (async () => {
         let latest: GatewayCredential | null;
         try {

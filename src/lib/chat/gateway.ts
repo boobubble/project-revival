@@ -38,6 +38,10 @@ const AUTH_FAILURE_TYPES = new Set([
   "authentication_failed",
 ]);
 const AUTH_RESPONSE_TIMEOUT_MS = 15_000;
+// The browser has no built-in timeout for the WebSocket handshake, so a dead
+// gateway host can hold a socket "pending" for ~40s and stall first paint.
+// Give up on a not-yet-opened socket quickly and fall back to the normal retry.
+const CONNECT_TIMEOUT_MS = 10_000;
 const RECONNECT_BASE_DELAY_MS = 1_000;
 const RECONNECT_MAX_DELAY_MS = 30_000;
 
@@ -62,6 +66,7 @@ export function startChatGatewayConnection(deps: ConnectionDependencies): () => 
   let socket: WebSocket | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let authTimer: ReturnType<typeof setTimeout> | null = null;
+  let connectTimer: ReturnType<typeof setTimeout> | null = null;
   let reconnectAttempt = 0;
 
   const publish = (status: ChatGatewayStatus) => {
@@ -73,9 +78,15 @@ export function startChatGatewayConnection(deps: ConnectionDependencies): () => 
     authTimer = null;
   };
 
+  const clearConnectTimer = () => {
+    if (connectTimer !== null) clearTimeout(connectTimer);
+    connectTimer = null;
+  };
+
   const releaseSocket = (close: boolean) => {
     const current = socket;
     socket = null;
+    clearConnectTimer();
     if (!current) return;
     current.onopen = null;
     current.onmessage = null;
@@ -146,7 +157,16 @@ export function startChatGatewayConnection(deps: ConnectionDependencies): () => 
     let authenticationSent = false;
     const isCurrent = () => active && socket === current;
 
+    // A dead gateway host can hold the handshake "pending" for tens of seconds
+    // (the browser has no native connect timeout). Give up and retry on our own
+    // cadence instead of stalling first paint.
+    clearConnectTimer();
+    connectTimer = setTimeout(() => {
+      if (isCurrent() && current.readyState < 2) scheduleReconnect();
+    }, CONNECT_TIMEOUT_MS);
+
     current.onopen = () => {
+      clearConnectTimer();
       void (async () => {
         let latest: Session;
         try {
