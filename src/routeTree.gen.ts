@@ -17,6 +17,7 @@ import { Route as ChatroomRouteImport } from './routes/chatroom'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SeoRouteImport } from './routes/seo'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminSectionRouteImport } from './routes/admin/$section'
@@ -77,6 +78,11 @@ const InstallRoute = InstallRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeoRoute = SeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/seo': typeof SeoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
@@ -225,6 +232,7 @@ export interface FileRoutesByTo {
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/seo': typeof SeoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/seo': typeof SeoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
@@ -290,6 +299,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/install'
     | '/reset-password'
+    | '/seo'
     | '/sitemap.xml'
     | '/admin/$section'
     | '/admin/chat-settings'
@@ -320,6 +330,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/install'
     | '/reset-password'
+    | '/seo'
     | '/sitemap.xml'
     | '/admin/$section'
     | '/admin/chat-settings'
@@ -351,6 +362,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/install'
     | '/reset-password'
+    | '/seo'
     | '/sitemap.xml'
     | '/admin/$section'
     | '/admin/chat-settings'
@@ -383,6 +395,7 @@ export interface RootRouteChildren {
   GamesRoute: typeof GamesRoute
   InstallRoute: typeof InstallRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SeoRoute: typeof SeoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DevSecureAuthTestRoute: typeof DevSecureAuthTestRoute
@@ -451,6 +464,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seo': {
+      id: '/seo'
+      path: '/seo'
+      fullPath: '/seo'
+      preLoaderRoute: typeof SeoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -642,6 +662,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesRoute: GamesRoute,
   InstallRoute: InstallRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SeoRoute: SeoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
   DevSecureAuthTestRoute: DevSecureAuthTestRoute,

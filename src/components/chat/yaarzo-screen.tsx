@@ -1,4 +1,5 @@
 import { GamesHub } from "@/components/games/games-hub";
+import { SeoStudio } from "@/components/seo/seo-studio";
 import { BrandLogo } from "@/components/branding/brand-logo";
 import { MemberXp } from "@/components/social/member-xp";
 import { ThemeIcon } from "@/components/theme/theme-provider";
@@ -23,6 +24,7 @@ import {
   Settings,
   Plus,
   ChevronDown,
+  TrendingUp,
   Trophy,
   Gamepad2,
   UserPlus,
@@ -97,6 +99,7 @@ const primaryNavigation: NavItem[] = [
   { label: "Confessions", icon: HeartHandshake, tone: "pink" },
   { label: "Live Arena", icon: Radio, tone: "pink" },
   { label: "Leaderboard", icon: Crown, tone: "amber" },
+  { label: "SEO Studio", icon: TrendingUp, tone: "cyan" },
 ];
 
 const personalNavigation: NavItem[] = [
@@ -668,6 +671,8 @@ function EmptyChat({
           ) : (
             <ChatFeed showDms={isDm} />
           )
+        ) : active === "SEO Studio" ? (
+          <SeoStudio />
         ) : (
           <CommunityWorkspace
             section={
@@ -951,6 +956,7 @@ function YaarzoChatScreen({
     )?.[0] as SocialSection | undefined;
     if (label === "Direct Messages") void navigate({ to: "/chatroom", search: { view: "messages" } });
     else if (label === "Games" || label === "Mini Games") void navigate({ to: "/games", search: {} });
+    else if (label === "SEO Studio") void navigate({ to: "/seo", search: {} });
     else if (socialSection)
       void navigate({ to: "/social/$section", params: { section: socialSection }, search: {} });
     else if (initialSection) void navigate({ to: "/chatroom", search: {} });
