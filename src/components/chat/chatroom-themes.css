@@ -253,6 +253,16 @@
   grid-column: 3;
   grid-row: 1;
 }
+/* Own messages mirror the layout: the action button sits left of the bubble and
+   the avatar moves to the right, so the sender's DP hugs their own message. */
+.chatroom-layout[data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] > button {
+  grid-column: 1;
+  grid-row: 1;
+}
+.chatroom-layout[data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] > .chat-avatar {
+  grid-column: 3;
+  grid-row: 1;
+}
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row:not([data-chat-message-own="true"]) .chat-message-copy {
   margin-right: auto;
 }
