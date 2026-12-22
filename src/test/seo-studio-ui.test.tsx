@@ -87,7 +87,14 @@ function mount() {
 }
 beforeEach(() => {
   cleanup();
-  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   vi.clearAllMocks();
   m.identity.id = "11111111-1111-4111-8111-111111111111";
   m.search.studioTab = "Dashboard";

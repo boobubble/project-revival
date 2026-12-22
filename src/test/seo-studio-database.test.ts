@@ -326,7 +326,7 @@ describe("SEO Studio durable governance", () => {
   });
   it("hands approved writer output to the existing CMS as one draft, never published", async () => {
     const c = await campaign();
-    let t = await ready(c, { agent: 7 });
+    const t = await ready(c, { agent: 7 });
     await expect(
       command("handoff", {
         ...ref(t),
