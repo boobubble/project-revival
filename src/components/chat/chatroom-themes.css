@@ -1701,6 +1701,20 @@ html.light .chatroom-layout[data-chat-theme="gaming_arena"] .chatroom-message-ro
 }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chatroom-message-row .chat-message-body { line-height: 1.5; }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chatroom-message-row .chat-message-copy { padding-block: 7px; }
+/* Own-message mirror (all themes): the actions button moves to the left of the
+   bubble and the sender's avatar sits on the right, hugging the user's own message. */
+.chatroom-layout[data-chat-theme] .chatroom-message-row[data-chat-message-own="true"] > .chat-avatar {
+  grid-column: 3;
+  grid-row: 1;
+}
+.chatroom-layout[data-chat-theme] .chatroom-message-row[data-chat-message-own="true"] > button {
+  grid-column: 1;
+  grid-row: 1;
+}
+.chatroom-layout[data-chat-theme] .chatroom-message-row[data-chat-message-own="true"] > .chat-message-copy {
+  grid-column: 2;
+  grid-row: 1;
+}
 @media (max-width: 767px) {
   .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .platform-topbar { height: 56px; min-height: 56px; }
   .cinematic-chat-caption :is(.cinematic-chat-eyebrow, p) { display: none; }
