@@ -311,6 +311,19 @@ function StudioWorkspace({
               Director → Research & intelligence → Architecture → Strategy → Writer → Independent
               audit → Director decision → Verified completion. CMS publication stays separate.
             </p>
+            <Button
+              className="mt-4"
+              variant="outline"
+              disabled={busy || !campaign}
+              onClick={() =>
+                campaign && submit({ action: "pipeline", data: { campaign_id: campaign } })
+              }
+            >
+              Assign seven-agent pipeline
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Creates linked assignments only. No AI run, audit or publication starts automatically.
+            </p>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               {AGENTS.map((a) => (
                 <div key={a.id} className="rounded-lg border p-3">

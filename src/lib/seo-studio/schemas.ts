@@ -98,6 +98,7 @@ export const taskInput = z.object({
 const taskRef = { task_id: uuid, version: z.number().int().min(1) };
 export const commandInput = z.discriminatedUnion("action", [
   z.object({ action: z.literal("campaign"), data: campaignInput }),
+  z.object({ action: z.literal("pipeline"), data: z.object({ campaign_id: uuid }) }),
   z.object({
     action: z.literal("campaign_status"),
     data: z.object({

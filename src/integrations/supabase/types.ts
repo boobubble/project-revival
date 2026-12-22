@@ -3820,6 +3820,10 @@ export type Database = {
         Args: { _action: string; _data: Json }
         Returns: Json
       }
+      seo_studio_private_dispatch: {
+        Args: { _action: string; _data: Json }
+        Returns: Json
+      }
       seo_studio_registry: { Args: { _page?: number }; Returns: Json }
       seo_studio_snapshot: {
         Args: { _campaign?: string; _page?: number }

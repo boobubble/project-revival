@@ -358,6 +358,25 @@ describe("SEO Studio durable governance", () => {
     );
     expect(approvals.rows[0]?.count).toBe(0);
   });
+  it("assigns the seven-agent dependency pipeline atomically without runs", async () => {
+    const c = await campaign();
+    const r = await command("pipeline", { campaign_id: c });
+    expect(r["taskIds"]).toHaveLength(7);
+    const tasks = await db.query<{ agent: number; dependencies: string[] }>(
+      "select agent,dependencies from seo_studio_tasks where campaign_id=$1 order by created_at,id",
+      [c],
+    );
+    expect(tasks.rows.map((t) => t.agent).sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(tasks.rows.find((t) => t.agent === 1)?.dependencies).toHaveLength(6);
+    await expect(command("pipeline", { campaign_id: c })).rejects.toThrow(
+      "studio_duplicate_assignment",
+    );
+    const runs = await db.query<{ count: number }>(
+      "select count(*)::int count from seo_studio_runs r join seo_studio_tasks t on t.id=r.task_id where t.campaign_id=$1",
+      [c],
+    );
+    expect(runs.rows[0]?.count).toBe(0);
+  });
   it("bounds snapshot pages", async () => {
     await expect(
       as("authenticated", ADMIN, "select seo_studio_snapshot(null,-1) value"),

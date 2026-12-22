@@ -47,6 +47,7 @@ vi.mock("@/lib/themes.functions", () => ({
   getUserTheme: vi.fn(),
   saveUserTheme: vi.fn(),
 }));
+vi.mock("@/components/seo-studio/studio", () => ({ SeoStudio: () => null }));
 import { AdminWorkbench } from "@/components/social/admin-workspace";
 
 function open() {

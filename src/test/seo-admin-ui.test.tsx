@@ -79,6 +79,7 @@ vi.mock("@/components/social/admin-catalog", () => ({
   AdminCatalog: ({ section }: { section: string }) => <p>Generic catalog: {section}</p>,
 }));
 
+vi.mock("@/components/seo-studio/studio", () => ({ SeoStudio: () => null }));
 import { AdminWorkbench } from "@/components/social/admin-workspace";
 import { SeoApprovalQueue } from "@/components/seo/seo-approval-queue";
 import { SeoArticle } from "@/components/seo/seo-article";
