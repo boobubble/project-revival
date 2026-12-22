@@ -2,15 +2,14 @@ import { z } from "zod";
 import type { SeoClient } from "@/lib/seo/seo.server";
 import { requireSeoAdmin, seoRpc } from "@/lib/seo/seo.server";
 import { agentInstructions, agentOutputSchema } from "./governance";
-import { runSchema, snapshotSchema } from "./schemas";
+import { runSchema, snapshotSchema, recordSchema } from "./schemas";
 export async function studioSnapshot(client: SeoClient, campaign: string | null, page: number) {
   await requireSeoAdmin(client);
-  return seoRpc(
-    client,
-    "seo_studio_snapshot",
-    { _campaign: campaign, _page: page },
-    snapshotSchema,
-  );
+  const [snapshot, registry] = await Promise.all([
+    seoRpc(client, "seo_studio_snapshot", { _campaign: campaign, _page: page }, snapshotSchema),
+    seoRpc(client, "seo_studio_registry", { _page: page }, recordSchema.array()),
+  ]);
+  return { ...snapshot, registry };
 }
 export async function studioCommand(
   client: SeoClient,

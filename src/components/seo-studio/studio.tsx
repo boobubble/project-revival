@@ -73,11 +73,13 @@ function Choice({
   label,
   value,
   values,
+  labels,
   onChange,
 }: {
   label: string;
   value: string;
   values: readonly string[];
+  labels?: Record<string, string>;
   onChange: (v: string) => void;
 }) {
   return (
@@ -89,7 +91,7 @@ function Choice({
         <SelectContent>
           {values.map((v) => (
             <SelectItem value={v} key={v}>
-              {v}
+              {labels?.[v] ?? v}
             </SelectItem>
           ))}
         </SelectContent>
@@ -250,7 +252,15 @@ function StudioWorkspace({
           <Choice
             label="Active campaign"
             value={campaign ?? "none"}
-            values={["none", ...data.campaigns.slice(0, 50).map((c) => c.id)]}
+            values={[
+              "none",
+              ...(campaign && !data.campaigns.some((c) => c.id === campaign) ? [campaign] : []),
+              ...data.campaigns.slice(0, 50).map((c) => c.id),
+            ]}
+            labels={{
+              none: "Choose a campaign",
+              ...Object.fromEntries(data.campaigns.map((c) => [c.id, c.name])),
+            }}
             onChange={(v) =>
               navigate({
                 search: { ...search, campaign: v === "none" ? undefined : v, studioPage: 0 },
@@ -453,6 +463,31 @@ function StudioWorkspace({
               Download Site Kit
             </Button>
             <Button
+              disabled={busy}
+              variant="outline"
+              onClick={() =>
+                submit({
+                  action: "record",
+                  data: {
+                    campaign_id: campaign,
+                    kind: "site_kit",
+                    registry_key: "site-kit",
+                    body: {
+                      report: siteKit({
+                        ...data,
+                        campaigns: data.campaigns.filter((c) => c.id === campaign),
+                      }),
+                      scope: "current page; up to 50 per list",
+                      classification: "Unverified assumption",
+                    },
+                    reason: "Saved consolidated report; no publication implied",
+                  },
+                })
+              }
+            >
+              Save Site Kit revision
+            </Button>
+            <Button
               variant="outline"
               onClick={() =>
                 downloadStudio(
@@ -469,15 +504,13 @@ function StudioWorkspace({
               onClick={() =>
                 downloadStudio(
                   csv(
-                    data.tasks
-                      .slice(0, 50)
-                      .map((t) => ({
-                        id: t.id,
-                        objective: t.objective,
-                        agent: t.agent,
-                        status: t.status,
-                        version: t.version,
-                      })),
+                    data.tasks.slice(0, 50).map((t) => ({
+                      id: t.id,
+                      objective: t.objective,
+                      agent: t.agent,
+                      status: t.status,
+                      version: t.version,
+                    })),
                   ),
                   "yaarzo-task-report.csv",
                   "text/csv;charset=utf-8",
@@ -993,6 +1026,20 @@ function Records({
         >
           Save record revision
         </Button>
+      </Panel>
+      <Panel title="Central ownership · all campaigns">
+        <p className="mb-3 text-xs text-muted-foreground">
+          Latest revision per registry key, country and language. Check this before recommending a
+          new page.
+        </p>
+        {data.registry.slice(0, 50).map((r) => (
+          <details key={r.id} className="border-b py-3">
+            <summary className="cursor-pointer text-sm">
+              {r.kind} · {r.registry_key} · {r.country}/{r.language} · v{r.version}
+            </summary>
+            <pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">{r.body}</pre>
+          </details>
+        ))}
       </Panel>
       <Panel title="Shared register history">
         {data.records

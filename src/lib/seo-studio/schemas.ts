@@ -62,6 +62,7 @@ export const snapshotSchema = z.object({
   tasks: z.array(taskSchema),
   runs: z.array(runSchema),
   records: z.array(recordSchema),
+  registry: z.array(recordSchema).default([]),
   decisions: z.array(decisionSchema),
   settings: z.object({ execution_enabled: z.boolean(), owner_instruction: z.string() }),
   counts: z.object({
