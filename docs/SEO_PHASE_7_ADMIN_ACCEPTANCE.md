@@ -20,6 +20,8 @@ Verified directly from Git:
 
 Therefore the official repository, its `main` branch, presence of `a161728`, and absence of unpushed official commits remain **unverified**. Local tracking metadata is not proof of GitHub synchronization. No remote, connection, branch or history was changed.
 
+**Phase 7.1 update:** a direct read-only check of `https://github.com/boobubble/project-revival.git` verified `main` at `105b61616f49f06d9510104861e937ef0a7e26c0`. That commit is the local pre-Phase-7.1 head and has `a01aaba` as an ancestor, so the Phase 7 acceptance commit is present on the official branch. Synchronization of any later Phase 7.1 documentation commit requires a separate check after it is pushed.
+
 ## 2. Safe administrator environment
 
 The supported session command was run. It reports that this project's user-managed Supabase backend is not signed by Lovable, so no session can be minted for it.
@@ -87,6 +89,18 @@ These are database integration tests against a disposable PostgreSQL implementat
 
 The administrator sitemap explanation now includes the fixed chatroom and games entries added in Phase 6.4. No sitemap behavior was changed in Phase 7.
 
+### Phase 7.1 evidence clarification
+
+This report file is complete; it was the original uploaded Phase 7 instruction document that ended mid-sentence at workflow step 11. No missing report section or unfinished upload test was found.
+
+The passing upload-related checks are deliberately narrower than a live upload:
+
+- The server test uses generated PNG signature bytes and mocked storage. It verifies private original/WebP paths, metadata recording and administrator preview signing, not a real storage upload.
+- Disposable-database media tests verify metadata, revision association and public-media authorization rules. They do not send image bytes to live storage.
+- Browser tests mock the SEO server functions. No real administrator file chooser, browser conversion, live upload or published-image download was executed.
+
+The glossy-logo investigation traced the 404 to an imported asset pointer belonging to a different project. Its CDN object returns 404, and neither the repository nor the supplied source archive contains the original PNG bytes. No unrelated or invented logo was substituted.
+
 ## 6. Regression results
 
 - Focused administrator and database tests: **45 passed**.
@@ -103,4 +117,4 @@ The administrator sitemap explanation now includes the fixed chatroom and games 
 4. Run the dedicated live draft workflow and any requirements missing from the truncated upload.
 5. Test a real image conversion/upload and anonymous optimized-image delivery only when the owner permits the required content operation.
 6. Remove or archive only the dedicated test record after the permitted test, preserving its audit history.
-7. Supply the real glossy logo file to clear the existing admin-header 404.
+7. Supply the original glossy Yaarzo PNG so it can be uploaded as an asset owned by this project; the imported cross-project pointer and its 404 response cannot be repaired without the image bytes.
