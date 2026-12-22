@@ -158,17 +158,17 @@
   border-radius: 42% 58% 55% 45%;
   box-shadow: 3px 3px 0 oklch(0.76 0.2 137 / 20%);
 }
-.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row .chat-message-body {
+.chatroom-layout[data-chat-theme="boobubble_default_chat"] .chatroom-message-row .chat-message-copy {
   position: relative;
   border: 1px solid rgb(177 198 229 / 9%);
-  border-radius: 5px 18px 18px 18px;
+  border-radius: 3px 18px 18px 18px;
   padding: 9px 13px;
-  line-height: 1.6;
   background: #1d2b43;
+  box-shadow: 0 3px 12px rgb(4 8 20 / 35%);
 }
-.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] .chat-message-body {
+.chatroom-layout[data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] .chat-message-copy {
   border-color: rgb(236 72 153 / 24%);
-  border-radius: 18px 5px 18px 18px;
+  border-radius: 18px 3px 18px 18px;
   background: linear-gradient(120deg, #38234f, #292348);
   color: #f7f4ff;
 }
@@ -253,13 +253,11 @@
   grid-column: 3;
   grid-row: 1;
 }
-.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row:not([data-chat-message-own="true"]) .chat-message-body {
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row:not([data-chat-message-own="true"]) .chat-message-copy {
   margin-right: auto;
 }
-.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] .chat-message-body {
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] .chat-message-copy {
   margin-left: auto;
-  background: linear-gradient(120deg, #38234f, #292348);
-  color: #f7f4ff;
 }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-message-sender {
   color: #c4a8ff;
@@ -1169,7 +1167,7 @@
 
 /* Intentional light surfaces retain each composition instead of flattening it. */
 html.light .chatroom-layout[data-chat-theme="boobubble_default_chat"] { --theme-canvas: oklch(0.965 0.025 135); }
-html.light .chatroom-layout[data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] .chat-message-body {
+html.light .chatroom-layout[data-chat-theme="boobubble_default_chat"] .chatroom-message-row[data-chat-message-own="true"] .chat-message-copy {
   background: linear-gradient(135deg, oklch(0.89 0.12 137), oklch(0.91 0.08 185));
 }
 html.light .chatroom-layout[data-chat-theme="discord"] { --theme-chrome: oklch(0.97 0.008 270); --theme-canvas: oklch(0.985 0.005 270); }
