@@ -36,6 +36,8 @@ import { AdminCatalog } from "./admin-catalog";
 import { catalogSections } from "@/lib/social/admin-catalog";
 import { ProfilePicker } from "./profile-picker";
 import { adminDraftSchema } from "@/lib/social/admin-workflows";
+import { SeoAdminWorkspace } from "@/components/seo/seo-admin-workspace";
+import { isSeoAdminSection } from "@/lib/seo/seo.constants";
 const socialSections = new Set([
   "feed",
   "poetry",
@@ -71,6 +73,8 @@ export function AdminWorkbench({ section, title }: { section: string; title?: st
         <CommunityWorkspace section={section} admin />
       </div>
     );
+  // Content & SEO has its own workspace; every other catalog section keeps the generic editor.
+  if (isSeoAdminSection(section)) return <SeoAdminWorkspace section={section} />;
   if (catalogSections.some((catalog) => catalog === section))
     return (
       <AdminCatalog

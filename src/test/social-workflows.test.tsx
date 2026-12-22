@@ -7,6 +7,11 @@ const mocks = vi.hoisted(() => ({ load: vi.fn(), change: vi.fn(), profile: vi.fn
 vi.mock("@/components/chat/chat-theme-context", () => ({ useChatTheme: () => ({ theme: "boobubble_default_chat" }) }));
 vi.mock("@/components/chat/chat-tools", () => ({ ProfileSettings: () => null }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/chat/profile-image.functions", () => ({
+  uploadProfileImage: vi.fn(),
+  clearProfileImage: vi.fn(),
+  getMyProfileImages: vi.fn(async () => ({ ok: true, data: { avatar: null, cover: null } })),
+}));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
   useNavigate: () => vi.fn(),

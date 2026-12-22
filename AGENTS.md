@@ -43,3 +43,6 @@ use the editor.
 
 - Portable gateway releases use environment-only configuration and a separate community-chat installer; Admin probes verify authentication without leases or configuration writes, because buyer hosts and LIVE activation must remain isolated.
 - Portable gateway production installs use Node 22+ and `npm ci --omit=dev` with the committed npm lockfile; Bun is not an installation prerequisite, because buyer hosts need a standard reproducible Node/npm setup.
+
+- SEO CMS lives in `src/lib/seo` and `src/components/seo`; every write goes through an admin-checked `seo_*` SECURITY DEFINER database function called as the signed-in user, tables have no browser write grants, and visitors read only through `seo_get_public_content`, `seo_list_public_content` and `seo_public_sitemap`, because approval must be bound to an exact revision inside one transaction and never to anything the browser sends.
+- Published SEO images are copied to the private `seo-media-public` bucket and served by `/api/public/seo-media/$`; originals stay in `seo-media-private`, because the workspace blocks public storage buckets.

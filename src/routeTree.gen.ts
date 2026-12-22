@@ -10,12 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ChatroomRouteImport } from './routes/chatroom'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminSectionRouteImport } from './routes/admin/$section'
 import { Route as AdminChatSettingsRouteImport } from './routes/admin/chat-settings'
@@ -27,15 +29,23 @@ import { Route as AdminStaffRouteImport } from './routes/admin/staff'
 import { Route as AdminStickersRouteImport } from './routes/admin/stickers'
 import { Route as AdminSystemRouteImport } from './routes/admin/system'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DevSecureAuthTestRouteImport } from './routes/dev.secure-auth-test'
 import { Route as SocialSectionRouteImport } from './routes/social.$section'
 import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
 import { Route as ApiPublicRuntimeRouteImport } from './routes/api/public/runtime'
 import { Route as ChatroomDevSecureAuthTestRouteImport } from './routes/chatroom_.dev.secure-auth-test'
+import { Route as ApiPublicSeoMediaSplatRouteImport } from './routes/api/public/seo-media/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SlugRoute = SlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRoute = AccountRouteImport.update({
@@ -66,6 +76,11 @@ const InstallRoute = InstallRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -123,6 +138,16 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminRoute,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevSecureAuthTestRoute = DevSecureAuthTestRouteImport.update({
   id: '/dev/secure-auth-test',
   path: '/dev/secure-auth-test',
@@ -149,15 +174,22 @@ const ChatroomDevSecureAuthTestRoute =
     path: '/chatroom/dev/secure-auth-test',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicSeoMediaSplatRoute = ApiPublicSeoMediaSplatRouteImport.update({
+  id: '/api/public/seo-media/$',
+  path: '/api/public/seo-media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
   '/admin/chatrooms': typeof AdminChatroomsRoute
@@ -168,20 +200,25 @@ export interface FileRoutesByFullPath {
   '/admin/stickers': typeof AdminStickersRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/dev/secure-auth-test': typeof DevSecureAuthTestRoute
   '/social/$section': typeof SocialSectionRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
+  '/api/public/seo-media/$': typeof ApiPublicSeoMediaSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/account': typeof AccountRoute
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
   '/admin/chatrooms': typeof AdminChatroomsRoute
@@ -192,22 +229,27 @@ export interface FileRoutesByTo {
   '/admin/stickers': typeof AdminStickersRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/dev/secure-auth-test': typeof DevSecureAuthTestRoute
   '/social/$section': typeof SocialSectionRoute
   '/admin': typeof AdminIndexRoute
+  '/blog': typeof BlogIndexRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
+  '/api/public/seo-media/$': typeof ApiPublicSeoMediaSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$slug': typeof SlugRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
   '/admin/chatrooms': typeof AdminChatroomsRoute
@@ -218,23 +260,28 @@ export interface FileRoutesById {
   '/admin/stickers': typeof AdminStickersRoute
   '/admin/system': typeof AdminSystemRoute
   '/admin/users': typeof AdminUsersRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/dev/secure-auth-test': typeof DevSecureAuthTestRoute
   '/social/$section': typeof SocialSectionRoute
   '/admin/': typeof AdminIndexRoute
+  '/blog/': typeof BlogIndexRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom_/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
+  '/api/public/seo-media/$': typeof ApiPublicSeoMediaSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$slug'
     | '/account'
     | '/admin'
     | '/chatroom'
     | '/games'
     | '/install'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/admin/$section'
     | '/admin/chat-settings'
     | '/admin/chatrooms'
@@ -245,20 +292,25 @@ export interface FileRouteTypes {
     | '/admin/stickers'
     | '/admin/system'
     | '/admin/users'
+    | '/blog/$slug'
     | '/dev/secure-auth-test'
     | '/social/$section'
     | '/admin/'
+    | '/blog/'
     | '/api/public/favicon'
     | '/api/public/runtime'
     | '/chatroom/dev/secure-auth-test'
+    | '/api/public/seo-media/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$slug'
     | '/account'
     | '/chatroom'
     | '/games'
     | '/install'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/admin/$section'
     | '/admin/chat-settings'
     | '/admin/chatrooms'
@@ -269,21 +321,26 @@ export interface FileRouteTypes {
     | '/admin/stickers'
     | '/admin/system'
     | '/admin/users'
+    | '/blog/$slug'
     | '/dev/secure-auth-test'
     | '/social/$section'
     | '/admin'
+    | '/blog'
     | '/api/public/favicon'
     | '/api/public/runtime'
     | '/chatroom/dev/secure-auth-test'
+    | '/api/public/seo-media/$'
   id:
     | '__root__'
     | '/'
+    | '/$slug'
     | '/account'
     | '/admin'
     | '/chatroom'
     | '/games'
     | '/install'
     | '/reset-password'
+    | '/sitemap.xml'
     | '/admin/$section'
     | '/admin/chat-settings'
     | '/admin/chatrooms'
@@ -294,27 +351,35 @@ export interface FileRouteTypes {
     | '/admin/stickers'
     | '/admin/system'
     | '/admin/users'
+    | '/blog/$slug'
     | '/dev/secure-auth-test'
     | '/social/$section'
     | '/admin/'
+    | '/blog/'
     | '/api/public/favicon'
     | '/api/public/runtime'
     | '/chatroom_/dev/secure-auth-test'
+    | '/api/public/seo-media/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SlugRoute: typeof SlugRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
   ChatroomRoute: typeof ChatroomRoute
   GamesRoute: typeof GamesRoute
   InstallRoute: typeof InstallRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   DevSecureAuthTestRoute: typeof DevSecureAuthTestRoute
   SocialSectionRoute: typeof SocialSectionRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
   ApiPublicRuntimeRoute: typeof ApiPublicRuntimeRoute
   ChatroomDevSecureAuthTestRoute: typeof ChatroomDevSecureAuthTestRoute
+  ApiPublicSeoMediaSplatRoute: typeof ApiPublicSeoMediaSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -324,6 +389,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$slug': {
+      id: '/$slug'
+      path: '/$slug'
+      fullPath: '/$slug'
+      preLoaderRoute: typeof SlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -366,6 +438,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -445,6 +524,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/secure-auth-test': {
       id: '/dev/secure-auth-test'
       path: '/dev/secure-auth-test'
@@ -478,6 +571,13 @@ declare module '@tanstack/react-router' {
       path: '/chatroom/dev/secure-auth-test'
       fullPath: '/chatroom/dev/secure-auth-test'
       preLoaderRoute: typeof ChatroomDevSecureAuthTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/seo-media/$': {
+      id: '/api/public/seo-media/$'
+      path: '/api/public/seo-media/$'
+      fullPath: '/api/public/seo-media/$'
+      preLoaderRoute: typeof ApiPublicSeoMediaSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -515,17 +615,22 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SlugRoute: SlugRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
   ChatroomRoute: ChatroomRoute,
   GamesRoute: GamesRoute,
   InstallRoute: InstallRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  BlogSlugRoute: BlogSlugRoute,
   DevSecureAuthTestRoute: DevSecureAuthTestRoute,
   SocialSectionRoute: SocialSectionRoute,
+  BlogIndexRoute: BlogIndexRoute,
   ApiPublicFaviconRoute: ApiPublicFaviconRoute,
   ApiPublicRuntimeRoute: ApiPublicRuntimeRoute,
   ChatroomDevSecureAuthTestRoute: ChatroomDevSecureAuthTestRoute,
+  ApiPublicSeoMediaSplatRoute: ApiPublicSeoMediaSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
