@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
@@ -186,16 +186,31 @@ export function MembersTierNote() {
 }
 
 /** Neutral radio card — stream data doesn't exist yet, so nothing is faked. */
-export function RadioCard() {
+export function RadioCard({ onClose }: { onClose?: () => void }) {
   const { me } = useChat();
   return (
     <div className="cr-card cr-radio-card space-y-2.5 p-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="cr-section-title">
           <ChatActionIcon icon={Headphones} purpose="Headphones" className="size-3.5" />
           Yaarzo Radio
         </span>
-        <span className="cr-live-badge">Off air</span>
+        <span className="flex items-center gap-1.5">
+          <span className="cr-live-badge">Off air</span>
+          {onClose ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              type="button"
+              onClick={onClose}
+              aria-label="Hide radio card"
+              title="Hide card"
+              className="size-6 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </Button>
+          ) : null}
+        </span>
       </div>
       <div className="flex items-center gap-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
@@ -226,21 +241,37 @@ export function RadioCard() {
 }
 
 /** Real live competition when one exists, honest empty card otherwise. */
-export function CompetitionCard() {
+export function CompetitionCard({ onClose }: { onClose?: () => void }) {
   const navigate = useNavigate();
   const { page } = useSocialPage("competitions");
   const top = page?.entries?.find((e) => e.status === "published" && e.votes > 0);
   const openCompetitions = () =>
     void navigate({ to: "/social/$section", params: { section: "competitions" }, search: {} });
+  const closeBtn = onClose ? (
+    <Button
+      variant="ghost"
+      size="icon"
+      type="button"
+      onClick={onClose}
+      aria-label="Hide live competition card"
+      title="Hide card"
+      className="size-6 text-muted-foreground hover:text-foreground"
+    >
+      <X className="size-3.5" />
+    </Button>
+  ) : null;
   if (!top) {
     return (
       <div className="cr-card cr-competition-card space-y-2 p-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="cr-section-title">
             <ChatActionIcon icon={Trophy} purpose="Trophy" className="size-3.5" />
             Live competition
           </span>
-          <span className="cr-live-badge">No live event</span>
+          <span className="flex items-center gap-1.5">
+            <span className="cr-live-badge">No live event</span>
+            {closeBtn}
+          </span>
         </div>
         <p className="text-[10px] leading-4 text-muted-foreground">
           When a competition goes live, voting and results show up here.
@@ -258,12 +289,15 @@ export function CompetitionCard() {
   }
   return (
     <div className="cr-card cr-competition-card space-y-2 p-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="cr-section-title">
           <ChatActionIcon icon={Trophy} purpose="Trophy" className="size-3.5" />
           Live competition
         </span>
-        <span className="cr-live-badge">Live</span>
+        <span className="flex items-center gap-1.5">
+          <span className="cr-live-badge">Live</span>
+          {closeBtn}
+        </span>
       </div>
       <div className="min-w-0">
         <p className="truncate text-[12px] font-bold text-foreground">{top.title}</p>
@@ -288,26 +322,41 @@ const HIGHLIGHTS: Array<{ key: SocialSection; label: string; icon: typeof Star }
   { key: "live-arena", label: "Live arena", icon: Radio },
 ];
 
-export function HighlightsRow() {
+export function HighlightsRow({ onClose }: { onClose?: () => void }) {
   const navigate = useNavigate();
   const go = (section: SocialSection) => {
     void navigate({ to: "/social/$section", params: { section }, search: {} });
   };
   return (
     <div className="cr-card space-y-2 p-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="cr-section-title">
           <Heart className="size-3.5" aria-hidden="true" />
           Today’s highlights
         </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-6 px-1.5 text-[10px]"
-          onClick={() => go("feed")}
-        >
-          See all
-        </Button>
+        <span className="flex items-center gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 px-1.5 text-[10px]"
+            onClick={() => go("feed")}
+          >
+            See all
+          </Button>
+          {onClose ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              type="button"
+              onClick={onClose}
+              aria-label="Hide highlights card"
+              title="Hide card"
+              className="size-6 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </Button>
+          ) : null}
+        </span>
       </div>
       <div className="grid grid-cols-2 gap-2">
         {HIGHLIGHTS.map(({ key, label, icon: Icon }) => (
@@ -331,25 +380,81 @@ export function HighlightsRow() {
 const compact = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}K` : String(n);
 
+const INSIGHT_KEYS = ["radio", "competition", "highlights", "community"] as const;
+type InsightKey = (typeof INSIGHT_KEYS)[number];
+
 /**
  * The right-hand insight stack shown beside the conversation on wide
  * desktops: radio status, the live competition, and today's highlights.
+ * Every card can be dismissed individually, or all at once.
  */
 export function InsightPanel() {
+  const [hidden, setHidden] = useState<Set<InsightKey>>(new Set());
+  const hide = (key: InsightKey) =>
+    setHidden((prev) => {
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+  const hideAll = () => setHidden(new Set(INSIGHT_KEYS));
+  const restoreAll = () => setHidden(new Set());
+  const visible = INSIGHT_KEYS.filter((k) => !hidden.has(k));
+
   return (
     <div className="premium-panel flex h-full w-[300px] shrink-0 flex-col gap-2.5 overflow-y-auto border-l border-border bg-sidebar p-2.5 scrollbar-none">
-      <RadioCard />
-      <CompetitionCard />
-      <HighlightsRow />
-      <div className="cr-card space-y-1 p-3">
-        <span className="cr-section-title">
-          <Heart className="size-3.5" aria-hidden="true" />
-          Good community
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+          Insights
         </span>
-        <p className="text-[10px] leading-4 text-muted-foreground">
-          Better conversations, more respect. That’s Yaarzo.
-        </p>
+        {visible.length > 0 ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            onClick={hideAll}
+            className="h-6 px-1.5 text-[10px] font-bold text-muted-foreground hover:text-foreground"
+          >
+            Hide all
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            onClick={restoreAll}
+            className="h-6 px-1.5 text-[10px] font-bold text-primary hover:text-foreground"
+          >
+            Show all insights
+          </Button>
+        )}
       </div>
+      {!hidden.has("radio") ? <RadioCard onClose={() => hide("radio")} /> : null}
+      {!hidden.has("competition") ? <CompetitionCard onClose={() => hide("competition")} /> : null}
+      {!hidden.has("highlights") ? <HighlightsRow onClose={() => hide("highlights")} /> : null}
+      {!hidden.has("community") ? (
+        <div className="cr-card space-y-1 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="cr-section-title">
+              <Heart className="size-3.5" aria-hidden="true" />
+              Good community
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              type="button"
+              onClick={() => hide("community")}
+              aria-label="Hide good community card"
+              title="Hide card"
+              className="size-6 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3.5" />
+            </Button>
+          </div>
+          <p className="text-[10px] leading-4 text-muted-foreground">
+            Better conversations, more respect. That’s Yaarzo.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }
