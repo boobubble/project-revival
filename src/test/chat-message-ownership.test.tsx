@@ -24,6 +24,12 @@ describe("message ownership uses the current identity, never display names", () 
       render(<ChatFeed showDms={showDms} />);
       expect(screen.getByText("outgoing").closest(".yaarzo-message-row")).toHaveAttribute("data-chat-message-own", "true");
       for (const text of ["incoming", "guest"]) expect(screen.getByText(text).closest(".yaarzo-message-row")).toHaveAttribute("data-chat-message-own", "false");
+      expect(screen.getAllByText("Same display name")).toHaveLength(3);
+      if (!showDms) {
+        const outgoingRow = screen.getByText("outgoing").closest(".yaarzo-message-row");
+        expect(outgoingRow?.children[0]).toHaveClass("chat-avatar");
+        expect(outgoingRow?.children[1]).toHaveClass("chat-message-copy");
+      }
     });
   }
   it("marks guest messages by guest/session ID without confusing registered IDs", () => {

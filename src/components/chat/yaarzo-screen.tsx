@@ -240,8 +240,15 @@ function Navigation({ active, onSelect }: { active: string; onSelect: (label: st
       className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 py-2.5 scrollbar-none"
       aria-label="Yaarzo navigation"
     >
-      <div className="space-y-0.5">{primaryNavigation.map(renderItem)}</div>
-      <div className="mt-3 border-t border-sidebar-border pt-2">{personalNavigation.map(renderItem)}</div>
+      <div className="space-y-0.5">
+        {primaryNavigation.slice(0, 4).map(renderItem)}
+        <p className="px-2.5 pb-1 pt-3 text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Community</p>
+        {primaryNavigation.slice(4).map(renderItem)}
+      </div>
+      <div className="mt-3 border-t border-sidebar-border pt-2">
+        <p className="px-2.5 pb-1 text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Social</p>
+        {personalNavigation.map(renderItem)}
+      </div>
     </nav>
   );
 }

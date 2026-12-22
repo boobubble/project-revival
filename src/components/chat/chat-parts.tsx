@@ -530,6 +530,12 @@ const MessageRow = memo(function MessageRow({
       )}
       <div className="chat-message-copy min-w-0">
         <div className="chat-message-meta flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="chat-message-sender truncate text-[11px] font-extrabold text-foreground">
+            {m.senderName}
+          </span>
+          {m.senderGuestId ? (
+            <span className="text-[8px] font-bold uppercase text-muted-foreground">Guest</span>
+          ) : null}
           <time className="shrink-0 text-[9px] text-muted-foreground" dateTime={m.createdAt}>
             {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </time>

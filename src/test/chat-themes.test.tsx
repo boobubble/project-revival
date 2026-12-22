@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+﻿import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mock = vi.hoisted(() => ({
@@ -59,7 +59,7 @@ describe("Emergent V2 chat themes", () => {
       "haunted_nights",
     ]);
     expect(CHAT_THEMES.find(({ key }) => key === DEFAULT_CHAT_THEME)?.name).toBe(
-      "BooBubble Default Chat",
+      "Yaarzo Default",
     );
     expect(CHAT_THEMES.find(({ key }) => key === "yahoo_messenger")?.variant).toBe("classic");
     expect(CHAT_THEMES.find(({ key }) => key === "vip_gold")?.variant).toBe("classic");

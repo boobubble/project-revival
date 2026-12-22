@@ -80,6 +80,7 @@ export const profileSchema = z.object({
   username: z.string().nullable(),
   bio: z.string().nullable(),
   avatarUrl: z.string().nullable(),
+  coverUrl: z.string().nullable().optional(),
   gender: z.string().nullable(),
   friendship: z.enum(["none", "incoming", "outgoing", "friends"]),
   xp: z.number().int().nonnegative(),

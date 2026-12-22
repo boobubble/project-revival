@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 export const CHAT_THEME_KEYS = [
   "boobubble_default_chat",
@@ -51,15 +51,15 @@ export function isChatThemeKey(value: unknown): value is ChatThemeKey {
 export const CHAT_THEMES: ReadonlyArray<ChatThemeDefinition> = [
   {
     key: "boobubble_default_chat",
-    name: "BooBubble Default Chat",
-    description: "Playful overlapping bubbles, friendly faces and the original lime identity.",
+    name: "Yaarzo Default",
+    description: "Premium midnight chat experience with electric violet, neon pink and cyan accents.",
     variant: "modern",
     layout: "boobubble",
-    roomKicker: "YOUR CIRCLE · YOUR CONVERSATION",
+    roomKicker: "YOUR CIRCLE Â· YOUR CONVERSATION",
     membersTitle: "Your circle",
     composerLabel: "Share something with your circle",
-    accent: "#7ed321",
-    gradient: "linear-gradient(135deg, #7ed321, #24b47e)",
+    accent: "#8B5CF6",
+    gradient: "linear-gradient(135deg, #8B5CF6, #EC4899 58%, #38BDF8)",
   },
   {
     key: "discord",
@@ -80,7 +80,7 @@ export const CHAT_THEMES: ReadonlyArray<ChatThemeDefinition> = [
       "Beveled messenger chrome, framed contacts and nostalgic violet conversation windows.",
     variant: "classic",
     layout: "messenger",
-    roomKicker: "YAARZO MESSENGER · CLASSIC",
+    roomKicker: "YAARZO MESSENGER Â· CLASSIC",
     membersTitle: "Messenger list",
     composerLabel: "Type an instant message",
     accent: "#9b20bd",
@@ -152,7 +152,7 @@ export const CHAT_THEMES: ReadonlyArray<ChatThemeDefinition> = [
     description: "Original sunset streets, drifting neon cars and a cinematic city crew lounge.",
     variant: "modern",
     layout: "city",
-    roomKicker: "AFTER HOURS · CITY CREW",
+    roomKicker: "AFTER HOURS Â· CITY CREW",
     membersTitle: "City crew",
     composerLabel: "Send a dispatch to the city",
     accent: "#ffbb38",
@@ -164,7 +164,7 @@ export const CHAT_THEMES: ReadonlyArray<ChatThemeDefinition> = [
     description: "An original haunted mansion, crimson eyes and candlelit midnight conversations.",
     variant: "classic",
     layout: "haunted",
-    roomKicker: "MIDNIGHT · THE HAUNTED HALL",
+    roomKicker: "MIDNIGHT Â· THE HAUNTED HALL",
     membersTitle: "Night visitors",
     composerLabel: "Whisper into the night",
     accent: "#f25768",

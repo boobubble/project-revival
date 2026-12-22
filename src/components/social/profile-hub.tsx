@@ -16,6 +16,7 @@ import { ChatActionIcon } from "@/components/chat/chat-action-icon";
 import { useOptionalChat } from "@/components/chat/chat-context";
 import { ProfileSettings } from "@/components/chat/chat-tools";
 import type { SocialProfile } from "@/lib/social/contracts";
+import { profileImageUrl } from "@/lib/chat/profile-assets";
 import { XpSummary } from "./xp-summary";
 
 export function ProfileHub({
@@ -53,25 +54,36 @@ export function ProfileHub({
     <section className="profile-hub space-y-5" aria-label="My Profile account hub">
       <header className="profile-hub-header overflow-hidden rounded-2xl border border-border bg-card">
         <div className="profile-hub-cover relative h-32 overflow-hidden sm:h-44" aria-hidden="true">
-          <svg
-            viewBox="0 0 800 180"
-            preserveAspectRatio="xMidYMid slice"
-            className="absolute inset-0 size-full"
-            focusable="false"
-          >
-            <path
-              d="M0 150 70 90 130 110 200 40 260 80 360 20 470 90 530 60 620 120 700 50 800 100V180H0Z"
-              fill="currentColor"
-              opacity=".12"
-            />
-            <path
-              d="M-80 180 220 0M80 180 380 0M240 180 540 0M400 180 700 0M560 180 860 0"
-              fill="none"
-              stroke="currentColor"
-              opacity=".12"
-              strokeWidth="2"
-            />
-          </svg>
+          {profileImageUrl(profile.coverUrl) ? (
+            <div className="absolute inset-0">
+              <img
+                src={profileImageUrl(profile.coverUrl)!}
+                alt=""
+                className="size-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+            </div>
+          ) : (
+            <svg
+              viewBox="0 0 800 180"
+              preserveAspectRatio="xMidYMid slice"
+              className="absolute inset-0 size-full"
+              focusable="false"
+            >
+              <path
+                d="M0 150 70 90 130 110 200 40 260 80 360 20 470 90 530 60 620 120 700 50 800 100V180H0Z"
+                fill="currentColor"
+                opacity=".12"
+              />
+              <path
+                d="M-80 180 220 0M80 180 380 0M240 180 540 0M400 180 700 0M560 180 860 0"
+                fill="none"
+                stroke="currentColor"
+                opacity=".12"
+                strokeWidth="2"
+              />
+            </svg>
+          )}
           <span className="absolute right-5 top-5 text-xs font-bold uppercase tracking-[.25em]">
             Your Yaarzo space
           </span>
@@ -182,8 +194,8 @@ export function ProfileHub({
             ))}
             <p className="px-4 py-4 text-xs leading-5 text-muted-foreground">
               Relationship, mood, email and password editing are not available in the existing
-              profile service. Avatar and cover uploads are not enabled. No account data is changed
-              by these unavailable options.
+              profile service. Avatar and cover uploads are available in the edit panel on the
+              right. No account data is changed by these unavailable options.
             </p>
           </section>
           <div

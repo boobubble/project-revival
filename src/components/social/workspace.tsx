@@ -7,7 +7,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -17,6 +17,7 @@ import {
   Check,
   Flag,
   Heart,
+  ImagePlus,
   MessageCircle,
   MoreHorizontal,
   Pencil,
@@ -82,6 +83,12 @@ import {
 import { CommunityDetail } from "./community-detail";
 import { FeatureSettings } from "./feature-settings";
 import { saveChatProfile } from "@/lib/chat/chat.functions";
+import {
+  uploadProfileImage,
+  clearProfileImage,
+  getMyProfileImages,
+} from "@/lib/chat/profile-image.functions";
+import { profileImageUrl } from "@/lib/chat/profile-assets";
 import { ConfirmAction } from "./confirm-action";
 import { ProfilePicker } from "./profile-picker";
 import { SectionHeading } from "./section-heading";
@@ -295,6 +302,7 @@ function WorkspaceData({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const load = useServerFn(getSocialPage);
+  const loadMyImages = useServerFn(getMyProfileImages);
   const change = useServerFn(changeSocial);
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -307,6 +315,19 @@ function WorkspaceData({
     retry: false,
     staleTime: 15000,
   });
+  // Cover images live in profiles.cover_url, which the social_page RPC has not
+  // returned yet; fetch them directly so the profile hero can render the banner.
+  const myImagesQuery = useQuery({
+    queryKey: ["profile-images", userId, revision],
+    queryFn: async () => {
+      const r = await loadMyImages();
+      if (!r.ok) return null;
+      return { avatar: r.data.avatar, cover: r.data.cover };
+    },
+    retry: false,
+    enabled: section === "profile",
+  });
+  const myCoverUrl = myImagesQuery.data?.cover ?? null;
   const mutation = useMutation({
     mutationFn: (value: SocialAction) => change({ data: actionSchema.parse(value) }),
     onSuccess: (r, value) => {
@@ -578,10 +599,25 @@ function WorkspaceData({
         <CompetitionRewardsAdmin entries={data.entries} userId={userId} revision={revision} />
       ) : null}
       {section === "profile" ? (
-        <ProfileHub key={`${userId}:${revision}`} profile={data.profiles.find((p) => p.id === userId)} stats={data.stats}>
+        <ProfileHub
+          key={`${userId}:${revision}`}
+          profile={
+            data.profiles.find((p) => p.id === userId)
+              ? { ...data.profiles.find((p) => p.id === userId), coverUrl: myCoverUrl }
+              : undefined
+          }
+          stats={data.stats}
+        >
           <ProfileEditor
-            profile={data.profiles.find((p) => p.id === userId)}
-            onSaved={() => void refetch()}
+            profile={
+              data.profiles.find((p) => p.id === userId)
+                ? { ...data.profiles.find((p) => p.id === userId), coverUrl: myCoverUrl }
+                : undefined
+            }
+            onSaved={() => {
+              void refetch();
+              client.invalidateQueries({ queryKey: ["profile-images", userId, revision] });
+            }}
             revision={revision}
           />
         </ProfileHub>
@@ -1770,6 +1806,7 @@ function ProfileEditor({
       className="social-profile max-w-xl space-y-3"
     >
       <XpSummary xp={profile.xp} />
+      <ProfileImages userId={profile.id} onUploaded={onSaved} revision={revision} />
       <Label htmlFor="profile-name">Display name</Label>
       <Input id="profile-name" name="name" defaultValue={profile.name} required maxLength={40} />
       <Label htmlFor="profile-username">Username</Label>
@@ -1783,8 +1820,8 @@ function ProfileEditor({
       <Textarea id="profile-bio" name="bio" maxLength={280} defaultValue={profile.bio ?? ""} />
       <input type="hidden" name="gender" value={profile.gender ?? ""} />
       <p className="text-xs text-muted-foreground">
-        Profile visibility follows your existing account access rules. Avatar and cover uploads are
-        unavailable until private media storage is approved.
+        Profile visibility follows your existing account access rules. Upload your avatar and
+        cover image in the profile images section above; your avatar appears across the whole app.
       </p>
       {error ? (
         <p role="alert" className="text-sm text-alert">
@@ -1800,6 +1837,194 @@ function ProfileEditor({
     </form>
   );
 }
+function ProfileImages({
+  userId,
+  onUploaded,
+  revision,
+}: {
+  userId: string;
+  onUploaded: () => void;
+  revision: number;
+}) {
+  const upload = useServerFn(uploadProfileImage);
+  const clear = useServerFn(clearProfileImage);
+  const load = useServerFn(getMyProfileImages);
+  const [images, setImages] = useState<{ avatar: string | null; cover: string | null } | null>(null);
+  const [uploading, setUploading] = useState<"avatar" | "cover" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const avatarInput = useRef<HTMLInputElement>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
+  const ref = useRef({ id: userId, revision });
+  ref.current = { id: userId, revision };
+  const alive = () => ref.current.id === userId && ref.current.revision === revision;
+
+  useEffect(() => {
+    let cancelled = false;
+    void load()
+      .then((r) => {
+        if (!cancelled && alive()) setImages(r.ok ? r.data : null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [load, userId, revision]);
+
+  async function pick(slot: "avatar" | "cover", file: File | undefined | null) {
+    if (!file || uploading) return;
+    setError(null);
+    setUploading(slot);
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      form.set("slot", slot);
+      const r = await upload({ data: form });
+      if (!alive()) return;
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      setImages((prev) => (prev ? { ...prev, [slot]: r.data.url } : prev));
+      onUploaded();
+    } catch {
+      if (alive()) setError("Your image could not be uploaded. Please retry.");
+    } finally {
+      if (alive()) setUploading(null);
+    }
+  }
+
+  async function remove(slot: "avatar" | "cover") {
+    if (uploading || !images) return;
+    setError(null);
+    setUploading(slot);
+    try {
+      const r = await clear({
+        data: {
+          slot,
+          currentPath: slot === "avatar" ? images.avatar : images.cover,
+        },
+      });
+      if (!alive()) return;
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      setImages((prev) => (prev ? { ...prev, [slot]: null } : prev));
+      onUploaded();
+    } catch {
+      if (alive()) setError("Your profile could not be updated. Please retry.");
+    } finally {
+      if (alive()) setUploading(null);
+    }
+  }
+
+  const avatarUrl = profileImageUrl(images?.avatar);
+  const coverUrl = profileImageUrl(images?.cover);
+  const busy = uploading !== null;
+  const busyLabel = uploading === "avatar" ? "Saving avatar…" : "Saving cover…";
+
+  return (
+    <section className="space-y-4" aria-label="Profile images">
+      <h4 className="text-sm font-semibold">Profile images</h4>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-2">
+          <div className="mx-auto flex size-24 items-center justify-center overflow-hidden rounded-full border border-border bg-secondary">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt="Your avatar" className="size-full object-cover" />
+            ) : (
+              <span className="text-xs text-muted-foreground">No avatar</span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              disabled={busy}
+              onClick={() => avatarInput.current?.click()}
+            >
+              <ImagePlus className="size-4" />
+              {uploading === "avatar" ? busyLabel : "Upload avatar"}
+            </Button>
+            <input
+              ref={avatarInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(e) => void pick("avatar", e.target.files?.[0])}
+              disabled={busy}
+            />
+            {avatarUrl ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={busy}
+                onClick={() => void remove("avatar")}
+              >
+                <X className="size-4" />
+                Remove
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <div className="space-y-2">
+          <div className="flex h-24 items-center justify-center overflow-hidden rounded-xl border border-border bg-secondary">
+            {coverUrl ? (
+              <img src={coverUrl} alt="Your cover" className="size-full object-cover" />
+            ) : (
+              <span className="text-xs text-muted-foreground">No cover image</span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              disabled={busy}
+              onClick={() => coverInput.current?.click()}
+            >
+              <ImagePlus className="size-4" />
+              {uploading === "cover" ? busyLabel : "Upload cover"}
+            </Button>
+            <input
+              ref={coverInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(e) => void pick("cover", e.target.files?.[0])}
+              disabled={busy}
+            />
+            {coverUrl ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={busy}
+                onClick={() => void remove("cover")}
+              >
+                <X className="size-4" />
+                Remove
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      {error ? (
+        <p role="alert" className="text-sm text-alert">
+          {error}
+        </p>
+      ) : null}
+      <p className="text-xs text-muted-foreground">
+        Images must be PNG, JPEG or WebP (max 3 MB). Your avatar shows across the whole app and
+        your cover image shows on your profile.
+      </p>
+    </section>
+  );
+}
+
 function NotificationPreferences({
   data,
   run,

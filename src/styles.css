@@ -3264,33 +3264,33 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chatroom-empty-sta
 
 /* Emergent V2 chat skins, isolated to the actual /chatroom workspace. */
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] {
-  --background: oklch(0.145 0.025 260);
-  --foreground: oklch(0.96 0.012 260);
-  --card: oklch(0.19 0.026 260);
-  --card-foreground: oklch(0.96 0.012 260);
-  --popover: oklch(0.18 0.03 260);
-  --popover-foreground: oklch(0.96 0.012 260);
-  --sidebar: oklch(0.13 0.025 260);
-  --sidebar-foreground: oklch(0.94 0.012 260);
-  --primary: oklch(0.76 0.2 137);
-  --primary-foreground: oklch(0.16 0.025 260);
-  --secondary: oklch(0.22 0.025 260);
-  --secondary-foreground: oklch(0.94 0.012 260);
-  --muted: oklch(0.22 0.025 260);
-  --muted-foreground: oklch(0.7 0.022 260);
-  --accent: oklch(0.27 0.045 145);
-  --accent-foreground: oklch(0.96 0.012 260);
-  --border: oklch(0.34 0.035 260 / 70%);
-  --input: oklch(0.28 0.03 260);
-  --ring: oklch(0.76 0.2 137);
-  --sidebar-primary: oklch(0.76 0.2 137);
-  --sidebar-accent: oklch(0.24 0.045 145);
-  --sidebar-border: oklch(0.3 0.03 260 / 70%);
-  --highlight: oklch(0.76 0.2 137);
-  --surface-raised: oklch(0.22 0.03 260);
-  --chatroom-panel: oklch(0.17 0.028 260);
-  --chatroom-rule: oklch(0.35 0.05 145 / 50%);
-  --chat-theme-gradient: linear-gradient(135deg, #7ed321, #24b47e);
+  --background: #0b1020;
+  --foreground: #f3f4fa;
+  --card: #131b32;
+  --card-foreground: #f3f4fa;
+  --popover: #192440;
+  --popover-foreground: #f3f4fa;
+  --sidebar: #131b32;
+  --sidebar-foreground: #f3f4fa;
+  --primary: #8b5cf6;
+  --primary-foreground: #fff;
+  --secondary: #192440;
+  --secondary-foreground: #f3f4fa;
+  --muted: #192440;
+  --muted-foreground: #9aa7c2;
+  --accent: #252444;
+  --accent-foreground: #f3f4fa;
+  --border: rgb(154 167 194 / 15%);
+  --input: #192440;
+  --ring: #8b5cf6;
+  --sidebar-primary: #8b5cf6;
+  --sidebar-accent: #211e3b;
+  --sidebar-border: rgb(154 167 194 / 15%);
+  --highlight: #ec4899;
+  --surface-raised: #192440;
+  --chatroom-panel: #131b32;
+  --chatroom-rule: rgb(139 92 246 / 20%);
+  --chat-theme-gradient: linear-gradient(135deg, #8b5cf6, #ec4899 58%, #38bdf8);
 }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="discord"] {
   --background: oklch(0.22 0.02 270);
@@ -3821,9 +3821,9 @@ html:not(.light) .chatroom-layout[data-chatroom-experience="true"][data-chat-the
   stroke-linejoin: round;
 }
 .chat-theme-identity[data-chat-theme-icon="boobubble_default_chat"] {
-  color: #66b91c;
-  border-color: color-mix(in oklab, #7ed321 42%, var(--border));
-  background: color-mix(in oklab, #7ed321 14%, var(--card));
+  color: #a78bfa;
+  border-color: color-mix(in oklab, #8b5cf6 42%, var(--border));
+  background: color-mix(in oklab, #8b5cf6 14%, var(--card));
 }
 .chat-theme-identity[data-chat-theme-icon="discord"] {
   color: #6874f5;
@@ -4357,22 +4357,22 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .cr-trending-chip {
   color: var(--primary);
 }
 
-/* BooBubble: playful curves with separate lime, pink and aqua navigation cues. */
+/* Yaarzo Default: midnight surfaces with violet, pink and cyan accents. */
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] {
   --chat-control-radius: 15px;
-  --chat-incoming: color-mix(in oklab, var(--card) 82%, #75d4b0);
-  --chat-outgoing: color-mix(in oklab, var(--primary) 26%, var(--card));
-  --chat-theme-glow: 0 8px 24px color-mix(in oklab, #24b47e 15%, transparent);
+  --chat-incoming: #192440;
+  --chat-outgoing: #34234e;
+  --chat-theme-glow: 0 8px 24px rgb(139 92 246 / 12%);
 }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .feed-sidebar nav .nav-icon-violet { color: #ba70e7; }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .feed-sidebar nav .nav-icon-pink { color: #ec70a8; }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .feed-sidebar nav .nav-icon-cyan { color: #44b8d4; }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .feed-sidebar nav .nav-row.active-glow {
-  background: linear-gradient(100deg, color-mix(in oklab, #7ed321 19%, var(--sidebar)), color-mix(in oklab, #ea69ac 13%, var(--sidebar)));
+  background: linear-gradient(100deg, rgb(139 92 246 / 22%), rgb(236 72 153 / 13%));
 }
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] :is(.chatroom-guest-state, .chatroom-empty-state) {
   background-image: radial-gradient(circle at 94% 9%, color-mix(in oklab, #e878b1 17%, transparent) 0 44px, transparent 45px),
-    radial-gradient(circle at 9% 92%, color-mix(in oklab, #7ed321 15%, transparent) 0 34px, transparent 35px);
+    radial-gradient(circle at 9% 92%, color-mix(in oklab, #38bdf8 15%, transparent) 0 34px, transparent 35px);
 }
 
 /* Discord: compact server controls, flatter messages and a firm blurple selection. */
@@ -4791,8 +4791,8 @@ html[data-yaarzo-theme] body:has(.yaarzo-app) [role="tooltip"] {
   box-shadow: var(--yaarzo-theme-shadow);
 }
 
-html[data-yaarzo-theme="boobubble_default_chat"] .yaarzo-app .feed-sidebar .nav-row.active-glow {
-  background: linear-gradient(105deg, color-mix(in oklab, #7ed321 22%, var(--sidebar)), color-mix(in oklab, #ec70a8 13%, var(--sidebar)));
+html[data-yaarzo-theme="boobubble_default_chat"] .yaarzo-app.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .feed-sidebar .nav-row.active-glow {
+  background: linear-gradient(105deg, color-mix(in oklab, #8b5cf6 22%, var(--sidebar)), color-mix(in oklab, #ec4899 13%, var(--sidebar)));
 }
 html[data-yaarzo-theme="discord"] .yaarzo-app .feed-sidebar .nav-row.active-glow {
   border-color: #8994ff;
