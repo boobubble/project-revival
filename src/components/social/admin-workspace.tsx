@@ -36,6 +36,7 @@ import { AdminCatalog } from "./admin-catalog";
 import { catalogSections } from "@/lib/social/admin-catalog";
 import { ProfilePicker } from "./profile-picker";
 import { adminDraftSchema } from "@/lib/social/admin-workflows";
+import { SeoStudio } from "@/components/seo-studio/studio";
 import { SeoAdminWorkspace } from "@/components/seo/seo-admin-workspace";
 import { isSeoAdminSection } from "@/lib/seo/seo.constants";
 const socialSections = new Set([
@@ -54,6 +55,7 @@ const socialSections = new Set([
 ]);
 export function AdminWorkbench({ section, title }: { section: string; title?: string }) {
   const identity = useSocialIdentity();
+  if (section === "seo-studio") return <SeoStudio />;
   if (section === "branding") return <BrandingSettings />;
   if (section === "theme-settings") return <ThemeSettings />;
   if (section === "social-login") return <SocialLoginSettings />;

@@ -1778,6 +1778,293 @@ export type Database = {
           },
         ]
       }
+      seo_studio_campaigns: {
+        Row: {
+          country: string
+          created_at: string
+          created_by: string
+          id: string
+          language: string
+          name: string
+          objective: string
+          priority: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          country: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          language: string
+          name: string
+          objective: string
+          priority: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          language?: string
+          name?: string
+          objective?: string
+          priority?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      seo_studio_decisions: {
+        Row: {
+          created_at: string
+          created_by: string
+          decision: string
+          id: string
+          reason: string
+          reviewer_agent: number
+          task_id: string
+          task_version: number
+          updated_at: string
+          verification: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          decision: string
+          id?: string
+          reason: string
+          reviewer_agent: number
+          task_id: string
+          task_version: number
+          updated_at?: string
+          verification?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          decision?: string
+          id?: string
+          reason?: string
+          reviewer_agent?: number
+          task_id?: string
+          task_version?: number
+          updated_at?: string
+          verification?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_studio_decisions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_studio_records: {
+        Row: {
+          body: NonNullable<Json>
+          campaign_id: string
+          country: string
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          language: string
+          reason: string
+          registry_key: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: NonNullable<Json>
+          campaign_id: string
+          country: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind: string
+          language: string
+          reason: string
+          registry_key: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          body?: NonNullable<Json>
+          campaign_id?: string
+          country?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          language?: string
+          reason?: string
+          registry_key?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_studio_records_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_studio_runs: {
+        Row: {
+          agent: number
+          created_at: string
+          created_by: string
+          error: string
+          id: string
+          inputs: NonNullable<Json>
+          model: string
+          output: Json | null
+          status: string
+          task_id: string
+          task_version: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agent: number
+          created_at?: string
+          created_by?: string
+          error?: string
+          id: string
+          inputs: NonNullable<Json>
+          model: string
+          output?: Json | null
+          status?: string
+          task_id: string
+          task_version: number
+          updated_at?: string
+        }
+        Update: {
+          agent?: number
+          created_at?: string
+          created_by?: string
+          error?: string
+          id?: string
+          inputs?: NonNullable<Json>
+          model?: string
+          output?: Json | null
+          status?: string
+          task_id?: string
+          task_version?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_studio_runs_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_studio_settings: {
+        Row: {
+          created_at: string
+          execution_enabled: boolean
+          id: boolean
+          owner_instruction: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          execution_enabled?: boolean
+          id?: boolean
+          owner_instruction?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          execution_enabled?: boolean
+          id?: boolean
+          owner_instruction?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      seo_studio_tasks: {
+        Row: {
+          acceptance_criteria: string
+          agent: number
+          campaign_id: string
+          created_at: string
+          created_by: string
+          deliverable: string
+          dependencies: string[]
+          evidence: string
+          expected_deliverable: string
+          id: string
+          objective: string
+          priority: string
+          status: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          acceptance_criteria: string
+          agent: number
+          campaign_id: string
+          created_at?: string
+          created_by?: string
+          deliverable?: string
+          dependencies?: string[]
+          evidence?: string
+          expected_deliverable: string
+          id?: string
+          objective: string
+          priority: string
+          status?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          acceptance_criteria?: string
+          agent?: number
+          campaign_id?: string
+          created_at?: string
+          created_by?: string
+          deliverable?: string
+          dependencies?: string[]
+          evidence?: string
+          expected_deliverable?: string
+          id?: string
+          objective?: string
+          priority?: string
+          status?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_studio_tasks_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_audit: {
         Row: {
           action: string
@@ -3509,6 +3796,18 @@ export type Database = {
       }
       seo_set_media_archived: {
         Args: { _archived: boolean; _id: string }
+        Returns: Json
+      }
+      seo_studio_command: {
+        Args: { _action: string; _data: Json }
+        Returns: Json
+      }
+      seo_studio_finish_run: {
+        Args: { _error: string; _id: string; _output: Json; _status: string }
+        Returns: Json
+      }
+      seo_studio_snapshot: {
+        Args: { _campaign?: string; _page?: number }
         Returns: Json
       }
       seo_submit_revision: {

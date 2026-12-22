@@ -103,6 +103,7 @@ const adminNavigation: NavGroup[] = [
       { label: "Achievements", slug: "achievements", icon: Trophy, accent: "text-primary" },
       { label: "Badges", slug: "badges", icon: ShieldCheck, accent: "text-highlight" },
       { label: "Leaderboard", slug: "leaderboard", icon: Trophy, accent: "text-amber" },
+      { label: "SEO Studio", slug: "seo-studio", icon: Search, accent: "text-primary" },
       { label: "Rewards", slug: "rewards", icon: Sparkles, accent: "text-cyan" },
     ],
   },
