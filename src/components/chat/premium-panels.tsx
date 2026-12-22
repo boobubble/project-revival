@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
 import {
+  ChevronsLeft,
   MapPin,
   Music,
   Plane,
@@ -399,34 +400,45 @@ export function InsightPanel() {
   const hideAll = () => setHidden(new Set(INSIGHT_KEYS));
   const restoreAll = () => setHidden(new Set());
   const visible = INSIGHT_KEYS.filter((k) => !hidden.has(k));
+  const allHidden = visible.length === 0;
 
   return (
-    <div className="premium-panel flex h-full w-[300px] shrink-0 flex-col gap-2.5 overflow-y-auto border-l border-border bg-sidebar p-2.5 scrollbar-none">
+    <div
+      className={`premium-panel flex h-full shrink-0 flex-col overflow-y-auto border-l border-border bg-sidebar p-2.5 scrollbar-none ${
+        allHidden ? "w-12 items-center" : "w-[300px] gap-2.5"
+      }`}
+    >
+      {allHidden ? (
+        /* Collapsed rail: the 300px column shrinks to a 36px strip so the
+           conversation gets the full width back; one click restores every card. */
+        <button
+          type="button"
+          onClick={restoreAll}
+          className="group flex w-full flex-col items-center gap-2 py-1"
+          aria-label="Show all insights"
+        >
+          <span className="grid size-7 place-items-center rounded-lg border border-primary/40 bg-primary/10 text-primary transition group-hover:bg-primary/20">
+            <ChevronsLeft className="size-4" />
+          </span>
+          <span className="text-[9px] font-bold tracking-wide text-primary [writing-mode:vertical-rl]">
+            Show all insights
+          </span>
+        </button>
+      ) : (
+        <>
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
           Insights
         </span>
-        {visible.length > 0 ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            type="button"
-            onClick={hideAll}
-            className="h-6 px-1.5 text-[10px] font-bold text-muted-foreground hover:text-foreground"
-          >
-            Hide all
-          </Button>
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            type="button"
-            onClick={restoreAll}
-            className="h-6 px-1.5 text-[10px] font-bold text-primary hover:text-foreground"
-          >
-            Show all insights
-          </Button>
-        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          onClick={hideAll}
+          className="h-6 px-1.5 text-[10px] font-bold text-muted-foreground hover:text-foreground"
+        >
+          Hide all
+        </Button>
       </div>
       {!hidden.has("radio") ? <RadioCard onClose={() => hide("radio")} /> : null}
       {!hidden.has("competition") ? <CompetitionCard onClose={() => hide("competition")} /> : null}
@@ -455,6 +467,8 @@ export function InsightPanel() {
           </p>
         </div>
       ) : null}
+        </>
+      )}
     </div>
   );
 }
