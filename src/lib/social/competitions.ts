@@ -140,3 +140,14 @@ export function rewardLabel(e: SocialEntry, progress: CompetitionProgress | null
   if (s) return `Up to ${s.firstXp.toLocaleString()} XP`;
   return e.reward && e.reward > 0 ? `${e.reward.toLocaleString()} XP` : "Reputation";
 }
+
+/**
+ * Presentation tier derived from a real level: Guardians are the established
+ * top of the room, VIPs are the next band, everyone else is Online. Tiers are
+ * display groupings only — they change with XP, never stored.
+ */
+export function tierForLevel(level: number): "guardian" | "vip" | "online" {
+  if (level >= 50) return "guardian";
+  if (level >= 25) return "vip";
+  return "online";
+}

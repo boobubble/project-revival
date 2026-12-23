@@ -350,6 +350,134 @@
   border-color: rgb(236 72 153 / 34%);
   background: #1b2445;
 }
+
+/* --- New premium elements (default theme base) --- */
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--foreground, #f4f5ff);
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid rgb(236 72 153 / 40%);
+  background: rgb(236 72 153 / 12%);
+  color: #f9a8d4;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 8px;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-live-badge[data-live="true"] {
+  border-color: rgb(34 197 94 / 45%);
+  background: rgb(34 197 94 / 14%);
+  color: #86efac;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-vote-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-vote-track {
+  display: block;
+  background: rgb(154 167 194 / 14%);
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-vote-fill {
+  background: linear-gradient(90deg, #8b5cf6, #ec4899);
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-radio-play {
+  background: linear-gradient(135deg, #8b5cf6, #ec4899);
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-radio-play:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-waveform span {
+  background: linear-gradient(180deg, #8b5cf6, #ec4899);
+  opacity: 0.75;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-public-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgb(56 189 248 / 28%);
+  background: rgb(56 189 248 / 8%);
+  color: #7dd3fc;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 8px;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .cr-messages-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid rgb(56 189 248 / 28%);
+  background: rgb(56 189 248 / 8%);
+  color: #7dd3fc;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 8px;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-level-chip {
+  color: var(--primary, #8b5cf6);
+  background: color-mix(in srgb, var(--primary, #8b5cf6) 14%, transparent);
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-level-tier {
+  color: #c4a8ff;
+  font-weight: 800;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-member-stat {
+  border: 1px solid rgb(154 167 194 / 14%);
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-member-profile-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-member-profile-tier[data-tier="vip"] {
+  border: 1px solid rgb(245 197 82 / 40%);
+  background: rgb(245 197 82 / 14%);
+  color: #fcd34d;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-member-profile-tier[data-tier="guardian"] {
+  border: 1px solid rgb(236 72 153 / 45%);
+  background: rgb(236 72 153 / 14%);
+  color: #f9a8d4;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-member-profile-level {
+  border: 1px solid rgb(139 92 246 / 40%);
+  background: rgb(139 92 246 / 14%);
+  color: #c4a8ff;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-member-profile-avatar {
+  box-shadow: 0 0 0 4px rgb(139 92 246 / 14%);
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-sidebar-radio .chat-sidebar-radio-live {
+  border-radius: 999px;
+  border: 1px solid rgb(236 72 153 / 45%);
+  background: rgb(236 72 153 / 14%);
+  color: #f9a8d4;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 1px 6px;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-sidebar-radio-wave span {
+  display: inline-block;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #8b5cf6, #ec4899);
+  opacity: 0.75;
+}
+
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] .chat-layout-body > .premium-panel {
   background-color: #0b1428;
   background-image: linear-gradient(145deg, rgb(139 92 246 / 4%), transparent 28%);

@@ -5079,17 +5079,3 @@ html.light .yaarzo-app[data-chat-theme][data-chat-theme="haunted_nights"] {
   --border: #a727462e;
   --chat-outgoing: #f7d4dd;
 }
-
-/* SEO Studio cards: standalone surface (the /seo route does not run inside
-   the chatroom theme layout, so cr-card styling never applies there). */
-.yaarzo-app .seo-card {
-  border: 1px solid var(--border);
-  border-radius: var(--yaarzo-panel-radius, 14px);
-  background: color-mix(in oklab, var(--card) 94%, var(--background));
-  box-shadow:
-    inset 0 1px color-mix(in oklab, var(--card) 62%, transparent),
-    0 10px 26px color-mix(in oklab, var(--background) 46%, transparent);
-}
-.yaarzo-app .seo-card > * + * {
-  /* spacing handled by tailwind utilities; kept for table dividers */
-}

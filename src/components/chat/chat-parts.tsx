@@ -9,11 +9,19 @@ import {
   LogOut,
   MessageCircle,
   Paperclip,
+  Reply as ReplyIcon,
   RotateCw,
   Send,
   Users,
   X,
 } from "lucide-react";
+import { levelFromXp, tierForLevel } from "@/lib/social/competitions";
+import {
+  THEME_MOCK,
+  mockReactionCount,
+  mockXpFor,
+  resolveXp,
+} from "@/lib/chat/theme-mock";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -350,6 +358,108 @@ export function MembersList({
       </div>
     );
   }
+
+  // Tier grouping derived from real XP: Guardians (lv 50+), VIPs (lv 25+),
+  // everyone else Online. Levels load async, so members fall through to
+  // "Online" until their XP arrives, then move up when it does.
+  type Enriched = ChatPresence & { xp: number | null; level: number; tier: "guardian" | "vip" | "online" };
+  const enriched: Enriched[] = list.map((p) => {
+    const realXp = p.userId && !p.isGuest ? xpQuery.data?.[p.userId] ?? null : null;
+    const xp =
+      realXp ?? (THEME_MOCK && !p.isGuest ? mockXpFor(p.name) : null);
+    const level = xp == null ? 0 : levelFromXp(xp).level;
+    const tier = tierForLevel(level);
+    return { ...p, xp, level, tier };
+  });
+  const tierOrder: Array<Enriched["tier"]> = ["guardian", "vip", "online"];
+  const tierSections = tierOrder.map((tier) => {
+    const rows = enriched
+      .filter((p) => p.tier === tier)
+      .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+    return {
+      key: tier,
+      tier,
+      rows,
+      label: tier === "guardian" ? "Guardians" : tier === "vip" ? "VIP" : "Online",
+      icon: tier === "guardian" ? "👑" : tier === "vip" ? "⭐" : "●",
+      tone:
+        tier === "guardian"
+          ? "text-amber"
+          : tier === "vip"
+            ? "text-highlight"
+            : "text-success",
+    };
+  });
+
+  const renderRow = (p: Enriched) => {
+    const canDm = me.kind === "user" && !p.isGuest && p.userId && p.userId !== me.id;
+    const levelBadge =
+      p.level > 0 ? (
+        <span className="chat-member-level ml-1.5 shrink-0 rounded-full px-1.5 py-px text-[8px] font-extrabold">
+          Lv {p.level}
+        </span>
+      ) : null;
+    const showXp = me.kind === "user" && !p.isGuest && p.userId;
+    return (
+      <div
+        key={p.key}
+        className={
+          onSelectMember
+            ? `chat-member-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-md px-1 py-1.5 ${selectedMemberKey === p.key ? "is-selected" : ""}`
+            : "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 hover:bg-secondary/50"
+        }
+      >
+        {onSelectMember ? (
+          <button
+            type="button"
+            className="chat-member-select grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1 text-left"
+            aria-pressed={selectedMemberKey === p.key}
+            onClick={() => onSelectMember?.(p)}
+          >
+            <ChatAvatar name={p.name} guest={p.isGuest} avatarUrl={p.avatarUrl} />
+            <span className="min-w-0">
+              <span className="chat-member-name block truncate text-[11px] font-bold text-foreground">
+                {p.name}
+              </span>
+              <span className="chat-member-meta block truncate text-[8px] text-muted-foreground">
+                {p.isGuest ? "Guest" : "Member"} · {p.status}
+              </span>
+            </span>
+            {levelBadge}
+          </button>
+        ) : (
+          <>
+            <Avatar name={p.name} guest={p.isGuest} />
+            <div className="min-w-0">
+              <p className="flex min-w-0 items-center gap-1">
+                <span className="truncate text-[11px] font-bold text-foreground">{p.name}</span>
+                {levelBadge}
+              </p>
+              <p className="truncate text-[8px] text-muted-foreground">
+                {p.isGuest ? "Guest" : "Member"} · {p.status}
+              </p>
+              {showXp ? <XpSummary xp={p.xp} compact /> : null}
+            </div>
+          </>
+        )}
+        {canDm ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              if (p.userId) onOpenDm(p.userId, p.name);
+            }}
+            aria-label={`Message ${p.name}`}
+            title={`Message ${p.name}`}
+            className="size-7 text-muted-foreground"
+          >
+            <MessageCircle />
+          </Button>
+        ) : null}
+      </div>
+    );
+  };
+
   return (
     <>
       <div className="chat-members-search border-b border-border p-2.5">
@@ -365,73 +475,27 @@ export function MembersList({
         className="chat-members-list min-h-0 flex-1 overflow-y-auto p-2"
         aria-label="Online members"
       >
-        <p className="chat-members-section mb-1 px-1 text-[8px] font-extrabold uppercase text-muted-foreground">
-          {onSelectMember ? `Online now · ${list.length}` : `Online · ${list.length}`}
-        </p>
-        {list.map((p) => {
-          const canDm = me.kind === "user" && !p.isGuest && p.userId && p.userId !== me.id;
-          return (
-            <div
-              key={p.key}
-              className={
-                onSelectMember
-                  ? `chat-member-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-md px-1 py-1.5 ${selectedMemberKey === p.key ? "is-selected" : ""}`
-                  : "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-1 py-1.5 hover:bg-secondary/50"
-              }
-            >
-              {onSelectMember ? (
-                <button
-                  type="button"
-                  className="chat-member-select grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-md px-1 py-1 text-left"
-                  aria-pressed={selectedMemberKey === p.key}
-                  onClick={() => onSelectMember(p)}
-                >
-                  <ChatAvatar name={p.name} guest={p.isGuest} avatarUrl={p.avatarUrl} />
-                  <span className="min-w-0">
-                    <span className="chat-member-name block truncate text-[11px] font-bold text-foreground">
-                      {p.name}
-                    </span>
-                    <span className="chat-member-meta block truncate text-[8px] text-muted-foreground">
-                      {p.isGuest ? "Guest" : "Member"} · {p.status}
-                    </span>
-                    {me.kind === "user" && !p.isGuest && p.userId ? (
-                      <XpSummary xp={xpQuery.data?.[p.userId]} compact />
-                    ) : null}
-                  </span>
-                </button>
-              ) : (
-                <>
-                  <Avatar name={p.name} guest={p.isGuest} />
-                  <div className="min-w-0">
-                    <p className="truncate text-[11px] font-bold text-foreground">{p.name}</p>
-                    <p className="truncate text-[8px] text-muted-foreground">
-                      {p.isGuest ? "Guest" : "Member"} · {p.status}
-                    </p>
-                    {me.kind === "user" && !p.isGuest && p.userId ? (
-                      <XpSummary xp={xpQuery.data?.[p.userId]} compact />
-                    ) : null}
-                  </div>
-                </>
-              )}
-              {canDm ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    if (p.userId) onOpenDm(p.userId, p.name);
-                  }}
-                  aria-label={`Message ${p.name}`}
-                  title={`Message ${p.name}`}
-                  className="size-7 text-muted-foreground"
-                >
-                  <MessageCircle />
-                </Button>
-              ) : (
-                <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-              )}
-            </div>
-          );
-        })}
+        {enriched.length ? (
+          <>
+            {tierSections.map((tier) =>
+              tier.rows.length ? (
+                <div key={tier.key} className="mb-2">
+                  <p
+                    className={`chat-members-tier mb-1 flex items-center gap-1 px-1 text-[8px] font-extrabold uppercase tracking-wide ${tier.tone}`}
+                  >
+                    <span aria-hidden="true">{tier.icon || "●"}</span>
+                    {tier.label} ({tier.rows.length})
+                  </p>
+                  {tier.rows.map(renderRow)}
+                </div>
+              ) : null,
+            )}
+          </>
+        ) : (
+          <p className="px-1 py-2 text-[10px] text-muted-foreground">
+            No members match {q ? `“${q}”` : "the search"}.
+          </p>
+        )}
       </div>
     </>
   );
@@ -494,6 +558,24 @@ export function RoomChips({ showDms }: { showDms: boolean }) {
 }
 
 /* ---------- Message feed ---------- */
+/** Compact "Lv N" + tier label shown next to a sender's name when XP is known. */
+function SenderLevelChip({ xp, isOwn }: { xp: number | null | undefined; isOwn: boolean }) {
+  if (xp == null || xp < 0) return null;
+  const { level } = levelFromXp(xp);
+  const tier = tierForLevel(level);
+  if (level < 2 && !isOwn) return null;
+  return (
+    <span className="chat-level-chip inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[8px] font-extrabold">
+      <span>{tier === "guardian" ? "👑" : tier === "vip" ? "⭐" : ""}</span>
+      Lv {level}
+      {tier === "guardian" ? <span className="chat-level-tier">Guardian</span> : null}
+      {tier === "vip" ? <span className="chat-level-tier">VIP</span> : null}
+    </span>
+  );
+}
+
+const QUICK_REACTIONS = ["❤️", "🔥"] as const;
+
 const MessageRow = memo(function MessageRow({
   m,
   quoted,
@@ -501,6 +583,8 @@ const MessageRow = memo(function MessageRow({
   isOwn,
   isUser,
   showDms,
+  senderXp,
+  setReply,
   sendMessage,
   toggleReaction,
 }: {
@@ -510,6 +594,8 @@ const MessageRow = memo(function MessageRow({
   isOwn: boolean;
   isUser: boolean;
   showDms: boolean;
+  senderXp: number | null | undefined;
+  setReply: YaarzoChatState["setReply"];
   sendMessage: YaarzoChatState["sendMessage"];
   toggleReaction: YaarzoChatState["toggleReaction"];
 }) {
@@ -529,10 +615,11 @@ const MessageRow = memo(function MessageRow({
         />
       )}
       <div className="chat-message-copy min-w-0">
-        <div className="chat-message-meta flex min-w-0 flex-wrap items-baseline gap-x-2">
+        <div className="chat-message-meta flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
           <span className="chat-message-sender truncate text-[11px] font-extrabold text-foreground">
             {m.senderName}
           </span>
+          <SenderLevelChip xp={senderXp} isOwn={isOwn} />
           {m.senderGuestId ? (
             <span className="text-[8px] font-bold uppercase text-muted-foreground">Guest</span>
           ) : null}
@@ -578,21 +665,53 @@ const MessageRow = memo(function MessageRow({
             <RotateCw className="size-3" /> Not sent — retry
           </Button>
         ) : null}
-        {m.reactions.length ? (
-          <div className="chatroom-message-reactions mt-1 flex flex-wrap gap-1">
-            {m.reactions.map((r) => (
-              <Button
-                variant="outline"
-                key={r.emoji}
-                type="button"
-                disabled={!isUser}
-                onClick={() => void toggleReaction(m.id, r.emoji)}
-                data-chat-reaction-active={r.mine ? "true" : "false"}
-                className={`chatroom-message-reaction h-5 rounded-full border px-1.5 text-[10px] ${r.mine ? "border-primary/60 bg-primary/15" : "border-border bg-secondary/55"}`}
-              >
-                {r.emoji} {r.count}
-              </Button>
-            ))}
+        {!m.deletedAt && !m.state ? (
+          <div className="chat-message-quick-actions mt-1 flex flex-wrap items-center gap-1">
+            {QUICK_REACTIONS.map((emoji) => {
+              const existing = m.reactions.find((r) => r.emoji === emoji);
+              const mockCount =
+                THEME_MOCK && !existing ? mockReactionCount(m.id, emoji) : 0;
+              const count = existing?.count ?? mockCount;
+              return (
+                <Button
+                  variant="outline"
+                  key={emoji}
+                  type="button"
+                  disabled={!isUser}
+                  onClick={() => void toggleReaction(m.id, emoji)}
+                  data-chat-reaction-active={existing?.mine ? "true" : "false"}
+                  aria-pressed={!!existing?.mine}
+                  aria-label={`React ${emoji}`}
+                  className="chat-quick-reaction h-5 rounded-full border px-1.5 text-[10px] font-bold"
+                >
+                  {emoji}
+                  {count ? <span className="ml-0.5">{count}</span> : null}
+                </Button>
+              );
+            })}
+            {m.reactions
+              .filter((r) => !(QUICK_REACTIONS as readonly string[]).includes(r.emoji))
+              .map((r) => (
+                <Button
+                  variant="outline"
+                  key={r.emoji}
+                  type="button"
+                  disabled={!isUser}
+                  onClick={() => void toggleReaction(m.id, r.emoji)}
+                  data-chat-reaction-active={r.mine ? "true" : "false"}
+                  className="chat-quick-reaction h-5 rounded-full border px-1.5 text-[10px] font-bold"
+                >
+                  {r.emoji} {r.count}
+                </Button>
+              ))}
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => setReply(m)}
+              className="chat-quick-reply h-5 rounded-full border px-2 text-[10px] font-bold text-muted-foreground hover:text-foreground"
+            >
+              <ReplyIcon className="mr-0.5 size-3" /> Reply
+            </Button>
           </div>
         ) : null}
       </div>
@@ -614,8 +733,14 @@ export function ChatFeed({ showDms = false }: { showDms?: boolean }) {
     deliveryStates = {},
     sendMessage,
     toggleReaction,
+    setReply,
   } = useChat();
   const byId = useMemo(() => new Map(messages.map((message) => [message.id, message])), [messages]);
+  const senderXp = useMemberXp(
+    me.kind === "user"
+      ? [...new Set(messages.map((m) => m.senderUserId).filter((id): id is string => !!id))]
+      : [],
+  );
   const readSeq = receipts
     .filter((pointer) => me.kind !== "user" || pointer.user_id !== me.id)
     .reduce((max, pointer) => Math.max(max, pointer.last_read_seq), 0);
@@ -722,6 +847,14 @@ export function ChatFeed({ showDms = false }: { showDms?: boolean }) {
           }
           isUser={me.kind === "user"}
           showDms={showDms}
+          senderXp={
+            m.senderUserId
+              ? resolveXp(senderXp.data?.[m.senderUserId], m.senderName)
+              : m.senderGuestId
+                ? 0
+                : undefined
+          }
+          setReply={setReply}
           sendMessage={sendMessage}
           toggleReaction={toggleReaction}
         />

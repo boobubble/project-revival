@@ -1,7 +1,15 @@
 import { GamesHub } from "@/components/games/games-hub";
-import { SeoStudio } from "@/components/seo/seo-studio";
 import { BrandLogo } from "@/components/branding/brand-logo";
-import { MemberXp } from "@/components/social/member-xp";
+import { MemberXp, useMemberXp } from "@/components/social/member-xp";
+import { levelFromXp, tierForLevel } from "@/lib/social/competitions";
+import {
+  MOCK_MESSAGES_TODAY,
+  MOCK_NAV_BADGES,
+  MOCK_SIDEBAR_RADIO,
+  mockProfileStats,
+  mockXpFor,
+  THEME_MOCK,
+} from "@/lib/chat/theme-mock";
 import { ThemeIcon } from "@/components/theme/theme-provider";
 import { MessageSearch } from "./message-search";
 import { useEffect, useRef, useState } from "react";
@@ -9,10 +17,10 @@ import {
   Bell,
   Compass,
   Crown,
-  Flame,
   HeartHandshake,
   Home,
   CircleUser,
+  Headphones,
   PanelLeft,
   MessageCircle,
   MoreHorizontal,
@@ -24,7 +32,6 @@ import {
   Settings,
   Plus,
   ChevronDown,
-  TrendingUp,
   Trophy,
   Gamepad2,
   UserPlus,
@@ -74,7 +81,6 @@ import { ChatThemeIcon } from "./chat-theme-icons";
 import { ChatActionIcon } from "./chat-action-icon";
 import {
   InsightPanel,
-  MembersTierNote,
   PremiumProfile,
   RoomHero,
   useSocialPage,
@@ -87,10 +93,11 @@ type NavItem = {
   tone?: "violet" | "pink" | "cyan" | "amber" | "green";
 };
 
+const mockBadge = (label: string) => (THEME_MOCK ? MOCK_NAV_BADGES[label] : undefined);
+
 const primaryNavigation: NavItem[] = [
   { label: "Home", icon: Home, tone: "cyan" },
-  { label: "Feed", icon: Compass, tone: "amber" },
-  { label: "Trending", icon: Flame, tone: "pink" },
+  { label: "Feed", icon: Compass, tone: "amber", badge: mockBadge("Feed") },
   { label: "Find Friends", icon: UserPlus, tone: "violet" },
   { label: "Chatrooms", icon: MessageCircle, tone: "cyan" },
   { label: "Poetry / Shayari", icon: PenLine, tone: "violet" },
@@ -99,10 +106,12 @@ const primaryNavigation: NavItem[] = [
   { label: "Confessions", icon: HeartHandshake, tone: "pink" },
   { label: "Live Arena", icon: Radio, tone: "pink" },
   { label: "Leaderboard", icon: Crown, tone: "amber" },
-  { label: "SEO Studio", icon: TrendingUp, tone: "cyan" },
 ];
 
 const personalNavigation: NavItem[] = [
+  { label: "Friend Requests", icon: UserPlus, tone: "violet", badge: mockBadge("Friend Requests") },
+  { label: "Direct Messages", icon: MessageCircleMore, tone: "cyan", badge: mockBadge("Direct Messages") },
+  { label: "Notifications", icon: Bell, tone: "pink", badge: mockBadge("Notifications") },
   { label: "My Profile", icon: CircleUser, tone: "violet" },
 ];
 
@@ -330,6 +339,32 @@ function LeftSidebar({
         </section>
       ) : null}
       <Navigation active={active} onSelect={onSelect} />
+      {THEME_MOCK ? (
+        <div className="chat-sidebar-radio shrink-0 border-t border-sidebar-border p-2.5">
+          <div className="rounded-xl border border-sidebar-border bg-card/60 p-3">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                {MOCK_SIDEBAR_RADIO.station}
+              </p>
+              {MOCK_SIDEBAR_RADIO.live ? (
+                <span className="chat-sidebar-radio-live rounded-full px-1.5 py-0.5 text-[8px] font-extrabold">
+                  LIVE
+                </span>
+              ) : null}
+            </div>
+            <p className="mt-2 text-xs font-bold text-foreground">{MOCK_SIDEBAR_RADIO.nowPlaying}</p>
+            <p className="text-[10px] text-muted-foreground">{MOCK_SIDEBAR_RADIO.artist}</p>
+            <div className="chat-sidebar-radio-wave mt-2 flex items-center gap-0.5" aria-hidden="true">
+              {[5, 9, 13, 7, 11, 5, 8, 12, 6, 9, 14, 7, 5, 10, 6, 4].map((h, i) => (
+                <span key={i} style={{ height: h }} />
+              ))}
+            </div>
+            <p className="mt-2 text-[10px] text-muted-foreground">
+              <Headphones className="size-3" aria-hidden="true" /> {MOCK_SIDEBAR_RADIO.listeners} listening
+            </p>
+          </div>
+        </div>
+      ) : null}
       <div className="space-y-2 border-t border-sidebar-border p-2.5">
         {feed && me.kind === "user" ? (
           <Button onClick={onCreatePost} className="h-11 w-full">
@@ -377,7 +412,6 @@ function MembersPanel({
           <X />
         </Button>
       </header>
-      <MembersTierNote />
       <MembersList
         onOpenDm={onOpenDm}
         onSelectMember={onSelectMember}
@@ -443,6 +477,15 @@ function MemberProfilePanel({
   canMessage: boolean;
 }) {
   const status = member.status.trim() || "Online";
+  const xpQuery = useMemberXp(member.userId && !member.isGuest ? [member.userId] : []);
+  const realXp =
+    member.userId && !member.isGuest ? xpQuery.data?.[member.userId] : undefined;
+  const xp =
+    realXp ??
+    (THEME_MOCK && !member.isGuest ? mockXpFor(member.userId ?? member.name) : undefined);
+  const level = xp == null ? null : levelFromXp(xp).level;
+  const tier = level == null ? null : tierForLevel(level);
+  const statCards = THEME_MOCK ? mockProfileStats(member.userId ?? member.name) : [];
   return (
     <aside className="chat-member-profile-panel premium-panel flex h-full w-[280px] shrink-0 flex-col border-l border-border bg-sidebar" aria-label={`${member.name} profile`}>
       <header className="chat-member-profile-header flex h-[60px] items-center justify-between border-b border-border px-4">
@@ -471,11 +514,33 @@ function MemberProfilePanel({
         <p className="mt-1 text-xs text-muted-foreground">
           {member.isGuest ? "Guest" : "Yaarzo member"}
         </p>
+        {tier === "guardian" || tier === "vip" ? (
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-1">
+            {level != null ? (
+              <span className="chat-member-profile-level rounded-full px-2 py-0.5 text-[9px] font-extrabold">
+                Level {level}
+              </span>
+            ) : null}
+            <span className={`chat-member-profile-tier ${tier}`} data-tier={tier}>
+              {tier === "guardian" ? "👑" : "⭐"} {tier === "guardian" ? "Guardian" : "VIP"}
+            </span>
+          </div>
+        ) : null}
         <p className="chat-member-online-status mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-semibold text-foreground">
           <span className="size-2 rounded-full bg-success" aria-hidden="true" />
           {status}
         </p>
-        <div className="chat-member-profile-facts mt-7 w-full border-y border-border py-4 text-left">
+        {statCards.length ? (
+          <div className="mt-4 grid w-full grid-cols-2 gap-1.5">
+            {statCards.map((s) => (
+              <div key={s.label} className="chat-member-stat rounded-lg border border-border bg-card/60 px-2.5 py-2 text-left">
+                <p className="text-sm font-extrabold text-foreground">{s.value}</p>
+                <p className="text-[9px] text-muted-foreground">{s.label}</p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <div className="chat-member-profile-facts mt-5 w-full border-y border-border py-4 text-left">
           {!member.isGuest && member.userId ? <MemberXp userId={member.userId} /> : null}
           <p className="text-[10px] font-bold text-muted-foreground">Currently in</p>
           <p className="mt-1 text-sm font-semibold text-foreground">This room</p>
@@ -563,6 +628,7 @@ function EmptyChat({
               room={room ? { name: room.name, visibility: room.visibility } : undefined}
               online={presence.length}
               realtime={realtime}
+              messagesToday={THEME_MOCK ? MOCK_MESSAGES_TODAY : undefined}
             />
           ) : (
             <div className="flex min-w-0 items-center gap-2">
@@ -671,8 +737,6 @@ function EmptyChat({
           ) : (
             <ChatFeed showDms={isDm} />
           )
-        ) : active === "SEO Studio" ? (
-          <SeoStudio />
         ) : (
           <CommunityWorkspace
             section={
@@ -739,8 +803,8 @@ function YaarzoChatScreen({
   const accountProfile = accountId ? profilePage.page?.profiles.find((p) => p.id === accountId) : undefined;
   const routeSearch = useSearch({ strict: false });
   useEffect(() => {
-    if (initialSection === "Feed" && routeSearch["compose"] === "post") setComposeRequest((value) => value + 1);
-  }, [initialSection, routeSearch["compose"]]);
+    if (initialSection === "Feed" && routeSearch.compose === "post") setComposeRequest((value) => value + 1);
+  }, [initialSection, routeSearch.compose]);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const checkAdmin = useServerFn(getBrandingAccess);
@@ -956,7 +1020,6 @@ function YaarzoChatScreen({
     )?.[0] as SocialSection | undefined;
     if (label === "Direct Messages") void navigate({ to: "/chatroom", search: { view: "messages" } });
     else if (label === "Games" || label === "Mini Games") void navigate({ to: "/games", search: {} });
-    else if (label === "SEO Studio") void navigate({ to: "/seo", search: {} });
     else if (socialSection)
       void navigate({ to: "/social/$section", params: { section: socialSection }, search: {} });
     else if (initialSection) void navigate({ to: "/chatroom", search: {} });
