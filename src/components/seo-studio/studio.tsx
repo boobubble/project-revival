@@ -405,7 +405,10 @@ function StudioWorkspace({
             )}
           </Panel>
           <Panel title="Execution history">
-            <p className="mb-3 text-sm text-muted-foreground">Research Runs · Agent Execution History · Research Evidence. Each saved output includes its sources, research date, provider, versions and failure history.</p>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Research Runs · Agent Execution History · Research Evidence. Each saved output
+              includes its sources, research date, provider, versions and failure history.
+            </p>
             {data.runs.slice(0, 50).map((r) => (
               <details className="border-b py-3" key={r.id}>
                 <summary className="cursor-pointer text-sm">
@@ -730,7 +733,8 @@ function TaskCard({
     [decision, setDecision] = useState("Reviewed"),
     [reviewer, setReviewer] = useState("1"),
     [reason, setReason] = useState(""),
-    [verification, setVerification] = useState("");
+    [verification, setVerification] = useState(""),
+    [evidenceChecks, setEvidenceChecks] = useState("");
   const active = data.runs.some(
     (r) => r.task_id === t.id && (r.status === "running" || r.status === "unknown"),
   );
@@ -760,7 +764,7 @@ function TaskCard({
           busy ||
           !data.settings.execution_enabled ||
           active ||
-          !["Assigned", "In Progress", "Needs Revision"].includes(t.status)
+          !["Assigned", "In Progress", "Needs Revision", "Revision Required"].includes(t.status)
         }
         onClick={execute}
       >
@@ -796,7 +800,14 @@ function TaskCard({
         <Choice
           label={`Review decision ${t.id}`}
           value={decision}
-          values={["Reviewed", "Approved", "Rejected", "Needs Revision", "Completed"]}
+          values={[
+            "Reviewed",
+            "Approved",
+            "Rejected",
+            "Revision Required",
+            "Verified",
+            "Completed",
+          ]}
           onChange={setDecision}
         />
         <Choice
@@ -822,9 +833,22 @@ function TaskCard({
           />
         </Field>
       </div>
+      <Field label="Reviewed evidence JSON">
+        <Textarea
+          aria-label={`Reviewed evidence JSON ${t.id}`}
+          value={evidenceChecks}
+          onChange={(e) => setEvidenceChecks(e.target.value)}
+          maxLength={20000}
+          placeholder='[{"classification":"Recommendation","claim":"Your checked claim","source":"unavailable","collectedAt":""}]'
+        />
+      </Field>
       <Button
         variant="outline"
-        disabled={busy || !reason.trim()}
+        disabled={
+          busy ||
+          !reason.trim() ||
+          (decision === "Approved" && !validEvidenceChecks(evidenceChecks))
+        }
         onClick={() =>
           submit({
             action: "decision",
@@ -833,9 +857,15 @@ function TaskCard({
               version: t.version,
               reviewer_agent: Number(reviewer),
               decision: decision as
-                "Reviewed" | "Approved" | "Rejected" | "Needs Revision" | "Completed",
+                | "Reviewed"
+                | "Approved"
+                | "Rejected"
+                | "Revision Required"
+                | "Verified"
+                | "Completed",
               reason,
               verification,
+              ...(decision === "Approved" ? { evidence_checks: JSON.parse(evidenceChecks) } : {}),
             },
           })
         }
@@ -843,19 +873,21 @@ function TaskCard({
         Record review / Director decision
       </Button>
       <div className="flex flex-wrap gap-2">
-        {["Blocked", "Deferred", "Assigned"].map((status) => (
+        {["Blocked", "Cancelled", "Assigned", "In Progress", "Under Review"].map((status) => (
           <Button
             key={status}
             size="sm"
             variant="ghost"
-            disabled={busy || active}
+            disabled={busy || active || !reason.trim()}
             onClick={() =>
               submit({
                 action: "status",
                 data: {
                   task_id: t.id,
                   version: t.version,
-                  status: status as "Blocked" | "Deferred" | "Assigned",
+                  status: status as
+                    "Blocked" | "Cancelled" | "Assigned" | "In Progress" | "Under Review",
+                  reason,
                 },
               })
             }
@@ -871,7 +903,10 @@ function TaskCard({
             approval or publication is transferred.
           </p>
           {t.cms_content_id ? (
-            <div><p className="text-sm text-success">CMS draft created: {t.cms_content_id}</p><StudioCmsStatus contentId={t.cms_content_id} /></div>
+            <div>
+              <p className="text-sm text-success">CMS draft created: {t.cms_content_id}</p>
+              <StudioCmsStatus contentId={t.cms_content_id} />
+            </div>
           ) : (
             <>
               <div className="grid gap-3 md:grid-cols-2">
@@ -909,7 +944,21 @@ function TaskCard({
               <Button
                 disabled={
                   busy ||
-                  !["Approved", "Completed"].includes(t.status) ||
+                  t.status !== "Completed" ||
+                  !data.decisions.some(
+                    (d) =>
+                      d.task_id === t.id &&
+                      d.task_version === t.version &&
+                      d.reviewer_agent === 6 &&
+                      d.decision === "Reviewed",
+                  ) ||
+                  !data.decisions.some(
+                    (d) =>
+                      d.task_id === t.id &&
+                      d.task_version === t.version &&
+                      d.reviewer_agent === 1 &&
+                      d.decision === "Verified",
+                  ) ||
                   !handoffTitle.trim() ||
                   !slug.trim()
                 }
@@ -1097,8 +1146,9 @@ function SettingsForm({
     <Panel title="Department settings and execution gate">
       <p className="mb-4 text-sm text-muted-foreground">
         Framework version {GOVERNANCE_VERSION}. Setup does not start an audit or campaign. Enable
-        only after the owner directs SEO execution. In-app runs use OpenAI Responses with official web search; ChatGPT MCP connection is separate. Generated outputs require independent review. No publication or technical
-        remediation is automatic.
+        only after the owner directs SEO execution. In-app runs use OpenAI Responses with official
+        web search; ChatGPT MCP connection is separate. Generated outputs require independent
+        review. No publication or technical remediation is automatic.
       </p>
       <label className="flex items-center gap-3 text-sm">
         <Checkbox checked={enabled} onCheckedChange={(v) => setEnabled(v === true)} />
@@ -1237,4 +1287,26 @@ function CampaignStatus({
       </Button>
     </div>
   );
+}
+
+function validEvidenceChecks(value: string) {
+  try {
+    const parsed = JSON.parse(value);
+    return (
+      Array.isArray(parsed) &&
+      parsed.length > 0 &&
+      parsed.length <= 50 &&
+      parsed.every(
+        (e) =>
+          e &&
+          typeof e.claim === "string" &&
+          e.claim.trim() &&
+          typeof e.classification === "string" &&
+          typeof e.source === "string" &&
+          typeof e.collectedAt === "string",
+      )
+    );
+  } catch {
+    return false;
+  }
 }

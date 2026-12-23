@@ -61,14 +61,29 @@ async function ready(c: string, extra: Record<string, unknown> = {}) {
   return t;
 }
 async function approve(t: Record<string, unknown>) {
-  const current = await db.query<{status:string}>("select status from seo_studio_tasks where id=$1",[id(t)]);
-  if(current.rows[0]?.status !== "Under Review") await command("status", {...ref(t), status:"Under Review", reason:"Director began exact-version review"});
+  const current = await db.query<{ status: string }>(
+    "select status from seo_studio_tasks where id=$1",
+    [id(t)],
+  );
+  if (current.rows[0]?.status !== "Under Review")
+    await command("status", {
+      ...ref(t),
+      status: "Under Review",
+      reason: "Director began exact-version review",
+    });
   await command("decision", {
     ...ref(t),
     reviewer_agent: 1,
     decision: "Approved",
     reason: "Reviewed exact version",
-    evidence_checks: [{classification:"Unverified assumption",claim:"Sources unavailable; no measured claims accepted",source:"unavailable",collectedAt:""}],
+    evidence_checks: [
+      {
+        classification: "Unverified assumption",
+        claim: "Sources unavailable; no measured claims accepted",
+        source: "unavailable",
+        collectedAt: "",
+      },
+    ],
     verification: "",
   });
 }
@@ -88,10 +103,17 @@ beforeAll(async () => {
  INSERT INTO public.profiles VALUES('${ADMIN}','admin','Admin');`);
   for (const file of readdirSync("supabase/migrations").sort()) {
     const sql = readFileSync(`supabase/migrations/${file}`, "utf8");
-    if (sql.includes("-- yaarzo-seo-cms") || sql.includes("-- yaarzo-seo-studio"))
+    if (
+      !sql.includes("-- yaarzo-seo-studio-chatgpt-handoff") &&
+      (sql.includes("-- yaarzo-seo-cms") || sql.includes("-- yaarzo-seo-studio"))
+    )
       await db.exec(sql);
   }
   await db.exec(readFileSync("docs/seo-department/DIRECTOR_CATALOGUE_TEST_FIXTURE.sql", "utf8"));
+  for (const file of readdirSync("supabase/migrations").sort()) {
+    const sql = readFileSync(`supabase/migrations/${file}`, "utf8");
+    if (sql.includes("-- yaarzo-seo-studio-chatgpt-handoff")) await db.exec(sql);
+  }
   if (process.env["DIRECTOR_SQL"]) await db.exec(readFileSync(process.env["DIRECTOR_SQL"], "utf8"));
 }, 120000);
 afterAll(async () => {
@@ -211,8 +233,20 @@ describe("SEO Studio durable governance", () => {
         verification: "",
       }),
     ).rejects.toThrow("studio_verification_required");
-    await command("decision", { ...ref(t), reviewer_agent:1, decision:"Verified", reason:"Acceptance checked", verification:"Compared every acceptance criterion to deliverable" });
-    await command("decision", { ...ref(t), reviewer_agent:1, decision:"Completed", reason:"Verified work complete", verification:"" });
+    await command("decision", {
+      ...ref(t),
+      reviewer_agent: 1,
+      decision: "Verified",
+      reason: "Acceptance checked",
+      verification: "Compared every acceptance criterion to deliverable",
+    });
+    await command("decision", {
+      ...ref(t),
+      reviewer_agent: 1,
+      decision: "Completed",
+      reason: "Verified work complete",
+      verification: "",
+    });
   });
   it("invalidates prior approval when deliverable changes", async () => {
     let t = await ready(await campaign());
@@ -336,7 +370,35 @@ describe("SEO Studio durable governance", () => {
         content_type: "blog_post",
       }),
     ).rejects.toThrow("studio_approved_writer_required");
+    await command("decision", {
+      ...ref(t),
+      reviewer_agent: 6,
+      decision: "Reviewed",
+      reason: "Audit exact writer version",
+    });
     await approve(t);
+    await expect(
+      command("handoff", {
+        ...ref(t),
+        title: "Draft",
+        slug: `blocked-${++sequence}`,
+        language_code: "en",
+        content_type: "blog_post",
+      }),
+    ).rejects.toThrow("studio_writer_verification_required");
+    await command("decision", {
+      ...ref(t),
+      reviewer_agent: 1,
+      decision: "Verified",
+      reason: "Final verification",
+      verification: "Every writer acceptance criterion checked",
+    });
+    await command("decision", {
+      ...ref(t),
+      reviewer_agent: 1,
+      decision: "Completed",
+      reason: "Verified output complete",
+    });
     const input = {
       ...ref(t),
       title: "Draft",
@@ -357,6 +419,19 @@ describe("SEO Studio durable governance", () => {
       [r["contentId"]],
     );
     expect(approvals.rows[0]?.count).toBe(0);
+  });
+  it("refuses CMS handoff without Agent 06 exact-version audit", async () => {
+    const t = await ready(await campaign(), { agent: 7 });
+    await approve(t);
+    await expect(
+      command("handoff", {
+        ...ref(t),
+        title: "Draft",
+        slug: `no-audit-${++sequence}`,
+        language_code: "en",
+        content_type: "blog_post",
+      }),
+    ).rejects.toThrow("studio_writer_audit_required");
   });
   it("assigns the seven-agent dependency pipeline atomically without runs", async () => {
     const c = await campaign();
@@ -383,38 +458,111 @@ describe("SEO Studio durable governance", () => {
     ).rejects.toThrow("studio_page_invalid");
   });
   it("audits delegation, timestamps and immutable revision snapshots", async () => {
-    let t=await task(await campaign(),{agent:1});
-    await command("status",{...ref(t),status:"In Progress",reason:"Director coordination started"});
-    t=await command("deliverable",{...ref(t),deliverable:"Director initial Site Kit"});
-    await command("decision",{...ref(t),reviewer_agent:1,decision:"Rejected",reason:"Missing specialist evidence",verification:""});
-    const firstVersion=Number(t["version"]);
-    t=await command("deliverable",{...ref(t),deliverable:"Director revised Site Kit with limitations"});
-    expect(t["version"]).toBe(firstVersion+1);
-    const history=await db.query<{body:{task:{deliverable:string};actor:string;timestamp:string}}>("select body from seo_studio_records where registry_key=$1 order by version",[`task-history:${id(t)}`]);
-    expect(history.rows.some(r=>r.body.task.deliverable==="Director initial Site Kit")).toBe(true);
-    expect(history.rows.every(r=>r.body.actor===ADMIN && !!r.body.timestamp)).toBe(true);
-    const decisions=await db.query<{created_by:string;task_version:number;reason:string}>("select created_by,task_version,reason from seo_studio_decisions where task_id=$1",[id(t)]);
-    expect(decisions.rows[0]).toEqual({created_by:ADMIN,task_version:firstVersion,reason:"Missing specialist evidence"});
+    let t = await task(await campaign(), { agent: 1 });
+    await command("status", {
+      ...ref(t),
+      status: "In Progress",
+      reason: "Director coordination started",
+    });
+    t = await command("deliverable", { ...ref(t), deliverable: "Director initial Site Kit" });
+    await command("decision", {
+      ...ref(t),
+      reviewer_agent: 1,
+      decision: "Rejected",
+      reason: "Missing specialist evidence",
+      verification: "",
+    });
+    const firstVersion = Number(t["version"]);
+    t = await command("deliverable", {
+      ...ref(t),
+      deliverable: "Director revised Site Kit with limitations",
+    });
+    expect(t["version"]).toBe(firstVersion + 1);
+    const history = await db.query<{
+      body: { task: { deliverable: string }; actor: string; timestamp: string };
+    }>("select body from seo_studio_records where registry_key=$1 order by version", [
+      `task-history:${id(t)}`,
+    ]);
+    expect(history.rows.some((r) => r.body.task.deliverable === "Director initial Site Kit")).toBe(
+      true,
+    );
+    expect(history.rows.every((r) => r.body.actor === ADMIN && !!r.body.timestamp)).toBe(true);
+    const decisions = await db.query<{ created_by: string; task_version: number; reason: string }>(
+      "select created_by,task_version,reason from seo_studio_decisions where task_id=$1",
+      [id(t)],
+    );
+    expect(decisions.rows[0]).toEqual({
+      created_by: ADMIN,
+      task_version: firstVersion,
+      reason: "Missing specialist evidence",
+    });
   });
-  it("rejects invalid transitions, empty reasons and missing dependencies", async()=>{
-    const c=await campaign(), dep=await task(c), t=await task(c,{dependencies:[id(dep)]});
-    await expect(command("status",{...ref(t),status:"Completed",reason:"Skip"})).rejects.toThrow("studio_transition_invalid");
-    await expect(command("status",{...ref(t),status:"Blocked",reason:""})).rejects.toThrow("studio_reason_required");
-    await expect(command("status",{...ref(t),status:"In Progress",reason:"Start"})).rejects.toThrow("studio_dependency_incomplete");
-    await command("status",{...ref(t),status:"Blocked",reason:"Waiting on research"});
-    await command("status",{...ref(t),status:"Cancelled",reason:"Owner removed scope"});
-    await expect(command("deliverable",{...ref(t),deliverable:"Bypass cancellation"})).rejects.toThrow("studio_transition_invalid");
+  it("rejects invalid transitions, empty reasons and missing dependencies", async () => {
+    const c = await campaign(),
+      dep = await task(c),
+      t = await task(c, { dependencies: [id(dep)] });
+    await expect(
+      command("status", { ...ref(t), status: "Completed", reason: "Skip" }),
+    ).rejects.toThrow("studio_transition_invalid");
+    await expect(command("status", { ...ref(t), status: "Blocked", reason: "" })).rejects.toThrow(
+      "studio_reason_required",
+    );
+    await expect(
+      command("status", { ...ref(t), status: "In Progress", reason: "Start" }),
+    ).rejects.toThrow("studio_dependency_incomplete");
+    await command("status", { ...ref(t), status: "Blocked", reason: "Waiting on research" });
+    await command("status", { ...ref(t), status: "Cancelled", reason: "Owner removed scope" });
+    await expect(
+      command("deliverable", { ...ref(t), deliverable: "Bypass cancellation" }),
+    ).rejects.toThrow("studio_transition_invalid");
   });
-  it("requires reviewed evidence and valid sources for factual approvals",async()=>{
-    const t=await ready(await campaign());
-    await command("status",{...ref(t),status:"Under Review",reason:"Review started"});
-    const decision={...ref(t),reviewer_agent:1,decision:"Approved",reason:"Check sources",verification:""};
-    await expect(command("decision",decision)).rejects.toThrow("studio_evidence_review_required");
-    await expect(command("decision",{...decision,evidence_checks:[{classification:"Verified fact",claim:"Traffic increased",source:"unavailable",collectedAt:""}]})).rejects.toThrow("studio_evidence_source_required");
-    await command("decision",{...decision,evidence_checks:[{classification:"Recommendation",claim:"No measured results are claimed",source:"unavailable",collectedAt:""}]});
-    const audit=await db.query<{body:{evidenceChecks:unknown[]}}>("select body from seo_studio_records where registry_key=$1 order by version desc limit 1",[`task-history:${id(t)}`]);
+  it("requires reviewed evidence and valid sources for factual approvals", async () => {
+    const t = await ready(await campaign());
+    await command("status", { ...ref(t), status: "Under Review", reason: "Review started" });
+    const decision = {
+      ...ref(t),
+      reviewer_agent: 1,
+      decision: "Approved",
+      reason: "Check sources",
+      verification: "",
+    };
+    await expect(command("decision", decision)).rejects.toThrow("studio_evidence_review_required");
+    await expect(
+      command("decision", {
+        ...decision,
+        evidence_checks: [
+          {
+            classification: "Verified fact",
+            claim: "Traffic increased",
+            source: "unavailable",
+            collectedAt: "",
+          },
+        ],
+      }),
+    ).rejects.toThrow("studio_evidence_source_required");
+    await command("decision", {
+      ...decision,
+      evidence_checks: [
+        {
+          classification: "Recommendation",
+          claim: "No measured results are claimed",
+          source: "unavailable",
+          collectedAt: "",
+        },
+      ],
+    });
+    const audit = await db.query<{ body: { evidenceChecks: unknown[] } }>(
+      "select body from seo_studio_records where registry_key=$1 order by version desc limit 1",
+      [`task-history:${id(t)}`],
+    );
     expect(audit.rows[0]?.body.evidenceChecks).toHaveLength(1);
-    await expect(command("decision",{...ref(t),reviewer_agent:1,decision:"Completed",reason:"Generated output"})).rejects.toThrow("studio_verification_required");
+    await expect(
+      command("decision", {
+        ...ref(t),
+        reviewer_agent: 1,
+        decision: "Completed",
+        reason: "Generated output",
+      }),
+    ).rejects.toThrow("studio_verification_required");
   });
-
 });

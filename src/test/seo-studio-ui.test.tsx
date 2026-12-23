@@ -30,8 +30,12 @@ vi.mock("@/lib/seo-studio/studio.functions", () => ({
   saveStudio: m.save,
   runStudioAgent: m.run,
 }));
-vi.mock("@/components/seo-studio/connection", () => ({ StudioConnection: () => <section>ChatGPT Connection Status: Not Connected</section> }));
-vi.mock("@/components/seo-studio/cms-status", () => ({ StudioCmsStatus: () => <section>CMS draft status</section> }));
+vi.mock("@/components/seo-studio/connection", () => ({
+  StudioConnection: () => <section>ChatGPT Connection Status: Not Connected</section>,
+}));
+vi.mock("@/components/seo-studio/cms-status", () => ({
+  StudioCmsStatus: () => <section>CMS draft status</section>,
+}));
 import { SeoStudio } from "@/components/seo-studio/studio";
 const campaign = m.search.campaign,
   task = "33333333-3333-4333-8333-333333333333";

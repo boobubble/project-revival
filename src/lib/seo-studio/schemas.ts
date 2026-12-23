@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PRIORITIES, STATUS, RECORD_KINDS } from "./governance";
+import { PRIORITIES, STATUS, RECORD_KINDS, CLASSIFICATIONS } from "./governance";
 const uuid = z.string().uuid();
 const common = { id: uuid, created_at: z.string(), updated_at: z.string() };
 export const campaignSchema = z.object({
@@ -127,7 +127,25 @@ export const commandInput = z.discriminatedUnion("action", [
     data: z.object({
       ...taskRef,
       reviewer_agent: z.number().int().min(1).max(7),
-      decision: z.enum(["Approved", "Rejected", "Needs Revision", "Completed", "Reviewed"]),
+      decision: z.enum([
+        "Approved",
+        "Rejected",
+        "Revision Required",
+        "Verified",
+        "Completed",
+        "Reviewed",
+      ]),
+      evidence_checks: z
+        .array(
+          z.object({
+            classification: z.enum(CLASSIFICATIONS),
+            claim: z.string().min(1).max(4000),
+            source: z.string().max(2000),
+            collectedAt: z.string().max(40),
+          }),
+        )
+        .max(50)
+        .optional(),
       reason: z.string().trim().min(1).max(4000),
       verification: z.string().max(8000),
     }),
@@ -136,7 +154,17 @@ export const commandInput = z.discriminatedUnion("action", [
     action: z.literal("status"),
     data: z.object({
       ...taskRef,
-      status: z.enum(["Not Started", "Assigned", "In Progress", "Blocked", "Deferred", "Review"]),
+      status: z.enum([
+        "Not Started",
+        "Assigned",
+        "In Progress",
+        "Blocked",
+        "Submitted for Review",
+        "Under Review",
+        "Cancelled",
+        "Revision Required",
+      ]),
+      reason: z.string().trim().min(1).max(4000),
     }),
   }),
   z.object({

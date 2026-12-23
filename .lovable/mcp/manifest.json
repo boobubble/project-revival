@@ -112,7 +112,7 @@
       {
         "name": "save_research_evidence",
         "title": "Save research evidence",
-        "description": "Append a versioned research register with source URLs, research date, confidence and evidence classification; does not approve a task.",
+        "description": "Append research with agent/task/version, source URLs, date, confidence and classification; provenance is caller-reported, not independent approval.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false
@@ -121,57 +121,106 @@
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
-            "data": {
-              "type": "object",
-              "properties": {
-                "campaign_id": {
-                  "type": "string",
-                  "format": "uuid",
-                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                },
-                "kind": {
-                  "type": "string",
-                  "enum": [
-                    "keyword",
-                    "competitor",
-                    "url",
-                    "brief",
-                    "audit",
-                    "knowledge",
-                    "performance",
-                    "site_plan",
-                    "site_kit"
-                  ]
-                },
-                "registry_key": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
-                },
-                "body": {
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string"
-                  },
-                  "additionalProperties": {}
-                },
-                "reason": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4000
-                }
-              },
-              "required": [
-                "campaign_id",
-                "kind",
-                "registry_key",
-                "body",
-                "reason"
+            "campaign_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "keyword",
+                "competitor",
+                "url",
+                "brief",
+                "audit",
+                "knowledge",
+                "performance",
+                "site_plan",
+                "site_kit"
               ]
+            },
+            "registry_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "task_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "agent": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            },
+            "input_version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "research_date": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            "source_urls": {
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "evidence_summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "classification": {
+              "type": "string",
+              "enum": [
+                "Verified fact",
+                "Third-party reported metric",
+                "Estimate",
+                "Hypothesis",
+                "Recommendation",
+                "Unverified assumption"
+              ]
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            },
+            "model_information": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
             }
           },
           "required": [
-            "data"
+            "campaign_id",
+            "kind",
+            "registry_key",
+            "task_id",
+            "agent",
+            "input_version",
+            "research_date",
+            "source_urls",
+            "evidence_summary",
+            "classification",
+            "confidence",
+            "model_information",
+            "reason"
           ],
           "additionalProperties": false
         },

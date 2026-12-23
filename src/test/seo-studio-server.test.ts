@@ -110,3 +110,91 @@ describe("SEO Studio server boundaries", () => {
     expect(mocks.stream).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Official OpenAI search provenance", () => {
+  it("saves only actual search citations and retains review classification", async () => {
+    const output = {
+      deliverable: "Source-backed opportunities; volume unavailable",
+      evidence: [
+        {
+          classification: "Verified fact",
+          claim: "Observed source",
+          source: "https://example.org/source",
+          collectedAt: "2026-12-23",
+        },
+      ],
+      recommendations: [],
+      blockers: [],
+    };
+    mocks.stream.mockResolvedValue(
+      (async function* () {
+        yield {
+          type: "response.output_item.done",
+          item: {
+            type: "web_search_call",
+            status: "completed",
+            action: {
+              type: "search",
+              sources: [{ type: "url", url: "https://example.org/source" }],
+            },
+          },
+        };
+        yield {
+          type: "response.output_text.annotation.added",
+          annotation: {
+            type: "url_citation",
+            url: "https://example.org/source",
+            title: "Actual cited source",
+          },
+        };
+        yield { type: "response.output_text.delta", delta: JSON.stringify(output) };
+        yield { type: "response.completed", response: { status: "completed" } };
+      })(),
+    );
+    await executeStudioRun(client, input);
+    expect(mocks.stream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tools: [{ type: "web_search", search_context_size: "medium" }],
+        include: ["web_search_call.action.sources"],
+      }),
+    );
+    expect(mocks.rpc).toHaveBeenLastCalledWith(
+      mocks.service,
+      "seo_studio_finish_run",
+      expect.objectContaining({
+        _output: expect.objectContaining({
+          research: expect.objectContaining({
+            searchCalls: 1,
+            sources: [{ url: "https://example.org/source", title: "Actual cited source" }],
+            inputVersion: 1,
+            outputVersion: 2,
+          }),
+          evidence: [expect.objectContaining({ classification: "Unverified assumption" })],
+        }),
+      }),
+      expect.anything(),
+    );
+  });
+  it("never parses or saves a filtered incomplete result", async () => {
+    mocks.stream.mockResolvedValue(
+      (async function* () {
+        yield { type: "response.output_text.delta", delta: '{"deliverable":"blocked"}' };
+        yield {
+          type: "response.incomplete",
+          response: { status: "incomplete", incomplete_details: { reason: "content_filter" } },
+        };
+      })(),
+    );
+    await expect(executeStudioRun(client, input)).rejects.toThrow();
+    expect(mocks.stream).toHaveBeenCalledTimes(1);
+    expect(mocks.rpc).toHaveBeenLastCalledWith(
+      mocks.service,
+      "seo_studio_finish_run",
+      expect.objectContaining({
+        _status: "failed",
+        _output: expect.not.objectContaining({ deliverable: expect.anything() }),
+      }),
+      expect.anything(),
+    );
+  });
+});

@@ -48,3 +48,5 @@ use the editor.
 - Published SEO images are copied to the private `seo-media-public` bucket and served by `/api/public/seo-media/$`; originals stay in `seo-media-private`, and every anonymous download must first pass the database's exact-published-revision authorization check and fail closed on errors, because an orphaned storage object must never become public.
 
 - SEO Studio lives in src/lib/seo-studio and src/components/seo-studio; governance.ts defines both runtime instructions and exported documents. Admin-checked RPCs own durable tasks/runs/registers; execution starts off, and CMS handoff creates only an existing-CMS draft, because research approval must never imply publication.
+
+- Authenticated remote MCP lives in src/lib/mcp with the official mcp-js TanStack plugin; require OAuth client claims and caller-scoped administrator authorization for every tool, and keep publish requests separate from human CMS publication, because external assistants must not bypass existing permissions or version approvals.
