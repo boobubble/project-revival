@@ -59,7 +59,7 @@ describe("SEO Studio server boundaries", () => {
     mocks.stream.mockResolvedValue(
       (async function* () {
         yield { type: "response.output_text.delta", delta: JSON.stringify(output) };
-        yield { type: "response.completed" };
+        yield { type: "response.completed", response: { status: "completed" } };
       })(),
     );
     await executeStudioRun(client, input);
@@ -88,7 +88,7 @@ describe("SEO Studio server boundaries", () => {
     mocks.stream.mockResolvedValue(
       (async function* () {
         yield { type: "response.output_text.delta", delta: '{"deliverable":""}' };
-        yield { type: "response.completed" };
+        yield { type: "response.completed", response: { status: "completed" } };
       })(),
     );
     await expect(executeStudioRun(client, input)).rejects.toThrow("Inputs are saved");

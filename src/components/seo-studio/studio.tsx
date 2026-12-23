@@ -1,3 +1,5 @@
+import { StudioConnection } from "./connection";
+import { StudioCmsStatus } from "./cms-status";
 import { useState, type ReactNode } from "react";
 import { Link, getRouteApi } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -247,6 +249,7 @@ function StudioWorkspace({
   const busy = mutation.isPending || execution.isPending;
   return (
     <div className="space-y-5">
+      <StudioConnection identity={identity} />
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-1">
           <Choice
@@ -402,6 +405,7 @@ function StudioWorkspace({
             )}
           </Panel>
           <Panel title="Execution history">
+            <p className="mb-3 text-sm text-muted-foreground">Research Runs · Agent Execution History · Research Evidence. Each saved output includes its sources, research date, provider, versions and failure history.</p>
             {data.runs.slice(0, 50).map((r) => (
               <details className="border-b py-3" key={r.id}>
                 <summary className="cursor-pointer text-sm">
@@ -867,7 +871,7 @@ function TaskCard({
             approval or publication is transferred.
           </p>
           {t.cms_content_id ? (
-            <p className="text-sm text-success">CMS draft created: {t.cms_content_id}</p>
+            <div><p className="text-sm text-success">CMS draft created: {t.cms_content_id}</p><StudioCmsStatus contentId={t.cms_content_id} /></div>
           ) : (
             <>
               <div className="grid gap-3 md:grid-cols-2">
@@ -1093,8 +1097,7 @@ function SettingsForm({
     <Panel title="Department settings and execution gate">
       <p className="mb-4 text-sm text-muted-foreground">
         Framework version {GOVERNANCE_VERSION}. Setup does not start an audit or campaign. Enable
-        only after the owner directs SEO execution. AI runs use supplied evidence, not live
-        browsing; generated outputs require independent review. No publication or technical
+        only after the owner directs SEO execution. In-app runs use OpenAI Responses with official web search; ChatGPT MCP connection is separate. Generated outputs require independent review. No publication or technical
         remediation is automatic.
       </p>
       <label className="flex items-center gap-3 text-sm">

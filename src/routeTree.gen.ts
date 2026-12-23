@@ -16,9 +16,11 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ChatroomRouteImport } from './routes/chatroom'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as InstallRouteImport } from './routes/install'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SeoRouteImport } from './routes/seo'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminSectionRouteImport } from './routes/admin/$section'
 import { Route as AdminChatSettingsRouteImport } from './routes/admin/chat-settings'
@@ -34,6 +36,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DevSecureAuthTestRouteImport } from './routes/dev.secure-auth-test'
 import { Route as SocialSectionRouteImport } from './routes/social.$section'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
 import { Route as ApiPublicLogoRouteImport } from './routes/api/public/logo'
 import { Route as ApiPublicRuntimeRouteImport } from './routes/api/public/runtime'
@@ -75,6 +78,11 @@ const InstallRoute = InstallRouteImport.update({
   path: '/install',
   getParentRoute: () => rootRouteImport,
 } as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -90,6 +98,12 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -165,6 +179,11 @@ const SocialSectionRoute = SocialSectionRouteImport.update({
   path: '/social/$section',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFaviconRoute = ApiPublicFaviconRouteImport.update({
   id: '/api/public/favicon',
   path: '/api/public/favicon',
@@ -200,9 +219,11 @@ export interface FileRoutesByFullPath {
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
+  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seo': typeof SeoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
   '/admin/chatrooms': typeof AdminChatroomsRoute
@@ -218,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/social/$section': typeof SocialSectionRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
@@ -231,9 +253,11 @@ export interface FileRoutesByTo {
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
+  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seo': typeof SeoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
   '/admin/chatrooms': typeof AdminChatroomsRoute
@@ -249,6 +273,7 @@ export interface FileRoutesByTo {
   '/social/$section': typeof SocialSectionRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
@@ -264,9 +289,11 @@ export interface FileRoutesById {
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
+  '/mcp': typeof McpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/seo': typeof SeoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/$section': typeof AdminSectionRoute
   '/admin/chat-settings': typeof AdminChatSettingsRoute
   '/admin/chatrooms': typeof AdminChatroomsRoute
@@ -282,6 +309,7 @@ export interface FileRoutesById {
   '/social/$section': typeof SocialSectionRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
@@ -298,9 +326,11 @@ export interface FileRouteTypes {
     | '/chatroom'
     | '/games'
     | '/install'
+    | '/mcp'
     | '/reset-password'
     | '/seo'
     | '/sitemap.xml'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/$section'
     | '/admin/chat-settings'
     | '/admin/chatrooms'
@@ -316,6 +346,7 @@ export interface FileRouteTypes {
     | '/social/$section'
     | '/admin/'
     | '/blog/'
+    | '/.lovable/oauth/consent'
     | '/api/public/favicon'
     | '/api/public/logo'
     | '/api/public/runtime'
@@ -329,9 +360,11 @@ export interface FileRouteTypes {
     | '/chatroom'
     | '/games'
     | '/install'
+    | '/mcp'
     | '/reset-password'
     | '/seo'
     | '/sitemap.xml'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/$section'
     | '/admin/chat-settings'
     | '/admin/chatrooms'
@@ -347,6 +380,7 @@ export interface FileRouteTypes {
     | '/social/$section'
     | '/admin'
     | '/blog'
+    | '/.lovable/oauth/consent'
     | '/api/public/favicon'
     | '/api/public/logo'
     | '/api/public/runtime'
@@ -361,9 +395,11 @@ export interface FileRouteTypes {
     | '/chatroom'
     | '/games'
     | '/install'
+    | '/mcp'
     | '/reset-password'
     | '/seo'
     | '/sitemap.xml'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/$section'
     | '/admin/chat-settings'
     | '/admin/chatrooms'
@@ -379,6 +415,7 @@ export interface FileRouteTypes {
     | '/social/$section'
     | '/admin/'
     | '/blog/'
+    | '/.lovable/oauth/consent'
     | '/api/public/favicon'
     | '/api/public/logo'
     | '/api/public/runtime'
@@ -394,13 +431,16 @@ export interface RootRouteChildren {
   ChatroomRoute: typeof ChatroomRoute
   GamesRoute: typeof GamesRoute
   InstallRoute: typeof InstallRoute
+  McpRoute: typeof McpRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SeoRoute: typeof SeoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DevSecureAuthTestRoute: typeof DevSecureAuthTestRoute
   SocialSectionRoute: typeof SocialSectionRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
   ApiPublicLogoRoute: typeof ApiPublicLogoRoute
   ApiPublicRuntimeRoute: typeof ApiPublicRuntimeRoute
@@ -459,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InstallRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -478,6 +525,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -585,6 +639,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SocialSectionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/favicon': {
       id: '/api/public/favicon'
       path: '/api/public/favicon'
@@ -661,13 +722,17 @@ const rootRouteChildren: RootRouteChildren = {
   ChatroomRoute: ChatroomRoute,
   GamesRoute: GamesRoute,
   InstallRoute: InstallRoute,
+  McpRoute: McpRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SeoRoute: SeoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   BlogSlugRoute: BlogSlugRoute,
   DevSecureAuthTestRoute: DevSecureAuthTestRoute,
   SocialSectionRoute: SocialSectionRoute,
   BlogIndexRoute: BlogIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicFaviconRoute: ApiPublicFaviconRoute,
   ApiPublicLogoRoute: ApiPublicLogoRoute,
   ApiPublicRuntimeRoute: ApiPublicRuntimeRoute,

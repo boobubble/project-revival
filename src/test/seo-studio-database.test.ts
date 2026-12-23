@@ -91,6 +91,7 @@ beforeAll(async () => {
     if (sql.includes("-- yaarzo-seo-cms") || sql.includes("-- yaarzo-seo-studio"))
       await db.exec(sql);
   }
+  await db.exec(readFileSync("docs/seo-department/DIRECTOR_CATALOGUE_TEST_FIXTURE.sql", "utf8"));
   if (process.env["DIRECTOR_SQL"]) await db.exec(readFileSync(process.env["DIRECTOR_SQL"], "utf8"));
 }, 120000);
 afterAll(async () => {

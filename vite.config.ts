@@ -7,6 +7,7 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
@@ -27,6 +28,7 @@ const deployment = resolveDeployment({
 
 export default defineConfig({
   vite: {
+    plugins: [mcpPlugin()],
     resolve: {
       alias: [
         {

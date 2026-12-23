@@ -739,8 +739,8 @@ function YaarzoChatScreen({
   const accountProfile = accountId ? profilePage.page?.profiles.find((p) => p.id === accountId) : undefined;
   const routeSearch = useSearch({ strict: false });
   useEffect(() => {
-    if (initialSection === "Feed" && routeSearch.compose === "post") setComposeRequest((value) => value + 1);
-  }, [initialSection, routeSearch.compose]);
+    if (initialSection === "Feed" && routeSearch["compose"] === "post") setComposeRequest((value) => value + 1);
+  }, [initialSection, routeSearch["compose"]]);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const checkAdmin = useServerFn(getBrandingAccess);

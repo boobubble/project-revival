@@ -27,3 +27,11 @@ export const runStudioAgent = createServerFn({ method: "POST" })
     const { executeStudioRun } = await import("./studio.server");
     return executeStudioRun(context.supabase, data);
   });
+
+export const getStudioConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    setResponseHeader("Cache-Control", "private, no-store");
+    const { studioConnection } = await import("./connection.server");
+    return studioConnection(context.supabase);
+  });
