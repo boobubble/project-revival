@@ -123,6 +123,8 @@ export const keywordSnapshot = z.object({
     unmapped: z.number(),
     awaitingReview: z.number(),
     opportunities: z.number(),
+    clusters: z.number(),
+    rankings: z.number(),
   }),
   execution_enabled: z.boolean(),
 });
@@ -148,6 +150,7 @@ export const importKeywords = z.object({
 });
 export const keywordCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("import"), data: importKeywords }),
+  z.object({ action: z.literal("revise"), data: z.object({ ...ref, keyword: keywordInput }) }),
   z.object({ action: z.literal("submit"), data: z.object(ref) }),
   z.object({
     action: z.literal("review"),

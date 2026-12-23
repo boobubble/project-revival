@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -32,6 +32,7 @@ import {
   metricText,
   parseKeywordDeliverable,
   ownershipWarnings,
+  competitorComparison,
 } from "@/lib/seo/keywords";
 import { SEO_COUNTRIES, SEO_LANGUAGES, seoContentPath } from "@/lib/seo/seo.constants";
 import { getSeoEditorContext } from "@/lib/seo/seo.functions";
@@ -83,8 +84,9 @@ export function KeywordWorkspace({ scope, section }: { scope: SeoScope; section:
     campaign: campaignId,
     search: search.keywordSearch ?? "",
     status:
-      search.keywordStatus ??
-      (section === "keyword-bank" || section === "keyword-mapping" ? "approved" : ""),
+      section === "keyword-bank" || section === "keyword-mapping"
+        ? "approved"
+        : (search.keywordStatus ?? ""),
     intent: search.keywordIntent ?? "",
     priority: search.keywordPriority ?? "",
     country: search.keywordCountry ?? "",
@@ -98,6 +100,15 @@ export function KeywordWorkspace({ scope, section }: { scope: SeoScope; section:
   const query = useQuery({
     queryKey: [...scope, "keywords", input],
     queryFn: () => load({ data: input }),
+    retry: false,
+  });
+  const competitorBank = useQuery({
+    queryKey: [...scope, "competitor-bank", campaignId],
+    queryFn: () =>
+      load({
+        data: { ...input, search: "", status: "approved", page: 0, section: "keyword-bank" },
+      }),
+    enabled: section === "competitor-keywords",
     retry: false,
   });
   const [selected, setSelected] = useState<string[]>([]);
@@ -253,7 +264,7 @@ export function KeywordWorkspace({ scope, section }: { scope: SeoScope; section:
                     campaign_id: campaignId,
                     reason:
                       "Imported saved specialist deliverable; requires independent Director review",
-                    keywords: items,
+                    ...items,
                   },
                 })
               }
@@ -367,6 +378,36 @@ export function KeywordWorkspace({ scope, section }: { scope: SeoScope; section:
           not inferred competitor rankings. Provider metrics remain independently unverified until
           reviewed.
         </SeoNotice>
+      )}
+      {section === "competitor-keywords" && (
+        <SeoPanel
+          title="Saved competitor keyword comparison"
+          description="Comparison against up to 50 approved keywords in this campaign. Shared/missing labels refer only to saved inventory, not live competitor traffic."
+        >
+          {competitorBank.isPending ? (
+            <p>Loading approved inventory…</p>
+          ) : competitorBank.isError ? (
+            <p>Approved inventory comparison unavailable.</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {competitorComparison(data.keywords, competitorBank.data.keywords).map((c) => (
+                <li key={c.id} className="py-3">
+                  <p className="font-medium">
+                    {c.keyword} · {c.competitor}
+                  </p>
+                  <p>
+                    {c.shared ? "Shared keyword" : "Missing from saved Yaarzo inventory"}
+                    {c.contentGap ? " · Content topic gap" : ""}
+                    {c.intentDifference ? " · Search intent difference" : ""}
+                  </p>
+                  <p className="text-muted-foreground">
+                    Suggested existing target: {c.suggestedUrl}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SeoPanel>
       )}
       {section === "keyword-mapping" && (
         <SeoNotice tone="info">
@@ -589,7 +630,7 @@ function ResearchForm({ onCreated }: { onCreated: (id: string) => void }) {
   const [discovery, setDiscovery] = useState("related");
   const [error, setError] = useState("");
   const mutation = useMutation({
-    mutationFn: create,
+    mutationFn: (input: Parameters<typeof create>[0]) => create(input),
     onSuccess: async (c) => {
       await client.invalidateQueries({ queryKey: ["seo"] });
       onCreated(c.id);
@@ -695,7 +736,11 @@ function ResearchTasks({
   scope: SeoScope;
   campaign: string;
   enabled: boolean;
-  onImport: (items: z.infer<typeof keywordInput>[]) => void;
+  onImport: (items: {
+    keywords: z.infer<typeof keywordInput>[];
+    task_id: string;
+    task_version: number;
+  }) => void;
 }) {
   const load = useServerFn(getKeywordTasks);
   const execute = useServerFn(runStudioAgent);
@@ -707,7 +752,7 @@ function ResearchTasks({
   });
   const [error, setError] = useState("");
   const mutation = useMutation({
-    mutationFn: execute,
+    mutationFn: (input: Parameters<typeof execute>[0]) => execute(input),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: ["seo"] });
     },
@@ -758,7 +803,11 @@ function ResearchTasks({
                     disabled={!t.deliverable}
                     onClick={() => {
                       try {
-                        onImport(parseKeywordDeliverable(t.deliverable));
+                        onImport({
+                          keywords: parseKeywordDeliverable(t.deliverable),
+                          task_id: t.id,
+                          task_version: t.version,
+                        });
                       } catch {
                         setError(
                           "The saved deliverable is not a keyword JSON array. Use the sourced import form or ask the specialist to return the required format.",
@@ -896,6 +945,8 @@ function ClusterForm({
   onSave: (data: unknown) => void;
 }) {
   const [intent, setIntent] = useState("informational");
+  const [contentType, setContentType] = useState("landing_page");
+  const [priority, setPriority] = useState("P2");
   return (
     <SeoPanel
       title="Create keyword cluster"
@@ -915,9 +966,9 @@ function ClusterForm({
               topic: f.get("cluster-topic"),
               audience: f.get("cluster-audience"),
               intent,
-              content_type: "landing_page",
+              content_type: contentType,
               recommended_url: String(f.get("recommend-url") || ""),
-              priority: "P2",
+              priority,
               reason: f.get("cluster-reason"),
             },
           });
@@ -932,6 +983,18 @@ function ClusterForm({
           value={intent}
           options={opts(intents)}
           onChange={setIntent}
+        />
+        <KeywordSelect
+          label="Recommended content type"
+          value={contentType}
+          options={opts(["landing_page", "blog_post", "guide"])}
+          onChange={setContentType}
+        />
+        <KeywordSelect
+          label="Cluster priority"
+          value={priority}
+          options={opts(["P0", "P1", "P2", "P3"])}
+          onChange={setPriority}
         />
         <FormInput name="recommend-url" label="Recommended target URL" required={false} />
         <FormInput name="cluster-reason" label="Semantic grouping reason" />
@@ -957,6 +1020,7 @@ function KeywordDetail({
   onClose: () => void;
   scope: SeoScope;
 }) {
+  const [revision, setRevision] = useState(JSON.stringify(keywordInput.parse(k), null, 2));
   const [reason, setReason] = useState("");
   const [verification, setVerification] = useState("unverified");
   const [target, setTarget] = useState("");
@@ -1043,6 +1107,33 @@ function KeywordDetail({
             Agent 01 reject version
           </Button>
         </div>
+        <details>
+          <summary className="cursor-pointer font-medium">Revise research evidence</summary>
+          <p className="my-2 text-sm text-muted-foreground">
+            Saving creates a new draft version, clears previous approvals and mappings, and
+            preserves history. For newly measured metrics, save new sourced research instead.
+          </p>
+          <Textarea
+            aria-label="Keyword revision JSON"
+            rows={8}
+            value={revision}
+            onChange={(e) => setRevision(e.target.value)}
+          />
+          <Button
+            className="mt-2"
+            variant="outline"
+            disabled={busy || !reason || Object.keys(k.metrics).length > 0}
+            onClick={() => {
+              try {
+                onSave({ action: "revise", data: { ...ref, keyword: JSON.parse(revision) } });
+              } catch {
+                onSave({ action: "revise", data: { ...ref, keyword: null } });
+              }
+            }}
+          >
+            Save new keyword revision
+          </Button>
+        </details>
         <div className="grid gap-3 md:grid-cols-2">
           <KeywordSelect
             label="Assigned target URL"
@@ -1191,10 +1282,10 @@ export function KeywordDashboard({ scope }: { scope: SeoScope }) {
           "Approved keywords": d.counts.approved,
           "High-priority keywords": d.counts.highPriority,
           "Unmapped keywords": d.counts.unmapped,
-          "Keyword clusters": d.clusters.length,
+          "Keyword clusters": d.counts.clusters,
           "Keyword opportunities": d.counts.opportunities,
           "Keywords awaiting review": d.counts.awaitingReview,
-          "Ranking observations": d.rankings.length,
+          "Ranking observations": d.counts.rankings,
         }).map(([label, n]) => (
           <AdminStatCard
             key={label}

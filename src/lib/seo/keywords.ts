@@ -63,3 +63,26 @@ export function ownershipWarnings(rows: Keyword[]) {
     )
     .map((k) => k.id);
 }
+/** Compare only saved keyword evidence; this never infers live competitor rankings. */
+export function competitorComparison(competitors: Keyword[], bank: Keyword[]) {
+  return competitors.map((k) => {
+    const own = bank.filter(
+      (o) => !o.competitor && o.country === k.country && o.language === k.language,
+    );
+    const shared = own.find((o) => o.keyword.toLocaleLowerCase() === k.keyword.toLocaleLowerCase());
+    const topic = own.filter((o) => o.topic.toLocaleLowerCase() === k.topic.toLocaleLowerCase());
+    return {
+      id: k.id,
+      keyword: k.keyword,
+      competitor: k.competitor,
+      shared: Boolean(shared),
+      gap: !shared,
+      contentGap: topic.length === 0,
+      intentDifference: topic.length > 0 && !topic.some((o) => o.intent === k.intent),
+      suggestedUrl:
+        shared?.target_url ||
+        topic.find((o) => o.intent === k.intent && o.target_url)?.target_url ||
+        "Not assigned",
+    };
+  });
+}

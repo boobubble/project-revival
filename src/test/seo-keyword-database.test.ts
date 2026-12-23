@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { beforeAll, afterAll, it, expect } from "vitest";
 const ADMIN = "11111111-1111-4111-8111-111111111111",
   C = "22222222-2222-4222-8222-222222222222",
@@ -60,7 +60,14 @@ CREATE TABLE seo_contents(id uuid PRIMARY KEY,content_type text,slug text,status
 CREATE TABLE seo_studio_settings(execution_enabled boolean); INSERT INTO seo_studio_settings VALUES(false);
 INSERT INTO seo_studio_campaigns VALUES('${C}','IN','en',now()),('${OTHER}','PK','ur',now());
 SELECT set_config('test.uid','${ADMIN}',false);`);
-  await db.exec(readFileSync("docs/seo-department/KEYWORD_MODULE.sql", "utf8"));
+  for (const name of readdirSync("supabase/migrations").sort()) {
+    const sql = readFileSync(`supabase/migrations/${name}`, "utf8");
+    if (
+      sql.includes("CREATE TABLE public.seo_keyword_clusters") ||
+      sql.includes("seo_keyword_private")
+    )
+      await db.exec(sql);
+  }
 }, 120000);
 afterAll(() => db.close());
 it("persists research with unavailable metrics and immutable revision history", async () => {
@@ -187,4 +194,40 @@ it("denies non-admin and anonymous access and browser writes", async () => {
     "permission denied",
   );
   await db.exec(`RESET ROLE;SELECT set_config('test.uid','${ADMIN}',false)`);
+});
+it("rejects an omitted expected version", async () => {
+  const k = await add("missing version");
+  await expect(cmd("submit", { id: k["id"] })).rejects.toThrow("keyword_stale_version");
+});
+it("new research revisions clear old approval and URL ownership", async () => {
+  let k = await approved("revision chat");
+  k = (await cmd("map", { ...ref(k), target_url: "/chatroom" }))!;
+  const next = (await cmd("revise", {
+    ...ref(k),
+    keyword: { ...item("revision chat"), opportunity: "New documented research" },
+  }))!;
+  expect(next["status"]).toBe("draft");
+  expect(next["version"]).toBe(Number(k["version"]) + 1);
+  expect(next["target_url"]).toBe("");
+  expect(next["reviewed_by"]).toBeNull();
+});
+it("prevents conflicting URL ownership across campaigns", async () => {
+  let k = await approved("shared ownership");
+  k = (await cmd("map", { ...ref(k), target_url: "/chatroom" }))!;
+  await db.exec(`UPDATE seo_studio_campaigns SET country='IN',language='en' WHERE id='${OTHER}'`);
+  const other = (await cmd("import", {
+    campaign_id: OTHER,
+    keywords: [item("shared ownership")],
+  })) as unknown as Array<Record<string, unknown>>;
+  let o = other[0]!;
+  o = (await cmd("submit", { ...ref(o), campaign_id: OTHER }))!;
+  o = (await cmd("review", {
+    ...ref(o),
+    campaign_id: OTHER,
+    reviewer_agent: 1,
+    decision: "approved",
+  }))!;
+  await expect(cmd("map", { ...ref(o), campaign_id: OTHER, target_url: "/games" })).rejects.toThrow(
+    "keyword_cannibalization",
+  );
 });

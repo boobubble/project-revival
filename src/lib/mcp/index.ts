@@ -7,6 +7,7 @@ import submitContent from "./tools/submit-content";
 import cmsHandoff from "./tools/cms-handoff";
 import cmsStatus from "./tools/cms-status";
 import requestPublishing from "./tools/request-publishing";
+import keywordBank, { submitKeywordResearch } from "./tools/keyword-research";
 const projectRef = import.meta.env["VITE_SUPABASE_PROJECT_ID"] ?? "project-ref-unset";
 export default defineMcp({
   name: "yaarzo-chat-play-connect",
@@ -20,6 +21,8 @@ export default defineMcp({
     requireOAuthClientClaim: true,
   }),
   tools: [
+    keywordBank,
+    submitKeywordResearch,
     connectionStatus,
     sitePlans,
     approvedResearch,

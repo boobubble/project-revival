@@ -198,3 +198,39 @@ describe("Official OpenAI search provenance", () => {
     );
   });
 });
+it("supplies approved keyword assignments to a campaign specialist", async () => {
+  const c = "33333333-3333-4333-8333-333333333333";
+  mocks.rpc.mockImplementation(async (_client: unknown, name: string) => {
+    if (name === "seo_keyword_snapshot")
+      return {
+        keywords: [{ keyword: "approved chat", status: "approved", target_url: "/chatroom" }],
+        clusters: [{ name: "Chat" }],
+      };
+    if (name === "seo_studio_command")
+      return { ...run, inputs: JSON.stringify({ task: { dependencies: [], campaign_id: c } }) };
+    return {};
+  });
+  mocks.stream.mockResolvedValue(
+    (async function* () {
+      yield {
+        type: "response.output_text.delta",
+        delta: JSON.stringify({
+          deliverable: "Uses approved assignment",
+          evidence: [],
+          recommendations: [],
+          blockers: [],
+        }),
+      };
+      yield { type: "response.completed", response: { status: "completed" } };
+    })(),
+  );
+  await executeStudioRun(client, input);
+  expect(mocks.rpc).toHaveBeenCalledWith(
+    client,
+    "seo_keyword_snapshot",
+    expect.objectContaining({ _campaign: c, _status: "approved" }),
+    expect.anything(),
+  );
+  expect(mocks.stream.mock.calls[0]?.[0].input[0].content).toContain("approved chat");
+  expect(mocks.stream.mock.calls[0]?.[0].input[0].content).toContain("/chatroom");
+});

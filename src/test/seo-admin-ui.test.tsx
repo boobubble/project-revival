@@ -79,6 +79,10 @@ vi.mock("@/components/social/admin-catalog", () => ({
   AdminCatalog: ({ section }: { section: string }) => <p>Generic catalog: {section}</p>,
 }));
 
+vi.mock("@/components/seo/keyword-workspace", () => ({
+  KeywordDashboard: () => null,
+  KeywordWorkspace: () => null,
+}));
 vi.mock("@/components/seo-studio/studio", () => ({ SeoStudio: () => null }));
 import { AdminWorkbench } from "@/components/social/admin-workspace";
 import { SeoApprovalQueue } from "@/components/seo/seo-approval-queue";
@@ -198,6 +202,13 @@ describe("SEO admin workspace", () => {
         .map((link) => link.getAttribute("href")),
     ).toEqual([
       "/admin/seo",
+      "/admin/keyword-research",
+      "/admin/keyword-bank",
+      "/admin/keyword-clusters",
+      "/admin/competitor-keywords",
+      "/admin/keyword-mapping",
+      "/admin/ranking-tracker",
+      "/admin/keyword-opportunities",
       "/admin/landing-pages",
       "/admin/blog",
       "/admin/categories",
