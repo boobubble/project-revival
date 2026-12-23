@@ -5,6 +5,13 @@ import { AdminWorkbench } from "@/components/social/admin-workspace";
 
 export const Route = createFileRoute("/admin/$section")({
   validateSearch: z.object({
+    keywordSearch: z.string().optional(),
+    keywordStatus: z.string().optional(),
+    keywordIntent: z.string().optional(),
+    keywordPriority: z.string().optional(),
+    keywordCountry: z.string().optional(),
+    keywordSort: z.string().optional(),
+    keywordPage: z.number().optional(),
     studioTab: z.string().optional(),
     campaign: z.string().optional(),
     studioPage: z.number().optional(),

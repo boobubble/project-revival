@@ -118,6 +118,15 @@ const adminNavigation: NavGroup[] = [
   {
     label: "Content & SEO",
     items: [
+      ...[
+        { label: "Keyword Research", slug: "keyword-research" },
+        { label: "Keyword Bank", slug: "keyword-bank" },
+        { label: "Keyword Clusters", slug: "keyword-clusters" },
+        { label: "Competitor Keywords", slug: "competitor-keywords" },
+        { label: "Keyword-to-URL Mapping", slug: "keyword-mapping" },
+        { label: "Ranking Tracker", slug: "ranking-tracker" },
+        { label: "Keyword Opportunities", slug: "keyword-opportunities" },
+      ].map((item) => ({ ...item, icon: Search, accent: "text-primary" })),
       { label: "Landing Pages", slug: "landing-pages", icon: FileText, accent: "text-primary" },
       { label: "Blog", slug: "blog", icon: FileText, accent: "text-cyan" },
       { label: "Categories", slug: "categories", icon: Menu, accent: "text-success" },

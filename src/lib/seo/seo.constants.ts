@@ -95,6 +95,13 @@ export const SEO_CANONICAL_ORIGIN = "https://yaarzo.com";
 /** Admin sections handled by the SEO workspace instead of the generic catalog. */
 export const SEO_ADMIN_SECTIONS = [
   "seo",
+  "keyword-research",
+  "keyword-bank",
+  "keyword-clusters",
+  "competitor-keywords",
+  "keyword-mapping",
+  "ranking-tracker",
+  "keyword-opportunities",
   "landing-pages",
   "blog",
   "categories",

@@ -10,6 +10,8 @@ import { SeoApprovalQueue } from "./seo-approval-queue";
 import { SeoCategories } from "./seo-categories";
 import { SeoContentEditor, type SeoEditTarget } from "./seo-content-editor";
 import { SeoContentList } from "./seo-content-list";
+import { KEYWORD_SECTIONS } from "@/lib/seo/keywords";
+import { KeywordWorkspace, KeywordDashboard } from "./keyword-workspace";
 import { SeoDashboard } from "./seo-dashboard";
 import { SeoMediaLibrary } from "./seo-media-library";
 import { SeoReviewSchedule } from "./seo-review-schedule";
@@ -23,6 +25,12 @@ const tabs: Array<{ section: SeoAdminSection; label: string; title: string; desc
       title: "SEO dashboard",
       description: "Counts, pending approvals, upcoming reviews and content problems.",
     },
+    ...KEYWORD_SECTIONS.map((tab) => ({
+      section: tab.section,
+      label: tab.label,
+      title: tab.label,
+      description: "Saved keyword evidence, exact-version review and shared Yaarzo URL ownership.",
+    })),
     {
       section: "landing-pages",
       label: "Landing pages",
@@ -158,7 +166,20 @@ function Workspace({
     );
   switch (section) {
     case "seo":
-      return <SeoDashboard scope={scope} onOpen={open} />;
+      return (
+        <>
+          <KeywordDashboard scope={scope} />
+          <SeoDashboard scope={scope} onOpen={open} />
+        </>
+      );
+    case "keyword-research":
+    case "keyword-bank":
+    case "keyword-clusters":
+    case "competitor-keywords":
+    case "keyword-mapping":
+    case "ranking-tracker":
+    case "keyword-opportunities":
+      return <KeywordWorkspace scope={scope} section={section} />;
     case "landing-pages":
       return (
         <SeoContentList

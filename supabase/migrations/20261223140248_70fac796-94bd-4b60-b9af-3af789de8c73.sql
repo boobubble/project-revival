@@ -1,0 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS seo_keyword_private; REVOKE ALL ON SCHEMA seo_keyword_private FROM PUBLIC,anon; GRANT USAGE ON SCHEMA seo_keyword_private TO authenticated;
+ALTER FUNCTION public.seo_keyword_command(text,jsonb) SET SCHEMA seo_keyword_private;
+ALTER FUNCTION public.seo_keyword_snapshot(uuid,text,text,integer,text,text,text,text,text) SET SCHEMA seo_keyword_private;
+CREATE FUNCTION public.seo_keyword_command(_action text,_data jsonb) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public,pg_temp AS $$ SELECT seo_keyword_private.seo_keyword_command(_action,_data) $$;
+REVOKE ALL ON FUNCTION public.seo_keyword_command(text,jsonb) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.seo_keyword_command(text,jsonb) TO authenticated;
+CREATE FUNCTION public.seo_keyword_snapshot(_campaign uuid DEFAULT NULL,_search text DEFAULT '',_status text DEFAULT '',_page integer DEFAULT 0,_intent text DEFAULT '',_priority text DEFAULT '',_country text DEFAULT '',_sort text DEFAULT 'newest',_section text DEFAULT '') RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public,pg_temp AS $$ SELECT seo_keyword_private.seo_keyword_snapshot(_campaign,_search,_status,_page,_intent,_priority,_country,_sort,_section) $$;
+REVOKE ALL ON FUNCTION public.seo_keyword_snapshot(uuid,text,text,integer,text,text,text,text,text) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.seo_keyword_snapshot(uuid,text,text,integer,text,text,text,text,text) TO authenticated;
