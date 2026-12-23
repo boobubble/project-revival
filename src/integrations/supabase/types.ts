@@ -1677,6 +1677,317 @@ export type Database = {
           },
         ]
       }
+      seo_keyword_clusters: {
+        Row: {
+          audience: string
+          campaign_id: string
+          content_type: string
+          created_at: string
+          id: string
+          intent: string
+          name: string
+          primary_keyword: string
+          priority: string
+          reason: string
+          recommended_url: string
+          topic: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          campaign_id: string
+          content_type: string
+          created_at?: string
+          id?: string
+          intent: string
+          name: string
+          primary_keyword: string
+          priority?: string
+          reason: string
+          recommended_url?: string
+          topic: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          campaign_id?: string
+          content_type?: string
+          created_at?: string
+          id?: string
+          intent?: string
+          name?: string
+          primary_keyword?: string
+          priority?: string
+          reason?: string
+          recommended_url?: string
+          topic?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_keyword_clusters_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_keyword_history: {
+        Row: {
+          action: string
+          actor: string
+          campaign_id: string
+          created_at: string
+          id: string
+          keyword_id: string | null
+          reason: string
+          snapshot: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor: string
+          campaign_id: string
+          created_at?: string
+          id?: string
+          keyword_id?: string | null
+          reason: string
+          snapshot: NonNullable<Json>
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          action?: string
+          actor?: string
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          keyword_id?: string | null
+          reason?: string
+          snapshot?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_keyword_history_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_keyword_history_keyword_id_fkey"
+            columns: ["keyword_id"]
+            isOneToOne: false
+            referencedRelation: "seo_keywords"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_keyword_rankings: {
+        Row: {
+          country: string
+          created_at: string
+          device: string
+          engine: string
+          evidence: string
+          id: string
+          keyword_id: string
+          observed_at: string
+          position: number
+          provider: string
+          source_url: string
+          target_url: string
+          updated_at: string
+          verified_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          country: string
+          created_at?: string
+          device: string
+          engine: string
+          evidence: string
+          id?: string
+          keyword_id: string
+          observed_at: string
+          position: number
+          provider: string
+          source_url: string
+          target_url: string
+          updated_at?: string
+          verified_by: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          device?: string
+          engine?: string
+          evidence?: string
+          id?: string
+          keyword_id?: string
+          observed_at?: string
+          position?: number
+          provider?: string
+          source_url?: string
+          target_url?: string
+          updated_at?: string
+          verified_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_keyword_rankings_keyword_id_fkey"
+            columns: ["keyword_id"]
+            isOneToOne: false
+            referencedRelation: "seo_keywords"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      seo_keywords: {
+        Row: {
+          audience: string
+          campaign_id: string
+          cluster_id: string | null
+          cluster_role: string
+          cms_content_id: string | null
+          competitor: string
+          country: string
+          created_at: string
+          discovery: string
+          evidence: NonNullable<Json>
+          id: string
+          intent: string
+          keyword: string
+          language: string
+          metrics: NonNullable<Json>
+          opportunity: string
+          priority: string
+          researched_at: string
+          review_reason: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          run_id: string | null
+          source: string
+          status: string
+          target_url: string
+          task_id: string | null
+          task_version: number | null
+          topic: string
+          updated_at: string
+          verification: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          campaign_id: string
+          cluster_id?: string | null
+          cluster_role?: string
+          cms_content_id?: string | null
+          competitor?: string
+          country: string
+          created_at?: string
+          discovery?: string
+          evidence: NonNullable<Json>
+          id?: string
+          intent: string
+          keyword: string
+          language: string
+          metrics?: NonNullable<Json>
+          opportunity?: string
+          priority: string
+          researched_at: string
+          review_reason?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          run_id?: string | null
+          source: string
+          status?: string
+          target_url?: string
+          task_id?: string | null
+          task_version?: number | null
+          topic: string
+          updated_at?: string
+          verification?: string
+          version?: number
+        }
+        Update: {
+          audience?: string
+          campaign_id?: string
+          cluster_id?: string | null
+          cluster_role?: string
+          cms_content_id?: string | null
+          competitor?: string
+          country?: string
+          created_at?: string
+          discovery?: string
+          evidence?: NonNullable<Json>
+          id?: string
+          intent?: string
+          keyword?: string
+          language?: string
+          metrics?: NonNullable<Json>
+          opportunity?: string
+          priority?: string
+          researched_at?: string
+          review_reason?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          run_id?: string | null
+          source?: string
+          status?: string
+          target_url?: string
+          task_id?: string | null
+          task_version?: number | null
+          topic?: string
+          updated_at?: string
+          verification?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seo_keywords_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_keywords_cluster_id_fkey"
+            columns: ["cluster_id"]
+            isOneToOne: false
+            referencedRelation: "seo_keyword_clusters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_keywords_cms_content_id_fkey"
+            columns: ["cms_content_id"]
+            isOneToOne: false
+            referencedRelation: "seo_contents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_keywords_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seo_keywords_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "seo_studio_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seo_media: {
         Row: {
           alt_text: string
@@ -3662,6 +3973,24 @@ export type Database = {
       seo_delete_category: { Args: { _id: string }; Returns: Json }
       seo_get_public_content: {
         Args: { _content_type: string; _slug: string }
+        Returns: Json
+      }
+      seo_keyword_command: {
+        Args: { _action: string; _data: Json }
+        Returns: Json
+      }
+      seo_keyword_snapshot: {
+        Args: {
+          _campaign?: string
+          _country?: string
+          _intent?: string
+          _page?: number
+          _priority?: string
+          _search?: string
+          _section?: string
+          _sort?: string
+          _status?: string
+        }
         Returns: Json
       }
       seo_list_public_content: {
