@@ -17,7 +17,6 @@ import {
   Compass,
   Crown,
   HeartHandshake,
-  Home,
   CircleUser,
   PanelLeft,
   MessageCircle,
@@ -35,6 +34,7 @@ import {
   UserPlus,
   Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -86,7 +86,7 @@ import {
 
 type NavItem = {
   label: string;
-  icon: typeof Home;
+  icon: LucideIcon;
   badge?: string | undefined;
   tone?: "violet" | "pink" | "cyan" | "amber" | "green";
 };
@@ -94,10 +94,9 @@ type NavItem = {
 const mockBadge = (label: string) => (THEME_MOCK ? MOCK_NAV_BADGES[label] : undefined);
 
 const primaryNavigation: NavItem[] = [
-  { label: "Home", icon: Home, tone: "cyan" },
+  { label: "Chatrooms", icon: MessageCircle, tone: "cyan" },
   { label: "Feed", icon: Compass, tone: "amber", badge: mockBadge("Feed") },
   { label: "Find Friends", icon: UserPlus, tone: "violet" },
-  { label: "Chatrooms", icon: MessageCircle, tone: "cyan" },
   { label: "Poetry / Shayari", icon: PenLine, tone: "violet" },
   { label: "Competitions", icon: Trophy, tone: "amber" },
   { label: "Mini Games", icon: Gamepad2, tone: "violet" },
@@ -549,6 +548,7 @@ function EmptyChat({
   composeRequest,
   searchOpen,
   setSearchOpen,
+  onOpenDm,
 }: {
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
@@ -557,6 +557,7 @@ function EmptyChat({
   controls: PanelControls;
   openingDm: boolean;
   entryId?: string | undefined;
+  onOpenDm?: (() => void) | undefined;
 }) {
   const { target, rooms, connection, me, realtime, searchScope, presence } = useChat();
   const themeDefinition = getChatTheme(useChatTheme().theme);
@@ -689,7 +690,7 @@ function EmptyChat({
               {isDm ? <Send className="size-3.5" /> : <MessageCircle className="size-3.5" />}{" "}
               {isDm ? "Chats" : "Rooms"}
             </span>
-            <RoomChips showDms={isDm} />
+            <RoomChips showDms={isDm} onSelectDm={onOpenDm} />
           </div>
 
         </div>
@@ -986,6 +987,11 @@ function YaarzoChatScreen({
     }
   };
 
+  // Jump the main section to the DM lobby (used by unread-DM chips in the room bar).
+  const openDmLobby = () => {
+    selectNavigationWithChat("Direct Messages");
+  };
+
   const selectNavigationWithChat = (label: string) => {
     selectNavigation(label);
     const socialSection = Object.entries(sectionLabels).find(
@@ -1246,6 +1252,7 @@ function YaarzoChatScreen({
             composeRequest={composeRequest}
             searchOpen={searchOpen}
             setSearchOpen={setSearchOpen}
+            onOpenDm={openDmLobby}
           />
         </section>
 

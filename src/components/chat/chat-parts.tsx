@@ -502,7 +502,7 @@ export function MembersList({
 }
 
 /* ---------- Room & DM switcher (lives in the chip bar) ---------- */
-export function RoomChips({ showDms }: { showDms: boolean }) {
+export function RoomChips({ showDms, onSelectDm }: { showDms: boolean; onSelectDm?: (() => void) | undefined }) {
   const { rooms, conversations, target, setTarget, me } = useChat();
   const chip =
     "topic-chip h-6 shrink-0 rounded-full border-border bg-secondary/55 px-2.5 text-[9px] text-muted-foreground hover:text-foreground data-[on=true]:border-primary/60 data-[on=true]:text-primary";
@@ -519,26 +519,41 @@ export function RoomChips({ showDms }: { showDms: boolean }) {
           No conversations yet — tap the message icon next to a member.
         </span>
       );
+    // Lobby order: most recent conversation first; counts shown live.
+    const lobby = [...conversations].sort((a, b) =>
+      (b.lastMessageAt ?? "").localeCompare(a.lastMessageAt ?? ""),
+    );
     return (
       <>
-        {conversations.map((c) => (
+        {lobby.map((c) => (
           <Button
             key={c.id}
             variant="outline"
             size="sm"
             data-on={target?.conversationId === c.id}
             onClick={() => setTarget({ roomId: null, conversationId: c.id, title: c.otherName })}
-            className={chip}
+            className={`${chip} relative`}
           >
             {c.otherName}
             {c.unread > 0 ? (
-              <span className="ml-1 font-bold text-highlight">{c.unread}</span>
+              <span
+                className="chat-unread-badge absolute -right-2 top-1/2 flex h-4 min-w-4 -translate-y-1/2 items-center justify-center rounded-full bg-alert px-1 text-[9px] font-bold leading-4 text-white shadow"
+                aria-hidden="true"
+              >
+                {c.unread > 99 ? "99+" : c.unread}
+              </span>
             ) : null}
           </Button>
         ))}
       </>
     );
   }
+  const unreadDms =
+    me.kind === "user"
+      ? conversations
+          .filter((c) => c.unread > 0)
+          .sort((a, b) => (b.lastMessageAt ?? "").localeCompare(a.lastMessageAt ?? ""))
+      : [];
   return (
     <>
       {rooms.map((r) => (
@@ -553,6 +568,34 @@ export function RoomChips({ showDms }: { showDms: boolean }) {
           {r.name}
         </Button>
       ))}
+      {/* DM lobby: conversations with unread messages surface here in real time. */}
+      {unreadDms.length ? (
+        <>
+          <span className="mx-0.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
+          {unreadDms.map((c) => (
+            <Button
+              key={c.id}
+              variant="outline"
+              size="sm"
+              data-on={false}
+              onClick={() => {
+                setTarget({ roomId: null, conversationId: c.id, title: c.otherName });
+                onSelectDm?.();
+              }}
+              className={`${chip} relative border-alert/50 bg-alert/10 text-foreground`}
+              aria-label={`Open chat with ${c.otherName} (${c.unread} unread)`}
+            >
+              {c.otherName}
+              <span
+                className="chat-unread-badge absolute -right-2 top-1/2 flex h-4 min-w-4 -translate-y-1/2 items-center justify-center rounded-full bg-alert px-1 text-[9px] font-bold leading-4 text-white shadow"
+                aria-hidden="true"
+              >
+                {c.unread > 99 ? "99+" : c.unread}
+              </span>
+            </Button>
+          ))}
+        </>
+      ) : null}
     </>
   );
 }

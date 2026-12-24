@@ -1,7 +1,5 @@
 import {
-  Building2,
   CarFront,
-  Castle,
   Ghost,
   Gamepad2,
   Gauge,
@@ -36,14 +34,12 @@ function themedGlyph(
   fallback: LucideIcon,
 ): LucideIcon {
   if (theme === "gta_city_nights") {
-    if (purpose === "Home") return Building2;
     if (purpose === "Chatrooms") return CarFront;
     if (purpose === "Trending") return Gauge;
     if (purpose === "Live Arena") return Helicopter;
     if (purpose === "Games") return Gamepad2;
   }
   if (theme === "haunted_nights") {
-    if (purpose === "Home") return Castle;
     if (purpose === "Chatrooms") return Ghost;
     if (purpose === "Live Arena") return Radio;
   }
