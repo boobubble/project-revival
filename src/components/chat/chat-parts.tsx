@@ -16,12 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { levelFromXp, tierForLevel } from "@/lib/social/competitions";
-import {
-  THEME_MOCK,
-  mockReactionCount,
-  mockXpFor,
-  resolveXp,
-} from "@/lib/chat/theme-mock";
+import { THEME_MOCK, mockXpFor, resolveXp } from "@/lib/chat/theme-mock";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -617,7 +612,7 @@ function SenderLevelChip({ xp, isOwn }: { xp: number | null | undefined; isOwn: 
   );
 }
 
-const QUICK_REACTIONS = ["❤️", "🔥"] as const;
+const QUICK_REACTIONS = ["❤️", "🔥", "💔", "😂"] as const;
 
 const MessageRow = memo(function MessageRow({
   m,
@@ -710,43 +705,40 @@ const MessageRow = memo(function MessageRow({
         ) : null}
         {!m.deletedAt && !m.state ? (
           <div className="chat-message-quick-actions mt-1 flex flex-wrap items-center gap-1">
-            {QUICK_REACTIONS.map((emoji) => {
-              const existing = m.reactions.find((r) => r.emoji === emoji);
-              const mockCount =
-                THEME_MOCK && !existing ? mockReactionCount(m.id, emoji) : 0;
-              const count = existing?.count ?? mockCount;
-              return (
-                <Button
-                  variant="outline"
-                  key={emoji}
-                  type="button"
-                  disabled={!isUser}
-                  onClick={() => void toggleReaction(m.id, emoji)}
-                  data-chat-reaction-active={existing?.mine ? "true" : "false"}
-                  aria-pressed={!!existing?.mine}
-                  aria-label={`React ${emoji}`}
-                  className="chat-quick-reaction h-5 rounded-full border px-1.5 text-[10px] font-bold"
-                >
-                  {emoji}
-                  {count ? <span className="ml-0.5">{count}</span> : null}
-                </Button>
-              );
-            })}
-            {m.reactions
-              .filter((r) => !(QUICK_REACTIONS as readonly string[]).includes(r.emoji))
-              .map((r) => (
-                <Button
-                  variant="outline"
-                  key={r.emoji}
-                  type="button"
-                  disabled={!isUser}
-                  onClick={() => void toggleReaction(m.id, r.emoji)}
-                  data-chat-reaction-active={r.mine ? "true" : "false"}
-                  className="chat-quick-reaction h-5 rounded-full border px-1.5 text-[10px] font-bold"
-                >
-                  {r.emoji} {r.count}
-                </Button>
-              ))}
+            {/* Only reactions that were actually given show up, with their real counts. */}
+            {m.reactions.map((r) => (
+              <Button
+                variant="outline"
+                key={r.emoji}
+                type="button"
+                disabled={!isUser}
+                onClick={() => void toggleReaction(m.id, r.emoji)}
+                data-chat-reaction-active={r.mine ? "true" : "false"}
+                aria-pressed={r.mine}
+                aria-label={`React ${r.emoji}`}
+                className="chat-quick-reaction h-5 rounded-full border px-1.5 text-[10px] font-bold"
+              >
+                {r.emoji} <span className="ml-0.5">{r.count}</span>
+              </Button>
+            ))}
+            {/* Quick reactions not given yet stay hidden until the row is hovered. */}
+            <div className="chat-reaction-revealer flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
+              {QUICK_REACTIONS.filter((emoji) => !m.reactions.some((r) => r.emoji === emoji)).map(
+                (emoji) => (
+                  <Button
+                    variant="outline"
+                    key={emoji}
+                    type="button"
+                    disabled={!isUser}
+                    onClick={() => void toggleReaction(m.id, emoji)}
+                    aria-label={`React ${emoji}`}
+                    className="chat-quick-reaction h-5 rounded-full border px-1.5 text-[10px] font-bold"
+                  >
+                    {emoji}
+                  </Button>
+                ),
+              )}
+            </div>
             <Button
               variant="outline"
               type="button"

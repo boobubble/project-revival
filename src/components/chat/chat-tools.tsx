@@ -626,7 +626,7 @@ export function MessageActions({ message: m }: { message: UiMessage }) {
         <DropdownMenuContent align="end">
           {me.kind === "user" ? (
             <div className="flex gap-1 p-1">
-              {["👍", "❤️", "😂", "🔥"].map((emoji) => (
+              {["❤️", "🔥", "💔", "😂"].map((emoji) => (
                 <DropdownMenuItem
                   key={emoji}
                   aria-label={`React ${emoji}`}
