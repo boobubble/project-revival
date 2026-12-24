@@ -4586,6 +4586,8 @@ html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .c
 html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] {
   --chat-empty-surface: linear-gradient(140deg, #fff 55%, #f5fff5);
   --chat-control-edge: #65bf8e;
+  --chat-incoming: color-mix(in oklab, white 93%, #65bf8e);
+  --chat-outgoing: color-mix(in oklab, white 94%, #8b5cf6);
 }
 html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="discord"] {
   --chat-empty-surface: linear-gradient(145deg, #fff 48%, #eef0ff);

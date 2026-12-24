@@ -34,7 +34,8 @@ export function ProfileHub({
   const editor = useRef<HTMLDivElement>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [focusTarget, setFocusTarget] = useState<string | null>(null);
-  const tab = search["tab"] === "more" ? "more" : "account";
+  const searchTab = search["tab"];
+  const tab = searchTab === "more" ? "more" : "account";
   useEffect(() => {
     if (tab !== "account" || !focusTarget) return;
     editor.current?.querySelector<HTMLElement>(`#${focusTarget}`)?.focus();

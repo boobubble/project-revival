@@ -5,7 +5,6 @@ import { levelFromXp, tierForLevel } from "@/lib/social/competitions";
 import {
   MOCK_MESSAGES_TODAY,
   MOCK_NAV_BADGES,
-  MOCK_SIDEBAR_RADIO,
   mockProfileStats,
   mockXpFor,
   THEME_MOCK,
@@ -20,7 +19,6 @@ import {
   HeartHandshake,
   Home,
   CircleUser,
-  Headphones,
   PanelLeft,
   MessageCircle,
   MoreHorizontal,
@@ -89,7 +87,7 @@ import {
 type NavItem = {
   label: string;
   icon: typeof Home;
-  badge?: string;
+  badge?: string | undefined;
   tone?: "violet" | "pink" | "cyan" | "amber" | "green";
 };
 
@@ -339,32 +337,6 @@ function LeftSidebar({
         </section>
       ) : null}
       <Navigation active={active} onSelect={onSelect} />
-      {THEME_MOCK ? (
-        <div className="chat-sidebar-radio shrink-0 border-t border-sidebar-border p-2.5">
-          <div className="rounded-xl border border-sidebar-border bg-card/60 p-3">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                {MOCK_SIDEBAR_RADIO.station}
-              </p>
-              {MOCK_SIDEBAR_RADIO.live ? (
-                <span className="chat-sidebar-radio-live rounded-full px-1.5 py-0.5 text-[8px] font-extrabold">
-                  LIVE
-                </span>
-              ) : null}
-            </div>
-            <p className="mt-2 text-xs font-bold text-foreground">{MOCK_SIDEBAR_RADIO.nowPlaying}</p>
-            <p className="text-[10px] text-muted-foreground">{MOCK_SIDEBAR_RADIO.artist}</p>
-            <div className="chat-sidebar-radio-wave mt-2 flex items-center gap-0.5" aria-hidden="true">
-              {[5, 9, 13, 7, 11, 5, 8, 12, 6, 9, 14, 7, 5, 10, 6, 4].map((h, i) => (
-                <span key={i} style={{ height: h }} />
-              ))}
-            </div>
-            <p className="mt-2 text-[10px] text-muted-foreground">
-              <Headphones className="size-3" aria-hidden="true" /> {MOCK_SIDEBAR_RADIO.listeners} listening
-            </p>
-          </div>
-        </div>
-      ) : null}
       <div className="space-y-2 border-t border-sidebar-border p-2.5">
         {feed && me.kind === "user" ? (
           <Button onClick={onCreatePost} className="h-11 w-full">
@@ -802,9 +774,10 @@ function YaarzoChatScreen({
   const accountId = chat.me.kind === "user" ? chat.me.id : null;
   const accountProfile = accountId ? profilePage.page?.profiles.find((p) => p.id === accountId) : undefined;
   const routeSearch = useSearch({ strict: false });
+  const routeCompose = routeSearch["compose"];
   useEffect(() => {
-    if (initialSection === "Feed" && routeSearch.compose === "post") setComposeRequest((value) => value + 1);
-  }, [initialSection, routeSearch.compose]);
+    if (initialSection === "Feed" && routeCompose === "post") setComposeRequest((value) => value + 1);
+  }, [initialSection, routeCompose]);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const checkAdmin = useServerFn(getBrandingAccess);

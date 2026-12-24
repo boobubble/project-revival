@@ -80,7 +80,7 @@ export function RoomHero({
   room: { name: string; visibility: "public" | "private" } | undefined;
   online: number;
   realtime: boolean;
-  messagesToday?: string;
+  messagesToday?: string | undefined;
 }) {
   const { theme } = useChatTheme();
   const definition = getChatTheme(theme);
@@ -269,34 +269,34 @@ export function CompetitionCard({ onClose }: { onClose?: () => void }) {
     </Button>
   ) : null;
   const mock = !top && THEME_MOCK ? mockCompetition() : null;
-  if (!top && !mock) {
-    return (
-      <div className="cr-card cr-competition-card space-y-2 p-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="cr-section-title">
-            <ChatActionIcon icon={Trophy} purpose="Trophy" className="size-3.5" />
-            Live competition
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="cr-live-badge">No live event</span>
-            {closeBtn}
-          </span>
+  if (!top) {
+    if (!mock) {
+      return (
+        <div className="cr-card cr-competition-card space-y-2 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="cr-section-title">
+              <ChatActionIcon icon={Trophy} purpose="Trophy" className="size-3.5" />
+              Live competition
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="cr-live-badge">No live event</span>
+              {closeBtn}
+            </span>
+          </div>
+          <p className="text-[10px] leading-4 text-muted-foreground">
+            When a competition goes live, voting and results show up here.
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 w-full text-[11px] font-bold"
+            onClick={openCompetitions}
+          >
+            Open competitions
+          </Button>
         </div>
-        <p className="text-[10px] leading-4 text-muted-foreground">
-          When a competition goes live, voting and results show up here.
-        </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8 w-full text-[11px] font-bold"
-          onClick={openCompetitions}
-        >
-          Open competitions
-        </Button>
-      </div>
-    );
-  }
-  if (!top && mock) {
+      );
+    }
     const mockTotal = mock.totalVotes;
     return (
       <div className="cr-card cr-competition-card space-y-2 p-3">
