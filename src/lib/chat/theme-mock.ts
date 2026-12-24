@@ -7,7 +7,7 @@ import { levelStart } from "@/lib/social/competitions";
  * design reference. Flip to false and everything falls back to the real
  * (empty) states — no fake numbers ever reach a real-data path.
  */
-export const THEME_MOCK = true;
+export const THEME_MOCK = false;
 
 /**
  * Deterministic mock XP for a stable key (user id or name). Same key always

@@ -4,11 +4,12 @@ import { MemberXp, useMemberXp } from "@/components/social/member-xp";
 import { levelFromXp, tierForLevel } from "@/lib/social/competitions";
 import {
   MOCK_MESSAGES_TODAY,
-  MOCK_NAV_BADGES,
   mockProfileStats,
   mockXpFor,
   THEME_MOCK,
 } from "@/lib/chat/theme-mock";
+import { getNotificationState } from "@/lib/notifications/notification.functions";
+import { badgeLabel, qualifyingUnread } from "@/lib/notifications/notification-state";
 import { ThemeIcon } from "@/components/theme/theme-provider";
 import { MessageSearch } from "./message-search";
 import { useEffect, useRef, useState } from "react";
@@ -87,15 +88,12 @@ import {
 type NavItem = {
   label: string;
   icon: LucideIcon;
-  badge?: string | undefined;
   tone?: "violet" | "pink" | "cyan" | "amber" | "green";
 };
 
-const mockBadge = (label: string) => (THEME_MOCK ? MOCK_NAV_BADGES[label] : undefined);
-
 const primaryNavigation: NavItem[] = [
   { label: "Chatrooms", icon: MessageCircle, tone: "cyan" },
-  { label: "Feed", icon: Compass, tone: "amber", badge: mockBadge("Feed") },
+  { label: "Feed", icon: Compass, tone: "amber" },
   { label: "Find Friends", icon: UserPlus, tone: "violet" },
   { label: "Poetry / Shayari", icon: PenLine, tone: "violet" },
   { label: "Competitions", icon: Trophy, tone: "amber" },
@@ -106,11 +104,41 @@ const primaryNavigation: NavItem[] = [
 ];
 
 const personalNavigation: NavItem[] = [
-  { label: "Friend Requests", icon: UserPlus, tone: "violet", badge: mockBadge("Friend Requests") },
-  { label: "Direct Messages", icon: MessageCircleMore, tone: "cyan", badge: mockBadge("Direct Messages") },
-  { label: "Notifications", icon: Bell, tone: "pink", badge: mockBadge("Notifications") },
+  { label: "Friend Requests", icon: UserPlus, tone: "violet" },
+  { label: "Direct Messages", icon: MessageCircleMore, tone: "cyan" },
+  { label: "Notifications", icon: Bell, tone: "pink" },
   { label: "My Profile", icon: CircleUser, tone: "violet" },
 ];
+
+/**
+ * Real, live badges for the social nav rows — no mock counts.
+ *  · "Direct Messages" → live DM unread total from the chat context.
+ *  · "Feed" / "Friend Requests" / "Notifications" → the account's own unread
+ *    notification counts (same source the tab icon uses), 60s poll.
+ * Each value is null while the data is empty so the row renders no badge.
+ */
+function useNavBadges(): Record<string, string | null> {
+  const { me, conversations } = useChat();
+  const { id, revision } = useSocialIdentity();
+  const load = useServerFn(getNotificationState);
+  const social = useQuery({
+    queryKey: ["social", id, revision, "notification-state", "nav"],
+    queryFn: () => load(),
+    enabled: !!id,
+    retry: false,
+    refetchOnWindowFocus: true,
+    refetchInterval: 60_000,
+  });
+  const counts = social.data?.counts;
+  const dmUnread =
+    me.kind === "none" ? 0 : conversations.reduce((sum, c) => sum + (c.unread ?? 0), 0);
+  return {
+    Feed: badgeLabel(counts?.feed ?? 0),
+    "Friend Requests": badgeLabel(counts?.friend_requests ?? 0),
+    "Direct Messages": badgeLabel(dmUnread),
+    Notifications: badgeLabel(qualifyingUnread(social.data)),
+  };
+}
 
 function Brand({ className }: { className?: string | undefined }) {
   const definition = getChatTheme(useChatTheme().theme);
@@ -223,8 +251,10 @@ function ChatroomQuickSearch({
 }
 
 function Navigation({ active, onSelect }: { active: string; onSelect: (label: string) => void }) {
-  const renderItem = ({ label, icon: Icon, badge, tone = "violet" }: NavItem) => {
+  const badges = useNavBadges();
+  const renderItem = ({ label, icon: Icon, tone = "violet" }: NavItem) => {
     const selected = active === label;
+    const badge = badges[label];
     return (
       <Button
         key={label}
