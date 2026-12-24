@@ -91,6 +91,17 @@ export const SEO_MEDIA_PUBLIC_BUCKET = "seo-media-public";
 export const SEO_MEDIA_PUBLIC_ROUTE = "/api/public/seo-media";
 /** Canonical production origin supplied by the site owner; previews use the same public metadata. */
 export const SEO_CANONICAL_ORIGIN = "https://yaarzo.com";
+/**
+ * Default share card: the branded 1200x630 card, served from the public root.
+ * Note: SVG cards render on Facebook, WhatsApp, Discord and Google;
+ * Twitter/X ignores non-PNG/JPEG og:image, so swap this to a raster PNG
+ * of the same artwork when one is produced. The logo stays as a fallback.
+ */
+/**
+ * Default share card: the branded 1:1 artwork committed at /og-image.png.
+ * Raster PNG (not SVG) so Twitter/X cards also render it.
+ */
+export const SEO_OG_IMAGE_URL = `${SEO_CANONICAL_ORIGIN}/og-image.png`;
 
 /** Admin sections handled by the SEO workspace instead of the generic catalog. */
 export const SEO_ADMIN_SECTIONS = [

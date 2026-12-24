@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { YaarzoChat } from "@/components/chat/yaarzo-screen";
-import { SEO_CANONICAL_ORIGIN } from "@/lib/seo/seo.constants";
+import { SEO_CANONICAL_ORIGIN, SEO_OG_IMAGE_URL } from "@/lib/seo/seo.constants";
 
 export const Route = createFileRoute("/chatroom")({
   validateSearch: (
@@ -28,7 +28,12 @@ export const Route = createFileRoute("/chatroom")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SEO_CANONICAL_ORIGIN}/chatroom` },
+      { property: "og:image", content: SEO_OG_IMAGE_URL },
+      { property: "og:site_name", content: "Yaarzo" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: SEO_OG_IMAGE_URL },
+      // App shell, not content: keep crawl budget on the homepage + blog.
+      { name: "robots", content: "noindex, follow" },
     ],
   }),
   component: ChatroomPage,

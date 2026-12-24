@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { YaarzoChat } from "@/components/chat/yaarzo-screen";
-import { SEO_CANONICAL_ORIGIN } from "@/lib/seo/seo.constants";
+import { SEO_CANONICAL_ORIGIN, SEO_OG_IMAGE_URL } from "@/lib/seo/seo.constants";
 
 export const Route = createFileRoute("/games")({
   validateSearch: z.object({
@@ -26,7 +26,12 @@ export const Route = createFileRoute("/games")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SEO_CANONICAL_ORIGIN}/games` },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: SEO_OG_IMAGE_URL },
+      { property: "og:site_name", content: "Yaarzo" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: SEO_OG_IMAGE_URL },
+      // App shell, not content: keep crawl budget on the homepage + blog.
+      { name: "robots", content: "noindex, follow" },
     ],
   }),
   component: () => <YaarzoChat initialSection="Games" />,

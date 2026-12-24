@@ -3,10 +3,25 @@ import { Navigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useChatAuthState } from "./auth-state";
 
-/** Public entry redirect only; private handlers retain their own authorization. */
-export function PublicEntry({ children }: { children: React.ReactNode }) {
+type GateResult = { revision: number; signedIn: boolean };
+
+/**
+ * Public entry redirect only; private handlers retain their own authorization.
+ *
+ * `openWhileVerifying` renders the children immediately so server-rendered
+ * marketing content reaches crawlers and first paint; a confirmed signed-in
+ * session still redirects to the chatroom as soon as the auth check resolves.
+ * Without it, the gate blocks with a splash until the session is verified.
+ */
+export function PublicEntry({
+  children,
+  openWhileVerifying = false,
+}: {
+  children: React.ReactNode;
+  openWhileVerifying?: boolean;
+}) {
   const { revision } = useChatAuthState();
-  const [result, setResult] = useState<{ revision: number; signedIn: boolean } | null>(null);
+  const [result, setResult] = useState<GateResult | null>(null);
   useEffect(() => {
     let current = true;
     void supabase.auth.getUser().then(
@@ -21,7 +36,10 @@ export function PublicEntry({ children }: { children: React.ReactNode }) {
       current = false;
     };
   }, [revision]);
-  if (!result || result.revision !== revision)
+  const verified = result !== null && result.revision === revision;
+  if (verified && result.signedIn)
+    return <Navigate to="/chatroom" search={{}} replace />;
+  if (!verified && !openWhileVerifying)
     return (
       <div
         role="status"
@@ -30,5 +48,5 @@ export function PublicEntry({ children }: { children: React.ReactNode }) {
         Opening Yaarzo…
       </div>
     );
-  return result.signedIn ? <Navigate to="/chatroom" search={{}} replace /> : children;
+  return <>{children}</>;
 }

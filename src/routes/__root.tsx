@@ -26,6 +26,7 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { NotificationFavicon } from "@/components/notifications/notification-favicon";
 import { getThemeBootstrap } from "@/lib/themes.functions";
 import { darkDefaults, resolveTheme, themeArea } from "@/lib/themes";
+import { SEO_CANONICAL_ORIGIN } from "@/lib/seo/seo.constants";
 import { getPublicSystemRuntime } from "@/lib/system/runtime.functions";
 import { getInstallationStatus } from "@/lib/system/installation.functions";
 import { shouldOpenInstaller } from "@/lib/system/deployment";
@@ -131,6 +132,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -148,6 +151,35 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap",
       },
       { rel: "icon", href: faviconHref(loaderData?.favicon), type: "image/png" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        // Organization + WebSite schema on every public page; "<"/">" escaped so
+        // the JSON can never break out of the script tag.
+        children: JSON.stringify([
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "Yaarzo",
+            url: `${SEO_CANONICAL_ORIGIN}/`,
+            logo: `${SEO_CANONICAL_ORIGIN}/yaarzo-logo.png`,
+            sameAs: [
+              `${SEO_CANONICAL_ORIGIN}/chatroom`,
+              `${SEO_CANONICAL_ORIGIN}/games`,
+              `${SEO_CANONICAL_ORIGIN}/blog`,
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Yaarzo",
+            url: `${SEO_CANONICAL_ORIGIN}/`,
+          },
+        ])
+          .replace(/</g, "\\u003c")
+          .replace(/>/g, "\\u003e"),
+      },
     ],
   }),
   shellComponent: RootShell,

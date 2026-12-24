@@ -5,6 +5,7 @@ import { SeoPublicShell } from "@/components/seo/seo-article";
 import {
   SEO_CANONICAL_ORIGIN,
   SEO_MEDIA_PUBLIC_ROUTE,
+  SEO_OG_IMAGE_URL,
   languageDirection,
 } from "@/lib/seo/seo.constants";
 import { seoPublicMediaUrl } from "@/lib/seo/seo.media";
@@ -47,7 +48,10 @@ export const Route = createFileRoute("/blog/")({
         { property: "og:description", content: DESCRIPTION },
         { property: "og:type", content: "website" },
         { property: "og:url", content: `${SEO_CANONICAL_ORIGIN}/blog` },
-        { name: "twitter:card", content: "summary" },
+        { property: "og:image", content: SEO_OG_IMAGE_URL },
+        { property: "og:site_name", content: "Yaarzo" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: SEO_OG_IMAGE_URL },
         // An empty list is not worth indexing; it becomes indexable once posts are published.
         { name: "robots", content: empty ? "noindex, follow" : "index, follow" },
       ],

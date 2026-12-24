@@ -65,7 +65,7 @@
   outline-offset: 2px;
 }
 
-/* BooBubble â€” floating, friendly panels and playful paired bubbles. */
+/* BooBubble — floating, friendly panels and playful paired bubbles. */
 .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] {
   --theme-canvas: #10182b;
   --chat-incoming: #192440;
@@ -510,7 +510,7 @@
   }
 }
 
-/* Discord â€” server channels, seamless conversation rows and dark community panels. */
+/* Discord — server channels, seamless conversation rows and dark community panels. */
 .chatroom-layout[data-chat-theme="discord"] {
   --theme-chrome: oklch(0.245 0.018 270);
   --theme-canvas: oklch(0.255 0.018 270);
@@ -645,7 +645,7 @@
   .chatroom-layout[data-chat-theme="discord"][data-chat-nav="open"] .chat-room-switcher { display: none; }
 }
 
-/* Yahoo Messenger â€” a framed instant-messenger window with beveled classic chrome. */
+/* Yahoo Messenger — a framed instant-messenger window with beveled classic chrome. */
 .chatroom-layout[data-chat-theme="yahoo_messenger"] {
   --theme-canvas: oklch(0.19 0.035 295);
   font-family: "Trebuchet MS", "Verdana", sans-serif;
@@ -733,7 +733,7 @@
   color: oklch(0.2 0.05 305);
 }
 
-/* WhatsApp â€” room list, wallpaper and paired incoming/outgoing conversation bubbles. */
+/* WhatsApp — room list, wallpaper and paired incoming/outgoing conversation bubbles. */
 .chatroom-layout[data-chat-theme="whatsapp"] {
   --theme-chrome: oklch(0.19 0.018 185);
   --theme-canvas: oklch(0.125 0.015 170);
@@ -861,7 +861,7 @@
   .chatroom-layout[data-chat-theme="whatsapp"][data-chat-nav="open"] .chat-room-switcher { display: none; }
 }
 
-/* Cyber Neon â€” angular consoles and a measured luminous data grid. */
+/* Cyber Neon — angular consoles and a measured luminous data grid. */
 .chatroom-layout[data-chat-theme="cyber_neon"] {
   --theme-canvas: oklch(0.065 0.018 275);
 }
@@ -946,7 +946,7 @@
   background: linear-gradient(135deg, oklch(0.85 0.18 200), oklch(0.65 0.24 320));
 }
 
-/* Minimal Modern â€” an icon rail and borderless, spacious reading measure. */
+/* Minimal Modern — an icon rail and borderless, spacious reading measure. */
 .chatroom-layout[data-chat-theme="minimal_modern"] {
   font-family: "Inter", sans-serif;
 }
@@ -1075,7 +1075,7 @@
   .chatroom-layout[data-chat-theme="minimal_modern"] .chat-canvas { padding: 26px 32px; }
 }
 
-/* VIP Gold â€” a tailored signature lounge with fine metal rules and serif typography. */
+/* VIP Gold — a tailored signature lounge with fine metal rules and serif typography. */
 .chatroom-layout[data-chat-theme="vip_gold"] {
   --theme-canvas: oklch(0.105 0.012 80);
 }
@@ -1174,7 +1174,7 @@
   color: oklch(0.14 0.02 80);
 }
 
-/* Gaming Arena â€” competitive lobby rails, squad cards and angular match callouts. */
+/* Gaming Arena — competitive lobby rails, squad cards and angular match callouts. */
 .chatroom-layout[data-chat-theme="gaming_arena"] {
   --theme-canvas: oklch(0.075 0.03 285);
 }

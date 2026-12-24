@@ -10,7 +10,11 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const { loadSitemapEntries } = await import("@/lib/seo/seo.public.server");
         const entries = await loadSitemapEntries();
-        const fixed = ["/", "/chatroom", "/games"].map((path) => ({ path, lastModified: null }));
+        // /chatroom and /games are noindex app shells — never list them, so the
+        // sitemap only advertises pages we want ranked.
+        const fixed: Array<{ path: string; lastModified: string | null }> = [
+          { path: "/", lastModified: null },
+        ];
         if (entries.some((entry) => entry.path.startsWith("/blog/")))
           fixed.push({ path: "/blog", lastModified: null });
         return new Response(buildSitemapXml(SEO_CANONICAL_ORIGIN, [...fixed, ...entries]), {
