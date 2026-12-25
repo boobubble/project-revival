@@ -3647,6 +3647,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      chat_end_presence: {
+        Args: { _guest_id: string; _user_id: string }
+        Returns: undefined
+      }
       chat_gateway_dependencies: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -3778,6 +3782,22 @@ export type Database = {
           _target_user: string
         }
         Returns: string
+      }
+      chat_offline_members: {
+        Args: {
+          _guest_id: string
+          _offset?: number
+          _room_id: string
+          _search?: string
+          _user_id: string
+        }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          gender: string
+          user_id: string
+          username: string
+        }[]
       }
       chat_open_dm: {
         Args: { _from: string; _to: string }
