@@ -709,22 +709,22 @@ export function useYaarzoChat() {
   // Only authorized canonical rows in actual client state constitute device receipt.
   useEffect(() => {
     const session = gatewaySessionRef.current;
-    if (!session || !userId || !target || gatewayConnection.status !== "authenticated") return;
-    const incoming = messages
-      .filter((m) => !m.state && !m.deletedAt && m.senderUserId !== userId)
-      .map((m) => m.id);
+    if (!session || !actorId || !target || gatewayConnection.status !== "authenticated") return;
+    const own = (m: ChatMessage) =>
+      actorKind === "user" ? m.senderUserId === actorId : m.senderGuestId === actorId;
+    const incoming = messages.filter((m) => !m.state && !m.deletedAt && !own(m)).map((m) => m.id);
     const run = () => {
       for (let i = 0; i < incoming.length; i += 100)
         void session.acknowledgeReceived(target, incoming.slice(i, i + 100)).catch(() => undefined);
       session.requestDeliveryState(
         target,
-        messages.filter((m) => !m.state && m.senderUserId === userId).map((m) => m.id),
+        messages.filter((m) => !m.state && own(m)).map((m) => m.id),
       );
     };
     run();
     const retry = setInterval(run, 25000);
     return () => clearInterval(retry);
-  }, [messages, userId, target, gatewayConnection]);
+  }, [messages, actorId, actorKind, target, gatewayConnection]);
 
   // Private, authorized V5 topics. Guests deliberately never subscribe.
   useEffect(() => {

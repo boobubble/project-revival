@@ -1,3 +1,4 @@
+import { MonetizationWorkspace } from "./monetization-workspace";
 import { BackupWorkspace } from "./backup-workspace";
 import { RadioWorkspace } from "./radio-workspace";
 import { BrandingSettings } from "@/components/branding/branding-settings";
@@ -57,6 +58,7 @@ const socialSections = new Set([
 ]);
 export function AdminWorkbench({ section, title }: { section: string; title?: string }) {
   const identity = useSocialIdentity();
+  if (section === "payments" || section === "subscriptions") return <MonetizationWorkspace section={section} />;
   if (section === "backup") return <BackupWorkspace />;
   if (section === "radio") return <RadioWorkspace admin />;
   if (section === "seo-studio") return <SeoStudio />;

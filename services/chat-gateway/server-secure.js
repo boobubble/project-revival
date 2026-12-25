@@ -129,20 +129,37 @@ export function createChatGateway(options = {}) {
   }
 
   async function roomUsers(actor, target) {
-    if (actor.guestId) {
+    const users = [];
+    if (actor.userId) {
+      const { data, error } = await admin.rpc("chat_list_device_presence", {
+        _room_id: target.roomId,
+        _user_id: actor.userId,
+      });
+      if (error) throw new Error("presence_unavailable");
+      users.push(...(data ?? []));
+    }
+    if (GUESTS_ENABLED) {
       const { data, error } = await admin.rpc("chat_guest_gateway_presence", {
         _room_id: target.roomId,
-        _user_id: null,
+        _user_id: actor.userId,
         _guest_id: actor.guestId,
       });
       if (error) throw new Error("presence_unavailable");
-      return (data ?? []).map((row) => ({ guest_id: row.guest_id }));
+      users.push(...(data ?? []).map((row) => ({ guest_id: row.guest_id })));
     }
-    const { data, error } = await admin.rpc("chat_list_device_presence", {
+    return users;
+  }
+
+  async function deliveryState(socket, target, ids) {
+    if (!GUESTS_ENABLED) return socket.delivery.state(target, ids);
+    const { data, error } = await admin.rpc("chat_guest_gateway_state", {
+      _user_id: socket.actor.userId,
+      _guest_id: socket.actor.guestId,
       _room_id: target.roomId,
-      _user_id: actor.userId,
+      _conversation_id: target.conversationId,
+      _message_ids: ids,
     });
-    if (error) throw new Error("presence_unavailable");
+    if (error) throw new Error("receipt_unavailable");
     return data ?? [];
   }
 
@@ -481,7 +498,8 @@ export function createChatGateway(options = {}) {
     sendFrame(socket, { type: target.roomId ? "room.joined" : "dm.joined", target });
     // Scoped snapshot only, no globally visible user directory.
     if (target.roomId && socket.actor.userId) {
-      const users = (await roomUsers(socket.actor, target)).map((u) => u.user_id);
+      const snapshot = await roomUsers(socket.actor, target);
+      const users = snapshot.flatMap((u) => (u.user_id ? [u.user_id] : []));
       const visible = [];
       for (const id of users) {
         if (id === socket.actor.userId) {
@@ -497,7 +515,12 @@ export function createChatGateway(options = {}) {
           .limit(1);
         if (!error && !data?.length) visible.push(id);
       }
-      sendFrame(socket, { type: "presence.snapshot", target, userIds: visible });
+      sendFrame(socket, {
+        type: "presence.snapshot",
+        target,
+        userIds: visible,
+        guestIds: snapshot.flatMap((u) => (u.guest_id ? [u.guest_id] : [])),
+      });
     }
     // Reconnect replay is a bounded canonical-history hint. Client fetches the actual rows.
     const { data: replay, error: replayError } = await admin.rpc("chat_list_messages", {
@@ -614,7 +637,7 @@ export function createChatGateway(options = {}) {
     // SQL validates recipient, target visibility and blocks atomically. Bind every ID to target too.
     const { data: rows, error } = await admin
       .from("chat_messages")
-      .select("id,room_id,conversation_id,sender_user_id")
+      .select("id,room_id,conversation_id,sender_user_id,sender_guest_id")
       .in("id", ids);
     if (
       error ||
@@ -643,10 +666,12 @@ export function createChatGateway(options = {}) {
     sendFrame(socket, { type: "delivery_ack", requestId: frame.requestId, ok: true });
     // Once committed, notification failure cannot downgrade the receipt acknowledgment.
     try {
-      for (const sender of new Set(rows.map((r) => r.sender_user_id))) {
-        for (const device of connectionsByIdentity.get(`u:${sender}`) ?? []) {
+      for (const sender of new Set(
+        rows.map((r) => (r.sender_user_id ? `u:${r.sender_user_id}` : `g:${r.sender_guest_id}`)),
+      )) {
+        for (const device of connectionsByIdentity.get(sender) ?? []) {
           if (!(await authorizeTarget(admin, device.actor, target))) continue;
-          const state = await device.delivery.state(target, ids);
+          const state = await deliveryState(device, target, ids);
           sendFrame(device, { type: "delivery_state", target, receipts: state });
         }
       }
@@ -669,7 +694,7 @@ export function createChatGateway(options = {}) {
       sendFrame(socket, {
         type: "delivery_state",
         target,
-        receipts: await socket.delivery.state(target, ids),
+        receipts: await deliveryState(socket, target, ids),
       });
     } catch {
       sendFrame(socket, { type: "delivery_error", code: "receipt_unavailable" });

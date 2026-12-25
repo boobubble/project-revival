@@ -40,6 +40,7 @@ async function fixture() {
  CREATE TABLE chat_guest_conversation_members(conversation_id uuid,guest_session_id uuid,last_read_seq bigint DEFAULT 0);
  INSERT INTO chat_guest_sessions VALUES('${A}',now()+interval '1 hour',NULL),('${B}',now()+interval '1 hour',NULL);
  INSERT INTO chat_guest_conversation_members VALUES('${D}','${A}',0),('${D}','${B}',0);
+ CREATE TABLE chat_device_receipts(message_id uuid,user_id uuid,device_id uuid);CREATE TABLE chat_read_pointers(user_id uuid,room_id uuid,conversation_id uuid,last_read_seq bigint);CREATE TABLE chat_user_blocks(blocker_id uuid,blocked_id uuid);
  CREATE TABLE chat_messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),seq bigint GENERATED ALWAYS AS IDENTITY,room_id uuid,conversation_id uuid,sender_user_id uuid,sender_guest_id uuid,client_message_id uuid UNIQUE,body text,sender_name text DEFAULT 'Fixture',kind text DEFAULT 'text',created_at timestamptz DEFAULT now());
  CREATE FUNCTION chat_private.guest_can_read_room(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT $1='${R}' AND EXISTS(SELECT 1 FROM chat_guest_sessions WHERE id=$2 AND revoked_at IS NULL AND expires_at>now())$$;
  CREATE FUNCTION chat_private.guest_is_conversation_member(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT EXISTS(SELECT 1 FROM chat_guest_conversation_members WHERE conversation_id=$1 AND guest_session_id=$2)$$;
@@ -52,6 +53,12 @@ async function fixture() {
  SELECT * INTO m FROM chat_messages WHERE client_message_id=_client_message_id;RETURN m; END$$;`);
   await db.exec(
     await readFile(new URL("../../docs/platform-audit/guest-gateway.sql", import.meta.url), "utf8"),
+  );
+  await db.exec(
+    await readFile(
+      new URL("../../docs/platform-audit/guest-mixed-state.sql", import.meta.url),
+      "utf8",
+    ),
   );
   const admin = {
     rpc: async (name, args = {}) => {
@@ -283,6 +290,21 @@ test("guest sockets: two guests, member, own-identity persistence, DM fanout, re
       (await db.query("SELECT count(*) n FROM chat_guest_gateway_receipts")).rows[0].n,
       1,
     );
+    const state = a2.next((f) => f.type === "delivery_state");
+    a2.socket.send(
+      JSON.stringify({ type: "get_delivery_state", target, messageIds: [ack.message.id] }),
+    );
+    assert.equal(Number((await state).receipts[0].recipient_count), 1);
+    await db.query("INSERT INTO chat_device_receipts VALUES($1,$2,$3)", [
+      ack.message.id,
+      U,
+      randomUUID(),
+    ]);
+    const mixedState = a2.next((f) => f.type === "delivery_state");
+    a2.socket.send(
+      JSON.stringify({ type: "get_delivery_state", target, messageIds: [ack.message.id] }),
+    );
+    assert.equal(Number((await mixedState).receipts[0].recipient_count), 2);
   } finally {
     for (const p of peers) p.socket.close();
     await gateway.close();

@@ -3556,6 +3556,37 @@ export type Database = {
           },
         ]
       }
+      yaarzo_radio_stations: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          name: string
+          stream_url: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          stream_url: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          stream_url?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       yaarzo_room_audit: {
         Row: {
           action: string
@@ -4541,6 +4572,8 @@ export type Database = {
         Args: { _username: string }
         Returns: string
       }
+      yaarzo_radio_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      yaarzo_radio_save: { Args: { _payload: Json }; Returns: Json }
       yaarzo_save_admin_catalog: { Args: { _payload: Json }; Returns: Json }
       yaarzo_save_notification_preferences: {
         Args: { _desktop: boolean; _sound: boolean }

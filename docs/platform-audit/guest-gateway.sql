@@ -81,3 +81,7 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.chat_guest_gateway_session(uuid,uuid,timestamptz),public.chat_guest_gateway_lease(uuid,uuid,uuid,boolean),public.chat_guest_gateway_presence(uuid,uuid,uuid),public.chat_guest_gateway_received(uuid,uuid,uuid,uuid,uuid[]),public.chat_guest_gateway_state(uuid,uuid,uuid,uuid,uuid[]) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.chat_guest_gateway_session(uuid,uuid,timestamptz),public.chat_guest_gateway_lease(uuid,uuid,uuid,boolean),public.chat_guest_gateway_presence(uuid,uuid,uuid),public.chat_guest_gateway_received(uuid,uuid,uuid,uuid,uuid[]),public.chat_guest_gateway_state(uuid,uuid,uuid,uuid,uuid[]) TO service_role;
+
+CREATE POLICY "No browser guest gateway access" ON public.chat_guest_gateway_nonces AS RESTRICTIVE FOR ALL TO anon,authenticated USING(false) WITH CHECK(false);
+CREATE POLICY "No browser guest gateway access" ON public.chat_guest_gateway_leases AS RESTRICTIVE FOR ALL TO anon,authenticated USING(false) WITH CHECK(false);
+CREATE POLICY "No browser guest gateway access" ON public.chat_guest_gateway_receipts AS RESTRICTIVE FOR ALL TO anon,authenticated USING(false) WITH CHECK(false);
