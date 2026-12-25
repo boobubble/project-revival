@@ -2662,6 +2662,7 @@ export type Database = {
           reward: number
           starts_at: string | null
           status: string
+          system_event: string | null
           title: string
           updated_at: string
           winner_id: string | null
@@ -2685,6 +2686,7 @@ export type Database = {
           reward?: number
           starts_at?: string | null
           status?: string
+          system_event?: string | null
           title?: string
           updated_at?: string
           winner_id?: string | null
@@ -2706,6 +2708,7 @@ export type Database = {
           reward?: number
           starts_at?: string | null
           status?: string
+          system_event?: string | null
           title?: string
           updated_at?: string
           winner_id?: string | null
@@ -4318,6 +4321,19 @@ export type Database = {
         Args: { _action: string; _payload: Json }
         Returns: Json
       }
+      yaarzo_private_username_available: {
+        Args: { _username: string }
+        Returns: boolean
+      }
+      yaarzo_private_username_email: {
+        Args: { _username: string }
+        Returns: string
+      }
+      yaarzo_save_notification_preferences: {
+        Args: { _desktop: boolean; _sound: boolean }
+        Returns: Json
+      }
+      yaarzo_username_valid: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
