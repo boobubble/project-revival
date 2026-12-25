@@ -641,7 +641,9 @@ test("malformed join acknowledgments cannot change subscriptions and capacity pr
   const state = fixture(), address = await state.gateway.listen(); let A;
   try {
     A = await connect(address.port, a);
-    const invalid = await A.send({ type: "join", requestId: "x".repeat(81), target });
+    const invalidAck = A.next(f => f.type === "join_ack" && f.requestId === null);
+    A.socket.send(JSON.stringify({ type: "join", requestId: "x".repeat(81), target }));
+    const invalid = await invalidAck;
     assert.equal(invalid.ok, false); assert.equal(invalid.code, "invalid_request");
     assert.equal([...state.leases.values()].some(l => l.room_id), false);
     for (let i = 1; i <= 8; i++) {
