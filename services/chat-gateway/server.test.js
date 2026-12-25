@@ -588,3 +588,21 @@ test("existing per-socket flood and per-IP connection guards reject excess; shut
     if (f.gateway.httpServer.listening) await f.gateway.close();
   }
 });
+
+test("socket self-delete is denied for both members in rooms and DMs without touching history", async () => {
+ const {gateway,rows}=fixture(),address=await gateway.listen(),clients=[];
+ try {
+  for(const id of [a,b]) {
+   const peer=await connect(address.port,id);clients.push(peer);
+   for(const t of [target,{roomId:null,conversationId:dm}]) {
+    await peer.send({type:"room.join",requestId:randomUUID(),target:t});
+    const sent=await peer.send({type:"room.message",requestId:randomUUID(),target:t,clientMessageId:randomUUID(),body:"Retained message"});
+    assert.equal(sent.ok,true);
+    const before=JSON.stringify([...rows.values()]);
+    const rejected=await peer.send({type:"room.message.delete",requestId:randomUUID(),target:t,messageId:sent.message.id,userId:c});
+    assert.equal(rejected.code,"message_deletion_disabled");
+    assert.equal(JSON.stringify([...rows.values()]),before);
+   }
+  }
+ } finally {for(const peer of clients)peer.socket.close();await gateway.close();}
+});

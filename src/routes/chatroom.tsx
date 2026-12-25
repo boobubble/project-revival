@@ -1,16 +1,18 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { YaarzoChat } from "@/components/chat/yaarzo-screen";
+import { sections, type SocialSection } from "@/lib/social/contracts";
 import { SEO_CANONICAL_ORIGIN, SEO_OG_IMAGE_URL } from "@/lib/seo/seo.constants";
 
 export const Route = createFileRoute("/chatroom")({
   validateSearch: (
     value: Record<string, unknown>,
-  ): { account?: "signin" | "signup"; view?: string; recipient?: string } => ({
+  ): { account?: "signin" | "signup"; view?: string; recipient?: string; returnSection?: SocialSection } => ({
     ...(value["account"] === "signin" || value["account"] === "signup"
       ? { account: value["account"] }
       : {}),
     ...(typeof value["view"] === "string" ? { view: value["view"] } : {}),
+    ...(sections.some(section => section === value["returnSection"]) ? { returnSection: value["returnSection"] as SocialSection } : {}),
     ...(typeof value["recipient"] === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value["recipient"]) ? { recipient: value["recipient"] } : {}),
   }),
   beforeLoad: ({ search }) => {

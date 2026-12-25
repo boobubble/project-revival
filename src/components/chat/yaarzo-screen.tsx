@@ -1,3 +1,4 @@
+import { useDmReturnContext } from "@/hooks/use-dm-return-context";
 import { GamesHub } from "@/components/games/games-hub";
 import { BrandLogo } from "@/components/branding/brand-logo";
 import { MemberXp, useMemberXp } from "@/components/social/member-xp";
@@ -579,6 +580,7 @@ function EmptyChat({
   searchOpen,
   setSearchOpen,
   onOpenDm,
+  onCloseDm,
 }: {
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
@@ -588,6 +590,7 @@ function EmptyChat({
   openingDm: boolean;
   entryId?: string | undefined;
   onOpenDm?: (() => void) | undefined;
+  onCloseDm: () => void;
 }) {
   const { target, rooms, connection, me, realtime, searchScope, presence } = useChat();
   const themeDefinition = getChatTheme(useChatTheme().theme);
@@ -710,6 +713,19 @@ function EmptyChat({
           >
             <ChatActionIcon icon={CircleUser} purpose="Profile" />
           </Button>
+          {isDm && target?.conversationId ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close chat"
+              title="Close chat"
+              onClick={onCloseDm}
+              className="size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-4" />
+            </Button>
+          ) : null}
         </div>
       </header>
 
@@ -804,6 +820,7 @@ function YaarzoChatScreen({
   const [composeRequest, setComposeRequest] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [active, setActive] = useState(initialSection ?? "Chatrooms");
+  const restoringDmContext = useRef(false);
   const { revision } = useChatAuthState();
   const identity = useSocialIdentity();
   const profilePage = useSocialPage("profile");
@@ -835,6 +852,10 @@ function YaarzoChatScreen({
     setActive(initialSection ?? "Chatrooms");
   }, [initialSection]);
   useEffect(() => {
+    if (restoringDmContext.current) {
+      restoringDmContext.current = false;
+      return;
+    }
     if (initialSection) return;
     if (chat.target?.conversationId) setActive("Direct Messages");
     else if (chat.target?.roomId) setActive("Chatrooms");
@@ -858,6 +879,33 @@ function YaarzoChatScreen({
   const [wide, setWide] = useState(true);
   const [fourPanelViewport, setFourPanelViewport] = useState(true);
   const layout = useRef<HTMLDivElement>(null);
+  const getDmReturnContext = useDmReturnContext({
+    active,
+    target: chat.target,
+    membersOpen: membersOpen || !!selectedMember,
+    membersDesktop: membersDesktop || !!selectedMember,
+  }, revision);
+  const closeDm = () => {
+    if (!chat.target?.conversationId) return;
+    const previous = getDmReturnContext();
+    const returnSection = Object.keys(sectionLabels).find(section => section === routeSearch["returnSection"]);
+    if (initialRecipient && returnSection) {
+      void navigate({ to: "/social/$section", params: { section: returnSection }, search: {}, replace: true });
+      return;
+    }
+    const lobby = chat.rooms.find((room) => room.isLobby);
+    restoringDmContext.current = true;
+    chat.setTarget(previous?.target ?? (lobby ? { roomId: lobby.id, conversationId: null, title: lobby.name } : null));
+    setActive(previous?.active ?? "Chatrooms");
+    setSearchOpen(false);
+    setSelectedMember(null);
+    setMembersOpen(previous?.membersOpen ?? false);
+    setMembersDesktop(previous?.membersDesktop ?? true);
+    // Remove a DM-only URL request without returning home or re-opening the recipient.
+    if (initialRecipient || initialSection === "Direct Messages") {
+      void navigate({ to: "/chatroom", search: {}, replace: true });
+    }
+  };
 
   useEffect(() => {
     if (initialSection) return;
@@ -1024,7 +1072,7 @@ function YaarzoChatScreen({
 
   const recipientAttempt = useRef<string | null>(null);
   useEffect(() => {
-    if (!initialRecipient || chat.me.kind !== "user") return;
+    if (!initialRecipient || chat.me.kind !== "user" || !chat.target) return;
     const attempt = `${chat.me.id}:${initialRecipient}`;
     if (recipientAttempt.current === attempt) return;
     recipientAttempt.current = attempt;
@@ -1032,7 +1080,7 @@ function YaarzoChatScreen({
     void openDm(initialRecipient, "Direct message");
     // The URL requests a target; the existing server action verifies the actual caller and permissions.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialRecipient, chat.me]);
+  }, [initialRecipient, chat.me, chat.target]);
 
   // Jump the main section to the DM lobby (used by unread-DM chips in the room bar).
   const openDmLobby = () => {
@@ -1282,6 +1330,19 @@ function YaarzoChatScreen({
               {chat.me.kind !== "none" ? <><DropdownMenuSeparator /><DropdownMenuItem onSelect={() => void chat.signOut()}>{chat.me.kind === "user" ? "Logout" : "End guest session"}</DropdownMenuItem></> : null}
             </DropdownMenuContent>
           </DropdownMenu>
+          {!initialSection && active === "Direct Messages" && chat.target?.conversationId ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close chat"
+              title="Close chat"
+              onClick={closeDm}
+              className="size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground sm:hidden"
+            >
+              <X className="size-4" />
+            </Button>
+          ) : null}
         </div>
       </header>
       {chat.me.kind === "user" ? <ProfileSettings open={settingsOpen} onOpenChange={setSettingsOpen} hideTrigger /> : null}
@@ -1300,6 +1361,7 @@ function YaarzoChatScreen({
             searchOpen={searchOpen}
             setSearchOpen={setSearchOpen}
             onOpenDm={openDmLobby}
+            onCloseDm={closeDm}
           />
         </section>
 

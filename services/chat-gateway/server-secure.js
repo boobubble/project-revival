@@ -676,6 +676,11 @@ export function createChatGateway(options = {}) {
   }
 
   async function handleMutation(socket, frame) {
+    // Socket self-deletion is never moderation, even for a staff account.
+    if (frame.type === "room.message.delete") {
+      sendFrame(socket, { type: "room.error", requestId: frame.requestId, code: "message_deletion_disabled" });
+      return;
+    }
     const target = parseTarget(frame.target);
     const requestId =
       typeof frame.requestId === "string" && frame.requestId.length <= 80 ? frame.requestId : null;

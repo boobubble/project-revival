@@ -527,16 +527,11 @@ export const sendChatMessage = createServerFn({ method: "POST" })
 
 export const deleteChatMessage = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ messageId: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => {
+  .handler(async () => {
     const a = await resolveActor();
     if (a.kind === "none") return fail(chatErrorMessage("not_signed_in"));
-    return friendly(
-      await rpc<null>("chat_delete_message", {
-        _user_id: a.userId,
-        _guest_id: a.guestId,
-        _message_id: data.messageId,
-      }),
-    );
+    // Keep the old endpoint fail-closed for cached clients; moderation has its own checked path.
+    return fail("Message deletion is disabled. Your message history is retained.");
   });
 
 export const toggleChatReaction = createServerFn({ method: "POST" })

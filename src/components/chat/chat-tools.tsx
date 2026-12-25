@@ -18,7 +18,6 @@ import {
   Shield,
   ShieldOff,
   SmilePlus,
-  Trash2,
   UserPlus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,7 +52,6 @@ import {
   leaveChatRoom,
   inviteChatMember,
   editChatMessage,
-  deleteChatMessage,
   reportChatMessage,
   moderateChat,
   setChatBlock,
@@ -553,11 +551,10 @@ export function MessageActions({ message: m }: { message: UiMessage }) {
     setError,
   } = useChat();
   const edit = useServerFn(editChatMessage),
-    remove = useServerFn(deleteChatMessage),
     report = useServerFn(reportChatMessage),
     moderate = useServerFn(moderateChat),
     block = useServerFn(setChatBlock);
-  const [mode, setMode] = useState<"edit" | "delete" | "report" | "moderate" | "block" | null>(
+  const [mode, setMode] = useState<"edit" | "report" | "moderate" | "block" | null>(
       null,
     ),
     [body, setBody] = useState(""),
@@ -600,8 +597,6 @@ export function MessageActions({ message: m }: { message: UiMessage }) {
       const r =
         mode === "edit"
           ? await edit({ data: { messageId: m.id, body } })
-          : mode === "delete"
-            ? await remove({ data: { messageId: m.id } })
             : mode === "report"
               ? await report({ data: { messageId: m.id, reason } })
               : mode === "block" && m.senderUserId
@@ -667,9 +662,6 @@ export function MessageActions({ message: m }: { message: UiMessage }) {
               <DropdownMenuItem onSelect={() => choose("edit")}>
                 <Pencil /> Edit message
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => choose("delete")}>
-                <Trash2 /> Delete message
-              </DropdownMenuItem>
             </>
           ) : null}
           {!mine && me.kind === "user" ? (
@@ -706,8 +698,6 @@ export function MessageActions({ message: m }: { message: UiMessage }) {
             <DialogTitle>
               {mode === "edit"
                 ? "Edit message"
-                : mode === "delete"
-                  ? "Delete message"
                   : mode === "report"
                     ? "Report message"
                     : mode === "block"
@@ -776,8 +766,6 @@ export function MessageActions({ message: m }: { message: UiMessage }) {
             <Button type="submit" disabled={busy} className="w-full">
               {mode === "edit"
                 ? "Save message"
-                : mode === "delete"
-                  ? "Delete message"
                   : mode === "report"
                     ? "Submit report"
                     : mode === "block"

@@ -80,6 +80,7 @@ import {
   type SocialEntry,
   type SocialPage,
   type SocialProfile,
+  sections,
   type SocialSection,
   type EntryKind,
 } from "@/lib/social/contracts";
@@ -626,6 +627,7 @@ function WorkspaceData({
             <ProfileRow
               key={p.id}
               profile={p}
+              returnSection={sections.find(item => item === section) ?? "find-friends"}
               rank={
                 section === "leaderboard" || section === "trending" ? page * 30 + index + 1 : null
               }
@@ -842,6 +844,7 @@ function HomeOverview({ data }: { data: SocialPage }) {
   );
 }
 function ProfileRow({
+  returnSection,
   profile: p,
   rank,
   current,
@@ -851,6 +854,7 @@ function ProfileRow({
   rankMetric = "xp",
   period = "all",
 }: {
+  returnSection: SocialSection;
   profile: SocialProfile;
   rank: number | null;
   current: boolean;
@@ -908,7 +912,7 @@ function ProfileRow({
       </div>
       {!current && !rank ? (
         <div className="flex flex-wrap gap-1">
-          {available ? <Button asChild variant="outline"><Link to="/chatroom" search={{ view: "messages", recipient: p.id }}><MessageCircle /> Message</Link></Button> : null}
+          {available ? <Button asChild variant="outline"><Link to="/chatroom" search={{ view: "messages", recipient: p.id, returnSection }}><MessageCircle /> Message</Link></Button> : null}
           {p.friendship === "incoming" ? (
             <>
               <Button

@@ -22,7 +22,7 @@ vi.mock("@/lib/chat/chat.server", () => ({
   rpc: mock.rpc,
   supabaseAdmin: { from: mock.from },
 }));
-import { sendChatMessage, listChatMessages, listOfflineChatMembers, endChatPresence } from "@/lib/chat/chat.functions";
+import { deleteChatMessage, sendChatMessage, listChatMessages, listOfflineChatMembers, endChatPresence } from "@/lib/chat/chat.functions";
 const data = {
   target: { roomId: "10000000-0000-4000-8000-000000000001", conversationId: null },
   clientMessageId: "10000000-0000-4000-8000-000000000002",
@@ -98,3 +98,11 @@ describe("current username display preserves authorized message identity", () =>
   expect(mock.rpc.mock.invocationCallOrder[0]).toBeLessThan(mock.from.mock.invocationCallOrder[0]!);
  });
 });
+
+ describe("self-deletion endpoint fails closed", () => {
+  it.each(["user", "guest"])("rejects %s including forged sender payloads without calling the database", async (kind) => {
+   mock.actor.mockResolvedValue({kind,userId:kind === "user" ? "alice" : null,guestId:kind === "guest" ? "guest" : null});
+   expect(await deleteChatMessage({data:{messageId:data.clientMessageId,userId:"admin",senderUserId:"admin",guestId:"forged"}})).toEqual({ok:false,error:"Message deletion is disabled. Your message history is retained."});
+   expect(mock.rpc).not.toHaveBeenCalled();expect(mock.from).not.toHaveBeenCalled();
+  });
+ });

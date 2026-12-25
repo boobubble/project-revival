@@ -28,7 +28,7 @@
       "id": "0002_functions",
       "version": 2,
       "file": "0002_functions.sql",
-      "checksum": "8209b91b940982fc1fdd6b44fa4f5383137009631f43f8d13505f0bb64c87fb9",
+      "checksum": "8560902945daac3889cded15077a10e3c220c88953c8dd5317c69c4d86cce09b",
       "dependencies": [
         "0001_tables"
       ]

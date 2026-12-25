@@ -970,23 +970,8 @@ CREATE OR REPLACE FUNCTION public.chat_delete_message(_user_id uuid, _guest_id u
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
 AS $function$
-DECLARE _m public.chat_messages; _reason text;
 BEGIN
-  IF (_user_id IS NULL) = (_guest_id IS NULL) THEN RAISE EXCEPTION 'invalid_sender'; END IF;
-  SELECT * INTO _m FROM public.chat_messages WHERE id = _message_id FOR UPDATE;
-  IF NOT FOUND OR _m.kind = 'system' THEN RAISE EXCEPTION 'message_not_found'; END IF;
-  IF NOT coalesce((_user_id IS NOT NULL AND _m.sender_user_id = _user_id)
-               OR (_guest_id IS NOT NULL AND _m.sender_guest_id = _guest_id
-                   AND chat_private.guest_is_valid(_guest_id)), false) THEN
-    RAISE EXCEPTION 'not_owner';
-  END IF;
-  IF _m.conversation_id IS NOT NULL THEN
-    _reason := chat_private.dm_block_reason(_m.conversation_id, _user_id, _guest_id);
-    IF _reason IS NOT NULL THEN RAISE EXCEPTION '%', _reason; END IF;
-  END IF;
-  IF _m.deleted_at IS NULL THEN
-    UPDATE public.chat_messages SET deleted_at = now(), deleted_by = _user_id WHERE id = _message_id;
-  END IF;
+  RAISE EXCEPTION 'message_deletion_disabled' USING ERRCODE = '42501';
 END $function$
 ;
 
