@@ -156,6 +156,7 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
   let reconnectAttempt = 0;
   let desiredTarget: GatewayTarget | null = null;
   let joiningTarget: GatewayTarget | null = null;
+  let joiningRequestId: string | null = null;
   let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   let lastFrameAt = Date.now();
   let joinedTarget: GatewayTarget | null = null;
@@ -243,7 +244,11 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
       return;
     if (joinedTarget) write({ type: "leave", target: joinedTarget });
     joiningTarget = desiredTarget;
-    write({ type: "join", requestId: requestId(), target: desiredTarget });
+    joiningRequestId = requestId();
+    if (!write({ type: "join", requestId: joiningRequestId, target: desiredTarget })) {
+      joiningTarget = null;
+      joiningRequestId = null;
+    }
   };
 
   const scheduleReconnect = () => {
@@ -252,6 +257,7 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
     ready = false;
     joinedTarget = null;
     joiningTarget = null;
+    joiningRequestId = null;
     rejectPending();
     releaseSocket(true);
     reconnectAttempt += 1;
@@ -347,6 +353,9 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
         return;
       }
       if (frame["type"] === "join_ack") {
+        // Only the latest join can settle the pending target. Old acknowledgments
+        // must not clear a newer join or make a closed DM active again.
+        if (!joiningRequestId || frame["requestId"] !== joiningRequestId) return;
         const value = frame["target"];
         if (frame["ok"] === true && value && typeof value === "object" && !Array.isArray(value)) {
           const record = value as Record<string, unknown>;
@@ -358,6 +367,7 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
           if (sameTarget(acknowledged, desiredTarget)) joinedTarget = acknowledged;
         }
         joiningTarget = null;
+        joiningRequestId = null;
         deps.onFrame(frame);
         return;
       }
@@ -373,6 +383,7 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
         reconnectAttempt = 0;
         joinedTarget = null;
         joiningTarget = null;
+        joiningRequestId = null;
         if (heartbeatTimer !== null) clearInterval(heartbeatTimer);
         heartbeatTimer = setInterval(() => {
           if (Date.now() - lastFrameAt > 65_000) scheduleReconnect();
@@ -431,10 +442,13 @@ export function startChatGatewaySession(deps: SessionDependencies): ChatGatewayS
 
   return {
     setTarget(target) {
-      if (sameTarget(desiredTarget, target)) return;
+      if (sameTarget(desiredTarget, target) || (!desiredTarget && !target)) return;
+      const previous = joinedTarget ?? joiningTarget;
       desiredTarget = target;
+      joiningTarget = null;
+      joiningRequestId = null;
       if (!ready) return;
-      if (joinedTarget) write({ type: "leave", target: joinedTarget });
+      if (previous) write({ type: "leave", target: previous });
       joinedTarget = null;
       joinDesiredTarget();
     },

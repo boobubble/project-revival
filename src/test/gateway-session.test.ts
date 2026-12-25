@@ -301,3 +301,31 @@ it("acknowledges canonical device receipt explicitly, never automatically from a
   expect(socket?.frame("get_delivery_state")).toMatchObject({ target, messageIds: [messageId] });
   fixture.session.stop();
 });
+
+ it("ignores a stale join acknowledgment while the newer target is pending", async () => {
+  const fixture=makeSession(); await settle(); const socket=fixture.sockets[0];
+  socket?.open(); await settle(); socket?.receive({type:"authenticated",userId});
+  const first={roomId,conversationId:null}, second={roomId:null,conversationId:messageId};
+  fixture.session.setTarget(first); const old=socket?.frame("join");
+  fixture.session.setTarget(second);
+  const joins=socket?.sent.map(v=>JSON.parse(v)).filter(f=>f.type==="join") ?? [];
+  const latest=joins[1]; expect(joins).toHaveLength(2);
+  socket?.receive({type:"join_ack",requestId:old?.requestId,ok:true,target:first});
+  fixture.session.setTarget(second); expect(socket?.sent.map(v=>JSON.parse(v)).filter(f=>f.type==="join")).toHaveLength(2);
+  expect(fixture.onFrame).not.toHaveBeenCalled();
+  socket?.receive({type:"join_ack",requestId:latest?.requestId,ok:true,target:second});
+  expect(fixture.onFrame).toHaveBeenCalledTimes(1);
+  fixture.session.stop();
+ });
+ it("closing during an in-flight join leaves that target and ignores its late acknowledgment",async()=>{
+  const fixture=makeSession(); await settle(); const socket=fixture.sockets[0];
+  socket?.open(); await settle(); socket?.receive({type:"authenticated",userId});
+  const target={roomId:null,conversationId:messageId}; fixture.session.setTarget(target);
+  const join=socket?.frame("join"); fixture.session.setTarget(null);
+  expect(socket?.frame("leave")).toEqual({type:"leave",target});
+  socket?.receive({type:"join_ack",requestId:join?.requestId,ok:true,target});
+  expect(fixture.onFrame).not.toHaveBeenCalled();
+  fixture.session.setTarget(null);
+  expect(socket?.sent.map(v=>JSON.parse(v)).filter(f=>f.type==="leave")).toHaveLength(1);
+  fixture.session.stop();
+ });

@@ -22,7 +22,7 @@ beforeAll(async () => {
   CREATE PUBLICATION supabase_realtime;`);
   for (const name of readdirSync("supabase/migrations").sort()) {
     const sql = readFileSync(`supabase/migrations/${name}`, "utf8");
-    if (sql.includes("-- yaarzo-account-messaging-integration") || sql.includes("CREATE SCHEMA yaarzo_identity_private") || sql.includes("CREATE FUNCTION yaarzo_identity_private.yaarzo_set_notification_preference") || sql.includes("-- yaarzo-unified-signup")) await db.exec(sql);
+    if (sql.includes("-- yaarzo-account-messaging-integration") || sql.includes("CREATE SCHEMA yaarzo_identity_private") || sql.includes("CREATE FUNCTION yaarzo_identity_private.yaarzo_set_notification_preference") || sql.includes("-- yaarzo-unified-signup") || sql.includes("-- yaarzo-username-login-length-alignment")) await db.exec(sql);
   }
 }, 120000);
 afterAll(() => db.close());
@@ -109,3 +109,14 @@ it("enforces owner-only profile changes under the existing policy", async () => 
   await db.exec("RESET ROLE");
   expect((await db.query("SELECT username FROM profiles WHERE id=$1", [A])).rows[0]).toEqual({username:'jd'});
 });
+
+ it.each(["AB", "n".repeat(21), "n".repeat(40)])("private login resolves the shared username boundary %s", async (username) => {
+  const id=crypto.randomUUID(), email=`${id}@example.test`;
+  await db.query("INSERT INTO auth.users VALUES($1,$2,now(),$3)",[id,email,{username}]);
+  await db.exec("SET ROLE service_role");
+  try { expect((await db.query("SELECT yaarzo_private_username_email($1) email",[`  ${username.toUpperCase()}  `])).rows[0]).toEqual({email}); }
+  finally { await db.exec("RESET ROLE"); }
+ });
+ it.each(["a", "n".repeat(41), "bad name"])("private login rejects malformed identifier %s",async(username)=>{
+  expect((await db.query("SELECT yaarzo_private_username_email($1) email",[username])).rows[0]).toEqual({email:null});
+ });
