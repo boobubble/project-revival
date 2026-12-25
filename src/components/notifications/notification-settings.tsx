@@ -33,7 +33,7 @@ export function NotificationSettings() {
       setNote("Desktop notifications are blocked or unavailable in this browser. Your setting was not changed."); return;
     }
     if (!owner || account.current !== owner) return;
-    try { await mutation.mutateAsync({ data: { sound: key === "sound" ? value : sound, desktop: key === "desktop" ? value : desktop } }); }
+    try { await mutation.mutateAsync({ data: { key: key === "sound" ? "sound_notifications" : "desktop_notifications", value } }); }
     catch { setNote("Notification preferences could not be saved. Please retry."); }
   };
   return <section aria-label="Sound and desktop notifications" className="space-y-3 border-t border-border pt-4">

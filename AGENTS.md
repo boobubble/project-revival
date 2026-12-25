@@ -52,3 +52,5 @@ use the editor.
 - Authenticated remote MCP lives in src/lib/mcp with the official mcp-js TanStack plugin; require OAuth client claims and caller-scoped administrator authorization for every tool, and keep publish requests separate from human CMS publication, because external assistants must not bypass existing permissions or version approvals.
 
 - Keyword management stays in `src/lib/seo` and `src/components/seo`; public caller-checked wrappers delegate to non-exposed `seo_keyword_private` helpers, and exact-version review plus immutable evidence history govern the approved bank, because keyword approval must not grant CMS publication or conflicting URL ownership.
+
+- Account entry stays in `src/lib/auth` and shared registration UI; resolve username credentials only in a no-store server function, reuse Supabase Auth and confirmation-triggered existing-feed posts, and expose preference writes through caller-checked wrappers into `yaarzo_identity_private`, because public usernames must not reveal private recovery emails or bypass account ownership.

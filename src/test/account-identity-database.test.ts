@@ -21,7 +21,7 @@ beforeAll(async () => {
   CREATE PUBLICATION supabase_realtime;`);
   for (const name of readdirSync("supabase/migrations").sort()) {
     const sql = readFileSync(`supabase/migrations/${name}`, "utf8");
-    if (sql.includes("-- yaarzo-account-messaging-integration") || sql.includes("CREATE SCHEMA yaarzo_identity_private")) await db.exec(sql);
+    if (sql.includes("-- yaarzo-account-messaging-integration") || sql.includes("CREATE SCHEMA yaarzo_identity_private") || sql.includes("CREATE FUNCTION yaarzo_identity_private.yaarzo_set_notification_preference")) await db.exec(sql);
   }
 }, 120000);
 afterAll(() => db.close());
@@ -71,4 +71,13 @@ it("refuses anonymous preference changes", async () => {
   await db.exec("SELECT set_config('test.uid','',false); SET ROLE anon;");
   await expect(db.query("SELECT yaarzo_save_notification_preferences(true,true)")).rejects.toThrow(/permission denied/i);
   await db.exec("RESET ROLE");
+});
+
+it("patches one notification switch without overwriting another switch or theme", async () => {
+  await db.exec(`SELECT set_config('test.uid','${A}',false); SET ROLE authenticated;`);
+  await db.query("SELECT yaarzo_set_notification_preference('desktop_notifications',true)");
+  await db.query("SELECT yaarzo_set_notification_preference('sound_notifications',false)");
+  await expect(db.query("SELECT yaarzo_set_notification_preference('theme_public',true)")).rejects.toThrow("invalid_preferences");
+  await db.exec("RESET ROLE");
+  expect((await db.query<{ settings: object }>("SELECT settings FROM social_preferences WHERE user_id=$1", [A])).rows[0]?.settings).toEqual({ feed: false, theme_public: "dark", sound_notifications: false, desktop_notifications: true });
 });

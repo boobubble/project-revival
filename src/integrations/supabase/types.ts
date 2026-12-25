@@ -4333,6 +4333,10 @@ export type Database = {
         Args: { _desktop: boolean; _sound: boolean }
         Returns: Json
       }
+      yaarzo_set_notification_preference: {
+        Args: { _key: string; _value: boolean }
+        Returns: Json
+      }
       yaarzo_username_valid: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {

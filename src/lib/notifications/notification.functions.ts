@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const notificationPreferenceSchema = z.object({ sound: z.boolean(), desktop: z.boolean() }).strict();
+const notificationPreferenceSchema = z.object({ key: z.enum(["sound_notifications", "desktop_notifications"]), value: z.boolean() }).strict();
 
 export const getNotificationState = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -18,8 +18,8 @@ export const saveNotificationPreferences = createServerFn({ method: "POST" })
   .inputValidator((value: unknown) => notificationPreferenceSchema.parse(value))
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "private, no-store");
-    const result = await context.supabase.rpc("yaarzo_save_notification_preferences", {
-      _sound: data.sound, _desktop: data.desktop,
+    const result = await context.supabase.rpc("yaarzo_set_notification_preference", {
+      _key: data.key, _value: data.value,
     });
     if (result.error) throw new Error("Notification preferences could not be saved. Please retry.");
     return { saved: true as const };

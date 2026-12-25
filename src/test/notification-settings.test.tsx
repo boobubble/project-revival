@@ -15,7 +15,7 @@ afterEach(cleanup);
 it("keeps sound off until a deliberate opt-in and saves the existing desktop choice", async () => {
   mount(); const sound = await screen.findByRole("switch", { name: "Notification sounds" });
   await waitFor(() => expect(sound).toBeEnabled()); expect(sound).toHaveAttribute("aria-checked", "false");
-  fireEvent.click(sound); await waitFor(() => expect(m.save).toHaveBeenCalledWith({ data: { sound: true, desktop: false } }));
+  fireEvent.click(sound); await waitFor(() => expect(m.save).toHaveBeenCalledWith({ data: { key: "sound_notifications", value: true } }));
   expect(m.unlock).toHaveBeenCalled(); expect(await screen.findByRole("status")).toHaveTextContent("saved");
 });
 it("does not save desktop notifications when browser permission is denied", async () => {
