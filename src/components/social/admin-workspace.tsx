@@ -153,7 +153,6 @@ function AdminData({ section, id, revision }: { section: string; id: string; rev
   const [globalRole, setGlobalRole] = useState<"admin" | "moderator" | "user">("user");
   const [roleOperation, setRoleOperation] = useState<"grant" | "revoke">("grant");
   const roleRequests = useRef(new Map<string, string>());
-  const pageSearch = ["staff", "reports", "moderation", "activity-logs"].includes(section);
   const summaryOnly = ["dashboard", "system", "live-activity"].includes(section);
   const { data, refetch } = useSuspenseQuery({
     queryKey: ["admin-workspace", id, revision, section, query, page, filter],
@@ -171,13 +170,7 @@ function AdminData({ section, id, revision }: { section: string; id: string; rev
     retry: false,
     staleTime: 10000,
   });
-  const visibleRows = pageSearch
-    ? data.rows.filter((row) =>
-        `${row.name} ${row.status} ${row.detail}`
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
-      )
-    : data.rows;
+  const visibleRows = data.rows;
   async function action(value: AdminActionInput) {
     if (busy) return;
     const checked = adminDraftSchema.safeParse(value);
@@ -218,15 +211,15 @@ function AdminData({ section, id, revision }: { section: string; id: string; rev
         className="flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!pageSearch) setPage(0);
+          setPage(0);
           setQuery(search.trim());
         }}
       >
         {!summaryOnly ? (
           <Input
             className="min-w-0 flex-1 basis-40"
-            aria-label={pageSearch ? "Search records on this page" : "Search records"}
-            placeholder={pageSearch ? "Search this page…" : "Search…"}
+            aria-label="Search records"
+            placeholder="Search…"
             maxLength={100}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -447,8 +440,8 @@ function AdminData({ section, id, revision }: { section: string; id: string; rev
               </p>
             ) : null}
             <p className="text-xs text-muted-foreground">
-              Role changes require the approved role-management service. Existing access is
-              unchanged if saving is unavailable.
+              Only administrators can change global roles. Every saved change is audited; the
+              last administrator cannot be removed.
             </p>
             <Button disabled={!data.ready || busy || !user}>Confirm role change</Button>
           </form>

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { historySchema, leaderSchema, type GameType } from "./contracts";
+import { isMissingContract } from "@/lib/social/contracts";
 export async function gameRecords(
   client: SupabaseClient,
   userId: string,
@@ -24,8 +25,9 @@ export async function gameRecords(
     .object({ rows: z.array(leaderSchema), own: leaderSchema.nullable(), hasMore: z.boolean() })
     .safeParse(board.data);
   const records = z.array(historySchema).safeParse(result.data);
-  if (board.error || result.error || !parsed.success || !records.success)
-    return {
+  if (board.error || result.error) {
+    const failures = [board.error, result.error].filter((error) => error !== null);
+    if (failures.every(isMissingContract)) return {
       available: false as const,
       rows: [],
       own: null,
@@ -33,6 +35,13 @@ export async function gameRecords(
       history: [],
       historyMore: false,
     };
+    console.error("[games] records unavailable", { codes: failures.map((error) => error.code) });
+    throw new Error("Game results could not be loaded. Please retry.");
+  }
+  if (!parsed.success || !records.success) {
+    console.error("[games] invalid records response");
+    throw new Error("Game results could not be loaded. Please retry.");
+  }
   return {
     available: true as const,
     ...parsed.data,

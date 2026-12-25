@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("admin role form preparation", () => {
-  it("filters loaded staff records without pretending to search other pages", async () => {
+  it("requests staff search from the server and resets pagination", async () => {
     mocks.load.mockResolvedValue({
       ready: true,
       message: null,
@@ -95,12 +95,11 @@ describe("admin role form preparation", () => {
     });
     open();
     await screen.findByText("Alice");
-    fireEvent.change(screen.getByLabelText("Search records on this page"), {
+    fireEvent.change(screen.getByLabelText("Search records"), {
       target: { value: "moderator" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    await waitFor(() => expect(screen.queryByText("Alice")).toBeNull());
-    expect(screen.getByText("Bob")).toBeInTheDocument();
+    await waitFor(() => expect(mocks.load).toHaveBeenLastCalledWith({data:{section:"staff",search:"moderator",page:0,filter:"all"}}));
   });
   it("rejects invalid users before calling a role service", async () => {
     open();

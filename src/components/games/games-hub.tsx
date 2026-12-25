@@ -112,9 +112,9 @@ export function GamesHub({
             Four games. Your existing Yaarzo identity. Server-verified results.
           </p>
         </div>
-        <Link to="/chatroom" search={{}}>
-          <Button variant="outline">Back to Chatrooms</Button>
-        </Link>
+        <Button variant="outline" asChild>
+          <Link to="/chatroom" search={{}}>Back to Chatrooms</Link>
+        </Button>
       </header>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {gameTypes.map((type, index) => (
@@ -161,7 +161,7 @@ export function GamesHub({
         <p role="status" className="rounded-xl border border-border bg-secondary/40 p-4">
           {live.status === "connecting" || live.status === "reconnecting"
             ? "Connecting to multiplayer…"
-            : "Game persistence is active. Live multiplayer still needs a connected hosted service."}
+            : "Live multiplayer needs a connected hosted service. Saved results are checked separately."}
         </p>
       ) : null}
       {error || live.error ? (
@@ -367,7 +367,7 @@ export function GamesHub({
             </Button>
             {rooms.map((r) => (
               <Button key={r.id} variant="outline" onClick={() => setJoin(r.id)}>
-                {gameNames[r.gameType]} · {r.players}/{r.maxPlayers}
+                Select {gameNames[r.gameType]} room · {r.players}/{r.maxPlayers}
               </Button>
             ))}
           </div>
@@ -408,7 +408,16 @@ export function GamesHub({
             </Button>
           ))}
         </div>
-        {records.data?.available ? (
+        {!id ? (
+          <p className="text-sm text-muted-foreground">Sign in to view saved results and rankings.</p>
+        ) : records.isPending ? (
+          <p role="status" className="text-sm text-muted-foreground">Loading game results…</p>
+        ) : records.isError ? (
+          <div className="space-y-2">
+            <p role="alert" className="text-sm text-destructive">Game results could not be loaded. Your saved history is unchanged.</p>
+            <Button variant="outline" disabled={records.isFetching} onClick={() => void records.refetch()}>Retry game results</Button>
+          </div>
+        ) : records.data?.available ? (
           <>
             {section === "history"
               ? records.data.history.map((r) => (

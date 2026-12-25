@@ -49,145 +49,8 @@ export const getAdminWorkspace = createServerFn({ method: "POST" })
     const { requirePlatformAdmin } = await import("./social.server");
     await requirePlatformAdmin(context.supabase);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const result: AdminWorkspaceData = {
-      ready: true,
-      message: null,
-      rows: [],
-      stats: {},
-      hasMore: false,
-    };
-    const start = data.page * 30;
-    const end = start + 29;
-    const check = (error: { message: string } | null) => {
-      if (error) throw new Error("Administrative data could not be loaded. Please retry.");
-    };
-    if (
-      data.section === "dashboard" ||
-      data.section === "system" ||
-      data.section === "live-activity"
-    ) {
-      const [profiles, rooms, messages, reports, actions, presence] = await Promise.all([
-        supabaseAdmin.from("profiles").select("id", { count: "exact", head: true }),
-        supabaseAdmin
-          .from("chat_rooms")
-          .select("id", { count: "exact", head: true })
-          .is("archived_at", null),
-        supabaseAdmin
-          .from("chat_messages")
-          .select("id", { count: "exact", head: true })
-          .not("room_id", "is", null)
-          .is("deleted_at", null),
-        supabaseAdmin
-          .from("chat_reports")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "open"),
-        supabaseAdmin.from("chat_moderation_actions").select("id", { count: "exact", head: true }),
-        supabaseAdmin
-          .from("chat_user_presence")
-          .select("presence_key", { count: "exact", head: true })
-          .gt("last_seen_at", new Date(Date.now() - 60000).toISOString()),
-      ]);
-      for (const row of [profiles, rooms, messages, reports, actions, presence]) check(row.error);
-      result.stats = {
-        users: profiles.count ?? 0,
-        rooms: rooms.count ?? 0,
-        room_messages: messages.count ?? 0,
-        open_reports: reports.count ?? 0,
-        moderation_actions: actions.count ?? 0,
-        active_users: presence.count ?? 0,
-      };
-    } else if (["users", "profiles"].includes(data.section)) {
-      let q = supabaseAdmin
-        .from("profiles")
-        .select("id,display_name,username,bio,created_at")
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(start, end);
-      if (data.search) q = q.ilike("display_name", `%${data.search.replace(/[%_\\]/g, "")}%`);
-      const r = await q;
-      check(r.error);
-      result.rows = (r.data ?? []).map((p) => ({
-        id: p.id,
-        name: p.display_name,
-        status: p.username ?? "No username",
-        detail: p.bio ?? "",
-        createdAt: p.created_at,
-        userId: p.id,
-      }));
-    } else if (["chatrooms", "room-moderators"].includes(data.section)) {
-      const r = await supabaseAdmin
-        .from("chat_rooms")
-        .select("id,name,visibility,description,created_at")
-        .is("archived_at", null)
-        .ilike("name", `%${data.search.replace(/[%_\\]/g, "")}%`)
-        .order("sort_order")
-        .order("id")
-        .range(start, end);
-      check(r.error);
-      result.rows = (r.data ?? []).map((p) => ({
-        id: p.id,
-        name: p.name,
-        status: p.visibility,
-        detail: p.description ?? "",
-        createdAt: p.created_at,
-        roomId: p.id,
-      }));
-    } else if (data.section === "staff") {
-      const r = await supabaseAdmin
-        .from("user_roles")
-        .select("id,user_id,role,created_at")
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(start, end);
-      check(r.error);
-      result.rows = (r.data ?? []).map((p) => ({
-        id: p.id,
-        name: p.user_id,
-        status: p.role,
-        detail: "Global platform role",
-        createdAt: p.created_at,
-        userId: p.user_id,
-      }));
-    } else if (["reports", "moderation"].includes(data.section)) {
-      let q = supabaseAdmin
-        .from("chat_reports")
-        .select("id,reason,status,created_at")
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(start, end);
-      if (["open", "reviewing", "resolved", "dismissed"].includes(data.filter))
-        q = q.eq("status", data.filter as "open" | "reviewing" | "resolved" | "dismissed");
-      const r = await q;
-      check(r.error);
-      result.rows = (r.data ?? []).map((p) => ({
-        id: p.id,
-        name: "Chat report",
-        status: p.status,
-        detail: p.reason,
-        createdAt: p.created_at,
-      }));
-    } else if (data.section === "activity-logs") {
-      const r = await supabaseAdmin
-        .from("chat_moderation_actions")
-        .select("id,action,reason,created_at,actor_user_id,room_id")
-        .order("created_at", { ascending: false })
-        .order("id")
-        .range(start, end);
-      check(r.error);
-      result.rows = (r.data ?? []).map((p) => ({
-        id: p.id,
-        name: p.action,
-        status: p.room_id ? "Room moderation" : "Staff moderation",
-        detail: `${p.reason ?? "No reason"} · Actor ${p.actor_user_id ?? "unknown"}`,
-        createdAt: p.created_at,
-      }));
-    } else {
-      result.ready = false;
-      result.message =
-        "This administrative service is unavailable. No records or settings have been changed.";
-    }
-    result.hasMore = result.rows.length === 30;
-    return result;
+    const { readAdminWorkspace } = await import("./admin-read.server");
+    return readAdminWorkspace(context.supabase, supabaseAdmin, data);
   });
 export const adminAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -231,7 +94,9 @@ export const adminAction = createServerFn({ method: "POST" })
         return {
           ok: false,
           error:
-            "Global role changes require the reviewed, audited role-management service and sufficient permissions.",
+            result.error.message.includes("last_admin_required")
+              ? "The last administrator cannot be removed. Assign another administrator first."
+              : "The role change could not be saved. Check your access and reload before retrying.",
         };
       z.object({ saved: z.literal(true) }).parse(result.data);
       return { ok: true };

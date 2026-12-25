@@ -29,6 +29,7 @@ beforeAll(async()=>{
  CREATE TABLE yaarzo_room_audit(id uuid DEFAULT gen_random_uuid(),action text,room_id uuid,target_user_id uuid,actor_id uuid,created_at timestamptz DEFAULT now());
  INSERT INTO profiles(id) VALUES('${A}'),('${B}'),('${C}'); INSERT INTO user_roles(user_id,role) VALUES('${A}','admin'),('${B}','user'),('${C}','moderator');`);
  await db.exec(readFileSync('docs/platform-audit/admin-completion.sql','utf8'));
+ await db.exec(readFileSync('supabase/migrations/20261225113547_b202621d-4c50-4903-89de-3ebd2e9dde7c.sql','utf8'));
 },30000);
 afterAll(()=>db.close());
 async function actor(id:string,fn:()=>Promise<void>){ await db.exec(`SELECT set_config('test.uid','${id}',false); SET ROLE authenticated;`);try {await fn();}finally{await db.exec('RESET ROLE');} }
@@ -44,7 +45,7 @@ it('ordinary members and moderators cannot inspect or save catalogs, roles, metr
 it('catalog saves are durable, versioned and audited with exact-payload retry protection',async()=>actor(A,async()=>{
  const payload=draft(); const result=(await db.query<{r:{id:string,version:number}}>('SELECT yaarzo_save_admin_catalog($1) r',[payload])).rows[0]?.r;
  expect(result?.version).toBe(1);
- expect((await db.query('SELECT yaarzo_save_admin_catalog($1) r',[payload])).rows[0]?.['r']).toEqual(result);
+ expect((await db.query<{r:{id:string,version:number}}>('SELECT yaarzo_save_admin_catalog($1) r',[payload])).rows[0]?.['r']).toEqual(result);
  await expect(db.query('SELECT yaarzo_save_admin_catalog($1)',[{...payload,value:'changed retry'}])).rejects.toThrow('idempotency_key_reused');
  const edit={...payload,id:result?.id,expectedVersion:1,requestId:crypto.randomUUID(),value:'Updated configuration'};
  expect((await db.query<{r:{version:number}}>('SELECT yaarzo_save_admin_catalog($1) r',[edit])).rows[0]?.r.version).toBe(2);

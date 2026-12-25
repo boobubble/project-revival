@@ -124,6 +124,7 @@ function CatalogData({ section, id, revision }: { section: string; id: string; r
         </Button>
         <Button
           type="button"
+          disabled={!data.ready || busy}
           onClick={() => {
             setEditing(null);
             setOpen(true);
@@ -216,7 +217,7 @@ function CatalogData({ section, id, revision }: { section: string; id: string; r
         <DialogContent className="max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? "Edit record" : "Add record"}</DialogTitle>
-            <DialogDescription>Yaarzo administrative catalog</DialogDescription>
+            <DialogDescription>Saved configuration records only. A record does not activate bots, payments or new reward rules.</DialogDescription>
           </DialogHeader>
           <form
             key={editing?.id ?? "new"}

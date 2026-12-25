@@ -32,32 +32,13 @@ export async function ipHash(): Promise<string | null> {
   return ip ? sha256Hex(`yaarzo:${ip}`) : null;
 }
 
-// In-process identity caches: a signed-in user sending a stream of messages
-// re-verifies the same JWT on every server call. Caching successful lookups
-// for 90s (JWTs live ~1h, so logout/revocation staleness stays tiny) removes
-// one full Supabase round-trip per message. Guest lookups are never cached across requests.
-type CacheEntry<T> = { value: T; expiresAt: number };
 type GuestRow = { id: string; nickname: string; gender: string | null };
-const jwtCache = new Map<string, CacheEntry<string>>();
-
-const JWT_CACHE_TTL_MS = 90_000;
-
-const CACHE_MAX = 256;
-const cacheFor = <T>(cache: Map<string, CacheEntry<T>>, key: string, value: T, ttl: number) => {
-  if (cache.size >= CACHE_MAX) {
-    const oldest = cache.keys().next().value;
-    if (oldest !== undefined) cache.delete(oldest);
-  }
-  cache.set(key, { value, expiresAt: Date.now() + ttl });
-};
 
 async function verifyBearer(): Promise<string | null> {
   const header = getRequestHeader("authorization");
   if (!header?.startsWith("Bearer ")) return null;
   const token = header.slice(7);
   if (token.split(".").length !== 3) return null;
-  const cached = jwtCache.get(token);
-  if (cached && cached.expiresAt > Date.now()) return cached.value;
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) return null;
@@ -73,10 +54,11 @@ async function verifyBearer(): Promise<string | null> {
       },
     },
   });
-  const { data, error } = await client.auth.getClaims(token);
-  if (error || !data?.claims?.sub) return null;
-  cacheFor(jwtCache, token, data.claims.sub, JWT_CACHE_TTL_MS);
-  return data.claims.sub;
+  // Revalidate on every request. A cached identity can outlive token expiry or
+  // account changes; chat writes must never reuse a previous request's identity.
+  const { data, error } = await client.auth.getUser(token);
+  if (error || !data.user?.id) return null;
+  return data.user.id;
 }
 
 export async function resolveActor(loadProfile = true): Promise<Actor> {

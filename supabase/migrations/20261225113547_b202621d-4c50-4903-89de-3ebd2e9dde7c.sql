@@ -1,0 +1,16 @@
+-- yaarzo-platform-admin-private-boundary
+CREATE SCHEMA yaarzo_admin_private;
+REVOKE ALL ON SCHEMA yaarzo_admin_private FROM PUBLIC,anon;
+GRANT USAGE ON SCHEMA yaarzo_admin_private TO authenticated,service_role;
+ALTER FUNCTION public.yaarzo_admin_catalog(text,text,integer) SET SCHEMA yaarzo_admin_private;
+ALTER FUNCTION public.yaarzo_save_admin_catalog(jsonb) SET SCHEMA yaarzo_admin_private;
+ALTER FUNCTION public.yaarzo_set_global_role(jsonb) SET SCHEMA yaarzo_admin_private;
+ALTER FUNCTION public.yaarzo_admin_overview() SET SCHEMA yaarzo_admin_private;
+ALTER FUNCTION public.yaarzo_admin_activity(text,integer) SET SCHEMA yaarzo_admin_private;
+CREATE FUNCTION public.yaarzo_admin_catalog(_section text,_search text DEFAULT '',_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path='' AS $$ BEGIN IF auth.uid() IS NULL OR NOT public.current_user_has_role('admin'::public.app_role) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE='42501'; END IF; RETURN yaarzo_admin_private.yaarzo_admin_catalog(_section,_search,_page); END $$;
+CREATE FUNCTION public.yaarzo_save_admin_catalog(_payload jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$ BEGIN IF auth.uid() IS NULL OR NOT public.current_user_has_role('admin'::public.app_role) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE='42501'; END IF; RETURN yaarzo_admin_private.yaarzo_save_admin_catalog(_payload); END $$;
+CREATE FUNCTION public.yaarzo_set_global_role(_payload jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$ BEGIN IF auth.uid() IS NULL OR NOT public.current_user_has_role('admin'::public.app_role) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE='42501'; END IF; RETURN yaarzo_admin_private.yaarzo_set_global_role(_payload); END $$;
+CREATE FUNCTION public.yaarzo_admin_overview() RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path='' AS $$ BEGIN IF auth.uid() IS NULL OR NOT public.current_user_has_role('admin'::public.app_role) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE='42501'; END IF; RETURN yaarzo_admin_private.yaarzo_admin_overview(); END $$;
+CREATE FUNCTION public.yaarzo_admin_activity(_search text DEFAULT '',_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path='' AS $$ BEGIN IF auth.uid() IS NULL OR NOT public.current_user_has_role('admin'::public.app_role) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE='42501'; END IF; RETURN yaarzo_admin_private.yaarzo_admin_activity(_search,_page); END $$;
+REVOKE ALL ON FUNCTION public.yaarzo_admin_catalog(text,text,integer),public.yaarzo_save_admin_catalog(jsonb),public.yaarzo_set_global_role(jsonb),public.yaarzo_admin_overview(),public.yaarzo_admin_activity(text,integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.yaarzo_admin_catalog(text,text,integer),public.yaarzo_save_admin_catalog(jsonb),public.yaarzo_set_global_role(jsonb),public.yaarzo_admin_overview(),public.yaarzo_admin_activity(text,integer) TO authenticated;
