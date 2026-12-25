@@ -373,6 +373,96 @@ export type Database = {
           },
         ]
       }
+      chat_guest_gateway_leases: {
+        Row: {
+          device_id: string
+          expires_at: string
+          guest_id: string
+          room_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          device_id: string
+          expires_at: string
+          guest_id: string
+          room_id?: string | null
+        }
+        Update: {
+          device_id?: string
+          expires_at?: string
+          guest_id?: string
+          room_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_guest_gateway_leases_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "chat_guest_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_guest_gateway_leases_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "chat_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_guest_gateway_nonces: {
+        Row: {
+          expires_at: string
+          nonce: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          nonce: string
+        }
+        Update: {
+          expires_at?: string
+          nonce?: string
+        }
+        Relationships: []
+      }
+      chat_guest_gateway_receipts: {
+        Row: {
+          device_id: string
+          guest_id: string
+          message_id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_id: string
+          guest_id: string
+          message_id: string
+          received_at?: string
+        }
+        Update: {
+          device_id?: string
+          guest_id?: string
+          message_id?: string
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_guest_gateway_receipts_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "chat_guest_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_guest_gateway_receipts_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_guest_sessions: {
         Row: {
           created_at: string
@@ -3693,6 +3783,54 @@ export type Database = {
       chat_get_client_settings: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      chat_guest_gateway_lease: {
+        Args: {
+          _active: boolean
+          _device_id: string
+          _guest_id: string
+          _room_id: string
+        }
+        Returns: undefined
+      }
+      chat_guest_gateway_presence: {
+        Args: { _guest_id: string; _room_id: string; _user_id: string }
+        Returns: {
+          guest_id: string
+        }[]
+      }
+      chat_guest_gateway_received: {
+        Args: {
+          _conversation_id: string
+          _device_id: string
+          _guest_id: string
+          _message_ids: string[]
+          _room_id: string
+        }
+        Returns: undefined
+      }
+      chat_guest_gateway_session: {
+        Args: {
+          _guest_id: string
+          _nonce?: string
+          _ticket_expires_at?: string
+        }
+        Returns: string
+      }
+      chat_guest_gateway_state: {
+        Args: {
+          _conversation_id: string
+          _guest_id: string
+          _message_ids: string[]
+          _room_id: string
+          _user_id: string
+        }
+        Returns: {
+          device_count: number
+          message_id: string
+          read_count: number
+          recipient_count: number
+        }[]
       }
       chat_heartbeat: {
         Args: {
