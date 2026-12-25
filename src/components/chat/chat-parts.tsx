@@ -1003,7 +1003,7 @@ export function ChatComposer({ enabled = true }: { enabled?: boolean }) {
         </div>
       ) : null}
       {typing ? (
-        <p role="status" className="mx-auto mb-1 w-full min-w-0 text-[10px] text-muted-foreground">
+        <p role="status" className="mx-auto mb-1 w-full min-w-0 text-[10px]" style={{ color: '#6b7280' }}>
           Someone is typing…
         </p>
       ) : null}
