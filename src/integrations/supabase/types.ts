@@ -3278,6 +3278,41 @@ export type Database = {
         }
         Relationships: []
       }
+      yaarzo_admin_catalog_records: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          name: string
+          section: string
+          updated_at: string
+          value: string
+          version: number
+          yaarzo_admin_catalog_dto: Json | null
+        }
+        ComputedFields: "yaarzo_admin_catalog_dto"
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          section: string
+          updated_at?: string
+          value?: string
+          version?: number
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          section?: string
+          updated_at?: string
+          value?: string
+          version?: number
+        }
+        Relationships: []
+      }
       yaarzo_game_commands: {
         Row: {
           actor_id: string
@@ -4321,6 +4356,24 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      yaarzo_admin_activity: {
+        Args: { _page?: number; _search?: string }
+        Returns: Json
+      }
+      yaarzo_admin_catalog: {
+        Args: { _page?: number; _search?: string; _section: string }
+        Returns: Json
+      }
+      yaarzo_admin_catalog_dto: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["yaarzo_admin_catalog_records"]["Row"],
+            Database["public"]["Tables"]["yaarzo_admin_catalog_records"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      yaarzo_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       yaarzo_game_commit: {
         Args: {
           _actor: string
@@ -4349,10 +4402,12 @@ export type Database = {
         Args: { _username: string }
         Returns: string
       }
+      yaarzo_save_admin_catalog: { Args: { _payload: Json }; Returns: Json }
       yaarzo_save_notification_preferences: {
         Args: { _desktop: boolean; _sound: boolean }
         Returns: Json
       }
+      yaarzo_set_global_role: { Args: { _payload: Json }; Returns: Json }
       yaarzo_set_notification_preference: {
         Args: { _key: string; _value: boolean }
         Returns: Json
