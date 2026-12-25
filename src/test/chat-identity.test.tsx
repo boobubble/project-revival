@@ -17,6 +17,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: null } }), signOut: vi.fn() } },
 }));
 vi.mock("@/lib/chat/chat.functions", () => ({
+  endChatPresence: async () => ({ ok: true, data: null }),
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }),
   getChatMe: mock.getMe,
   listChatRooms: mock.rooms,
   listChatConversations: mock.conversations,

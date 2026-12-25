@@ -27,6 +27,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("@/lib/chat/chat.functions", () => ({
+  endChatPresence: async () => ({ ok: true, data: null }),
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }),
   getChatMe: mock.me,
   searchChatMessages: vi.fn(),
   listChatMessages: mock.messages,
@@ -626,6 +628,25 @@ describe("latency-safe incremental updates", () => {
       id: "saved",
       clientMessageId: failed.clientMessageId,
     });
+    expect(hook.result.current.messages[0]?.state).toBeUndefined();
+  });
+});
+
+describe("same-room reselection preserves sent messages", () => {
+  it("does not erase the optimistic own row while reselecting the already open lobby", async () => {
+    const hook = renderHook(() => useYaarzoChat());
+    await act(async () => {});
+    await act(async () => hook.result.current.setTarget({ roomId: "lobby", conversationId: null, title: "Lobby" }));
+    let acknowledge: ((value: unknown) => void) | undefined;
+    mock.send.mockImplementationOnce(() => new Promise((resolve) => { acknowledge = resolve; }));
+    await act(async () => { void hook.result.current.sendMessage("my visible message"); });
+    const pending = hook.result.current.messages[0];
+    expect(pending).toMatchObject({ body: "my visible message", state: "pending", senderUserId: "verified-user" });
+    await act(async () => hook.result.current.setTarget({ roomId: "lobby", conversationId: null, title: "Lobby" }));
+    expect(hook.result.current.messages).toHaveLength(1);
+    await act(async () => acknowledge?.({ ok: true, data: { ...pending, id: "saved-own", seq: 9, state: undefined } }));
+    expect(hook.result.current.messages).toHaveLength(1);
+    expect(hook.result.current.messages[0]?.id).toBe("saved-own");
     expect(hook.result.current.messages[0]?.state).toBeUndefined();
   });
 });

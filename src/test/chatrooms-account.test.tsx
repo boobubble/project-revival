@@ -38,6 +38,8 @@ vi.mock("@/lib/social-login.functions", () => ({
   checkSocialLoginInitiation: vi.fn(),
 }));
 vi.mock("@/lib/chat/chat.functions", () => ({
+  endChatPresence: async () => ({ ok: true, data: null }),
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }),
   discardChatAttachment: vi.fn(),
   getChatAttachmentAvailability: vi.fn(),
   uploadChatAttachment: vi.fn(),

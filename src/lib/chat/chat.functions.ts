@@ -561,6 +561,25 @@ export const markChatRead = createServerFn({ method: "POST" })
     );
   });
 
+/** Identity comes exclusively from the verified bearer or authorized guest cookie. */
+export const endChatPresence = createServerFn({ method: "POST" }).handler(async () => {
+  const actor = await resolveActor(false);
+  if (actor.kind === "none") return { ok: true as const, data: null };
+  return friendly(await rpc<null>("chat_end_presence", { _user_id: actor.userId, _guest_id: actor.guestId }));
+});
+
+export const listOfflineChatMembers = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => z.object({ roomId: z.string().uuid(), search: z.string().max(100).default(""), offset: z.number().int().min(0).max(10000).default(0) }).parse(input))
+  .handler(async ({ data }): Promise<Result<ChatPresence[]>> => {
+    const actor = await resolveActor(false);
+    if (actor.kind === "none") return fail(chatErrorMessage("not_signed_in"));
+    const result = await rpc<{ user_id: string; display_name: string; username: string | null; avatar_url: string | null; gender: string | null }[]>("chat_offline_members", {
+      _room_id: data.roomId, _user_id: actor.userId, _guest_id: actor.guestId, _search: data.search, _offset: data.offset,
+    });
+    if (!result.ok) return friendly(result);
+    return { ok: true, data: result.data.map((row) => ({ key: `u:${row.user_id}`, userId: row.user_id, name: row.username ?? row.display_name, avatarUrl: row.avatar_url, gender: row.gender, status: "offline", isGuest: false })) };
+  });
+
 export const chatHeartbeat = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     // devicePresence is absent in requests from earlier builds: they keep the original list.
@@ -635,9 +654,9 @@ export const leaveChatRoom = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const a = await resolveActor();
     if (a.kind !== "user") return fail(chatErrorMessage("guests_cannot"));
-    return friendly(
-      await rpc<null>("chat_leave_room", { _user_id: a.userId, _room_id: data.roomId }),
-    );
+    const result = await rpc<null>("chat_leave_room", { _user_id: a.userId, _room_id: data.roomId });
+    if (result.ok) await rpc<null>("chat_end_presence", { _user_id: a.userId, _guest_id: null });
+    return friendly(result);
   });
 
 export const openChatDm = createServerFn({ method: "POST" })

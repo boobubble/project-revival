@@ -8,7 +8,9 @@ vi.mock("@/components/chat/chat-tools", () => ({ MessageActions: () => <button>M
 vi.mock("@/components/social/member-xp", () => ({ MemberXp: () => null, useMemberXp: () => ({}) }));
 vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(), signInUsername: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/chat/chat.functions", () => ({ discardChatAttachment: vi.fn(), getChatAttachmentAvailability: vi.fn(), uploadChatAttachment: vi.fn() }));
+vi.mock("@/lib/chat/chat.functions", () => ({
+  endChatPresence: async () => ({ ok: true, data: null }),
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }), discardChatAttachment: vi.fn(), getChatAttachmentAvailability: vi.fn(), uploadChatAttachment: vi.fn() }));
 vi.mock("@/components/chat/social-login-buttons", () => ({ SocialLoginButtons: () => null }));
 vi.mock("@/components/chat/message-attachment", () => ({ MessageAttachment: () => null }));
 import { ChatFeed } from "@/components/chat/chat-parts";
@@ -40,4 +42,14 @@ describe("message ownership uses the current identity, never display names", () 
     expect(screen.getByText("outgoing").closest(".yaarzo-message-row")).toHaveAttribute("data-chat-message-own", "true");
     for (const text of ["incoming", "registered"]) expect(screen.getByText(text).closest(".yaarzo-message-row")).toHaveAttribute("data-chat-message-own", "false");
   });
+});
+
+it("renders authorized join events distinctly without avatars or user message actions", () => {
+ state.me = { kind: "user", id: "current", name: "Alice" };
+ state.messages = [{ ...message("join", null, null), body: "Alice joined the lobby.", kind: "system" }];
+ const view = render(<ChatFeed />);
+ expect(screen.getByText("Alice joined the lobby.")).toBeInTheDocument();
+ expect(view.container.querySelector("[data-chat-system-event]")).not.toBeNull();
+ expect(view.container.querySelector(".yaarzo-message-row")).toBeNull();
+ expect(screen.queryByRole("button", { name: "Message actions" })).not.toBeInTheDocument();
 });

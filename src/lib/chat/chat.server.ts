@@ -35,13 +35,13 @@ export async function ipHash(): Promise<string | null> {
 // In-process identity caches: a signed-in user sending a stream of messages
 // re-verifies the same JWT on every server call. Caching successful lookups
 // for 90s (JWTs live ~1h, so logout/revocation staleness stays tiny) removes
-// one full Supabase round-trip per message. Guest lookups cache for 60s.
+// one full Supabase round-trip per message. Guest lookups are never cached across requests.
 type CacheEntry<T> = { value: T; expiresAt: number };
 type GuestRow = { id: string; nickname: string; gender: string | null };
 const jwtCache = new Map<string, CacheEntry<string>>();
-const guestCache = new Map<string, CacheEntry<GuestRow | null>>();
+
 const JWT_CACHE_TTL_MS = 90_000;
-const GUEST_CACHE_TTL_MS = 60_000;
+
 const CACHE_MAX = 256;
 const cacheFor = <T>(cache: Map<string, CacheEntry<T>>, key: string, value: T, ttl: number) => {
   if (cache.size >= CACHE_MAX) {
@@ -96,20 +96,10 @@ export async function resolveActor(loadProfile = true): Promise<Actor> {
   const token = getCookie(GUEST_COOKIE);
   if (token && /^[0-9a-f]{64}$/.test(token)) {
     const tokenHash = await sha256Hex(token);
-    const gCached = guestCache.get(tokenHash);
-    let row: GuestRow | null;
-    if (gCached && gCached.expiresAt > Date.now()) {
-      row = gCached.value;
-    } else {
-      const { data } = await supabaseAdmin.rpc("chat_resolve_guest_session", {
-        _token_hash: tokenHash,
-      });
-      const raw = Array.isArray(data) ? data[0] : null;
-      row = raw
-        ? { id: raw.id, nickname: raw.nickname, gender: raw.gender ?? null }
-        : null;
-      cacheFor(guestCache, tokenHash, row, GUEST_CACHE_TTL_MS);
-    }
+    // Guest revocation must take effect on the next request, not after a cache TTL.
+    const { data } = await supabaseAdmin.rpc("chat_resolve_guest_session", { _token_hash: tokenHash });
+    const raw = Array.isArray(data) ? data[0] : null;
+    const row: GuestRow | null = raw ? { id: raw.id, nickname: raw.nickname, gender: raw.gender ?? null } : null;
     if (row)
       return {
         kind: "guest",

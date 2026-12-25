@@ -47,6 +47,7 @@ import {
 } from "@/lib/chat/scroll-anchor";
 import { useServerFn } from "@tanstack/react-start";
 import {
+  listOfflineChatMembers,
   discardChatAttachment,
   getChatAttachmentAvailability,
   uploadChatAttachment,
@@ -329,6 +330,48 @@ export function MembersList({
 }) {
   const { presence, me, target } = useChat();
   const [q, setQ] = useState("");
+  const fetchOffline = useServerFn(listOfflineChatMembers);
+  const [offline, setOffline] = useState<ChatPresence[]>([]);
+  const [offlineError, setOfflineError] = useState<string | null>(null);
+  const [offlineLoading, setOfflineLoading] = useState(false);
+  const [offlineOffset, setOfflineOffset] = useState(0);
+  const [moreOffline, setMoreOffline] = useState(false);
+  const scope = `${me.kind}:${me.kind === "none" ? "" : me.id}:${target?.roomId ?? ""}:${q}`;
+  const currentScope = useRef(scope);
+  currentScope.current = scope;
+  const onlineIds = new Set(presence.flatMap((member) => member.userId ? [member.userId] : []));
+  const onlineSignature = [...onlineIds].sort().join(",");
+  useEffect(() => {
+    let cancelled = false;
+    setOffline([]); setOfflineOffset(0); setMoreOffline(false); setOfflineError(null);
+    if (me.kind === "none" || !target?.roomId) return;
+    setOfflineLoading(true);
+    const timer = setTimeout(() => {
+      void fetchOffline({ data: { roomId: target.roomId!, search: q.slice(0,100), offset: 0 } })
+        .then((result) => {
+          if (cancelled) return;
+          if (result.ok) { setOffline(result.data); setOfflineOffset(result.data.length); setMoreOffline(result.data.length === 25); }
+          else setOfflineError(result.error);
+        }).catch(() => { if (!cancelled) setOfflineError("Offline members could not be loaded. Please retry."); })
+        .finally(() => { if (!cancelled) setOfflineLoading(false); });
+    }, q ? 200 : 0);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [scope, onlineSignature, fetchOffline]);
+  const loadOffline = async () => {
+    if (offlineLoading || !target?.roomId) return;
+    const requestScope = scope;
+    setOfflineLoading(true); setOfflineError(null);
+    try {
+      const result = await fetchOffline({ data: { roomId: target.roomId, search: q.slice(0,100), offset: offlineOffset } });
+      if (currentScope.current !== requestScope) return;
+      if (result.ok) {
+        setOffline((rows) => [...new Map([...rows,...result.data].map((row) => [row.key,row])).values()]);
+        setOfflineOffset(offlineOffset + result.data.length); setMoreOffline(result.data.length === 25);
+      } else setOfflineError(result.error);
+    } catch { if (currentScope.current === requestScope) setOfflineError("Offline members could not be loaded. Please retry."); }
+    finally { if (currentScope.current === requestScope) setOfflineLoading(false); }
+  };
+  const offlineRows = offline.filter((member) => member.userId && !onlineIds.has(member.userId) && (me.kind !== "user" || member.userId !== me.id));
   const list = presence.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()));
   const xpQuery = useMemberXp(
     me.kind === "user" ? presence.flatMap((p) => (!p.isGuest && p.userId ? [p.userId] : [])) : [],
@@ -421,7 +464,7 @@ export function MembersList({
           </button>
         ) : (
           <>
-            <Avatar name={p.name} guest={p.isGuest} />
+            <ChatAvatar name={p.name} guest={p.isGuest} avatarUrl={p.avatarUrl} />
             <div className="min-w-0">
               <p className="flex min-w-0 items-center gap-1">
                 <span className="truncate text-[11px] font-bold text-foreground">{p.name}</span>
@@ -467,6 +510,7 @@ export function MembersList({
         className="chat-members-list min-h-0 flex-1 overflow-y-auto p-2"
         aria-label="Online members"
       >
+        <h3 className="px-1 py-2 text-[10px] font-extrabold tracking-wider text-success">ONLINE ({enriched.length})</h3>
         {enriched.length ? (
           <>
             {tierSections.map((tier) =>
@@ -485,9 +529,17 @@ export function MembersList({
           </>
         ) : (
           <p className="px-1 py-2 text-[10px] text-muted-foreground">
-            No members match {q ? `“${q}”` : "the search"}.
+            No online members match {q ? `“${q}”` : "the search"}.
           </p>
         )}
+        <section aria-label="Offline members" className="mt-3 border-t border-border pt-2">
+          <h3 className="px-1 py-2 text-[10px] font-extrabold tracking-wider text-muted-foreground">OFFLINE ({offlineRows.length})</h3>
+          {offlineRows.map((member) => renderRow({ ...member, xp: null, level: 0, tier: "online" }))}
+          {offlineLoading ? <p role="status" className="px-1 text-[10px] text-muted-foreground">Loading offline members…</p> : null}
+          {offlineError ? <p role="alert" className="px-1 text-[10px] text-alert">{offlineError}</p> : null}
+          {!offlineLoading && !offlineError && !offlineRows.length ? <p className="px-1 text-[10px] text-muted-foreground">No eligible offline members{q ? " match the search" : " available"}.</p> : null}
+          {moreOffline || offlineError ? <Button variant="ghost" size="sm" disabled={offlineLoading} onClick={() => void loadOffline()} className="mt-2 w-full text-xs">{offlineError ? "Retry offline members" : "Load more offline members"}</Button> : null}
+        </section>
       </div>
     </>
   );
@@ -863,7 +915,12 @@ export function ChatFeed({ showDms = false }: { showDms?: boolean }) {
           Load earlier messages
         </Button>
       ) : null}
-      {messages.map((m) => (
+      {messages.map((m) => m.kind === "system" ? (
+        <div key={m.id} className="chat-system-event flex flex-wrap items-center justify-center gap-2 px-3 py-2 text-center text-[10px] text-muted-foreground" data-chat-system-event="true">
+          <span>{m.deletedAt ? "System event removed" : m.body}</span>
+          <time dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
+        </div>
+      ) : (
         <MessageRow
           key={m.id}
           m={m}
@@ -901,6 +958,8 @@ export function ChatComposer({ enabled = true }: { enabled?: boolean }) {
   const { me, target, sendMessage, error, notifyTyping, typing, reply, setReply, canSend } =
     useChat();
   const [text, setText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const textRef = useRef("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -929,6 +988,8 @@ export function ChatComposer({ enabled = true }: { enabled?: boolean }) {
     let cancelled = false;
     setText("");
     textRef.current = "";
+    submittingRef.current = false;
+    setSubmitting(false);
     setEmojiOpen(false);
     setEmojiError(null);
     setAvailable(false);
@@ -954,12 +1015,21 @@ export function ChatComposer({ enabled = true }: { enabled?: boolean }) {
     (!!target.conversationId && (me.kind !== "user" || canSend === false));
   const submit = () => {
     const body = textRef.current.trim();
-    if ((!body && !queue.images.length) || disabled || queue.blocked) return;
+    if ((!body && !queue.images.length) || disabled || queue.blocked || submittingRef.current) return;
     const uploads = queue.take();
     if (!uploads) return;
-    setText("");
-    textRef.current = "";
-    void sendMessage(body, undefined, uploads);
+    const sentText = textRef.current;
+    const scope = targetKey;
+    submittingRef.current = true;
+    setSubmitting(true);
+    void Promise.resolve(sendMessage(body, undefined, uploads)).then((accepted) => {
+      if (currentTarget.current !== scope) return;
+      // A failed row owns the stable retry ID and attachments. Do not create a second send.
+      // Older integrations return void after handing the message to the pending timeline.
+      if (accepted !== false && textRef.current === sentText) { setText(""); textRef.current = ""; }
+    }).finally(() => {
+      if (currentTarget.current === scope) { submittingRef.current = false; setSubmitting(false); }
+    });
   };
   return (
     <>
@@ -1111,7 +1181,7 @@ export function ChatComposer({ enabled = true }: { enabled?: boolean }) {
         <Button
           type="submit"
           size="icon"
-          disabled={disabled || queue.blocked || (!text.trim() && !queue.images.length)}
+          disabled={disabled || submitting || queue.blocked || (!text.trim() && !queue.images.length)}
           aria-label="Send message"
           className="accent-button shrink-0"
         >

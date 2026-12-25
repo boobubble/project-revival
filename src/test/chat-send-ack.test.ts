@@ -22,7 +22,7 @@ vi.mock("@/lib/chat/chat.server", () => ({
   rpc: mock.rpc,
   supabaseAdmin: { from: mock.from },
 }));
-import { sendChatMessage } from "@/lib/chat/chat.functions";
+import { sendChatMessage, listOfflineChatMembers, endChatPresence } from "@/lib/chat/chat.functions";
 const data = {
   target: { roomId: "10000000-0000-4000-8000-000000000001", conversationId: null },
   clientMessageId: "10000000-0000-4000-8000-000000000002",
@@ -65,4 +65,23 @@ describe("fast authoritative text acknowledgment", () => {
     expect((await sendChatMessage({ data })).ok).toBe(false);
     expect(mock.from).not.toHaveBeenCalled();
   });
+});
+
+describe("private offline roster and logout server operations", () => {
+ it("uses the verified account rather than a client-supplied identity", async () => {
+  mock.rpc.mockResolvedValue({ok:true,data:[{user_id:"bob",display_name:"Bob",username:"bob",avatar_url:null,gender:null}]});
+  const result = await listOfflineChatMembers({data:{roomId:data.target.roomId,search:"bob",offset:0}});
+  expect(mock.rpc).toHaveBeenCalledWith("chat_offline_members", {_room_id:data.target.roomId,_user_id:"alice",_guest_id:null,_search:"bob",_offset:0});
+  expect(result).toMatchObject({ok:true,data:[{name:"bob",status:"offline",userId:"bob"}]});
+ });
+ it("does not disclose profiles to an unsigned caller", async () => {
+  mock.actor.mockResolvedValue({kind:"none",userId:null,guestId:null});
+  expect((await listOfflineChatMembers({data:{roomId:data.target.roomId,search:"",offset:0}})).ok).toBe(false);
+  expect(mock.rpc).not.toHaveBeenCalled();
+ });
+ it("ends only the verified actor presence", async () => {
+  mock.rpc.mockResolvedValue({ok:true,data:null});
+  expect((await endChatPresence()).ok).toBe(true);
+  expect(mock.rpc).toHaveBeenCalledWith("chat_end_presence",{_user_id:"alice",_guest_id:null});
+ });
 });

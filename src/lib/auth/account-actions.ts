@@ -49,7 +49,11 @@ export async function registerWithEmail(
       emailRedirectTo: window.location.origin,
     },
   });
-  if (error) return error.message;
+  if (error) return error.message === "Database error saving new user"
+    ? "Your profile could not be created. Check your username and retry."
+    : error.message;
+  if (data.user?.identities?.length === 0)
+    return "An account already exists for this email. Sign in or reset your password.";
   return data.session
     ? null
     : "Check your email to confirm your account. Once confirmed, open Yaarzo from the homepage.";
@@ -83,4 +87,16 @@ export function guestNickname(
       error: "Use 2–19 letters, numbers, spaces or underscores for your guest name.",
     };
   return { ok: true, nickname: `${trimmed}_${tag}` };
+}
+
+/** Always terminate this browser's session, even when a refresh token has expired. */
+export async function signOutAccount(): Promise<string | null> {
+  try {
+    const result = await supabase.auth.signOut();
+    if (!result.error) return null;
+  } catch { /* Network failure must not leave the old local session attached. */ }
+  try {
+    const result = await supabase.auth.signOut({ scope: "local" });
+    return result.error ? "Sign-out could not finish. Check your connection and retry." : null;
+  } catch { return "Sign-out could not finish. Check your connection and retry."; }
 }

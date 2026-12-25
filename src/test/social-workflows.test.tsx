@@ -29,7 +29,9 @@ vi.mock("@/lib/social/competition-rewards.functions", () => ({
   configureCompetitionRewards: vi.fn(),
   finalizeCompetition: vi.fn(),
 }));
-vi.mock("@/lib/chat/chat.functions", () => ({ saveChatProfile: mocks.profile }));
+vi.mock("@/lib/chat/chat.functions", () => ({
+  endChatPresence: async () => ({ ok: true, data: null }),
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }), saveChatProfile: mocks.profile }));
 import { CommunityWorkspace } from "@/components/social/workspace";
 
 const userId = "11111111-1111-4111-8111-111111111111";

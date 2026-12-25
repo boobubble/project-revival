@@ -7,6 +7,7 @@ export type Mergeable = {
   clientMessageId: string;
   senderUserId?: string | null;
   senderGuestId?: string | null;
+  state?: "pending" | "failed" | string;
 };
 
 // Messages are serializable DTOs. Compare nested reaction/attachment values too:
@@ -44,6 +45,9 @@ export function mergeMessages<T extends Mergeable>(current: T[], incoming: T[]):
     // A server copy replaces the optimistic copy that shares its client id.
     const retry = retryKey(m);
     const previous = byRetry.get(retry);
+    // A delayed retry/pending update must never replace an already saved row.
+    const saved = previous ? byId.get(previous) : undefined;
+    if (m.state && saved && !saved.state) continue;
     if (previous && previous !== m.id) {
       byId.delete(previous);
       changed = true;

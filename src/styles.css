@@ -5123,3 +5123,14 @@ html.light .yaarzo-app[data-chat-theme][data-chat-theme="haunted_nights"] {
   --border: #a727462e;
   --chat-outgoing: #f7d4dd;
 }
+
+/* Keep sender identity and controls intact while positioning outgoing room messages. */
+.yaarzo-app .yaarzo-message-row[data-chat-message-own="true"] {
+  margin-left: auto;
+  width: min(88%, 720px);
+}
+.yaarzo-app .yaarzo-message-row[data-chat-message-own="false"] {
+  margin-right: auto;
+  width: min(88%, 720px);
+}
+.yaarzo-app .chat-system-event { clear: both; }

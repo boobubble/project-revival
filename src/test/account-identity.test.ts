@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-const mock = vi.hoisted(() => ({ signin: vi.fn(), signup: vi.fn(), session: vi.fn() }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signInWithPassword: mock.signin, signUp: mock.signup, setSession: mock.session } } }));
+const mock = vi.hoisted(() => ({ signin: vi.fn(), signup: vi.fn(), session: vi.fn(), logout: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signInWithPassword: mock.signin, signUp: mock.signup, setSession: mock.session, signOut: mock.logout } } }));
 import { identifierSchema, registrationSchema, usernameSchema } from "@/lib/auth/identity";
-import { registerWithEmail, signInWithIdentifier } from "@/lib/auth/account-actions";
+import { registerWithEmail, signInWithIdentifier, signOutAccount } from "@/lib/auth/account-actions";
 beforeEach(() => { vi.clearAllMocks(); mock.signin.mockResolvedValue({ error: null }); mock.signup.mockResolvedValue({ data: { session: null }, error: null }); mock.session.mockResolvedValue({ error: null }); });
 describe("account identity rules", () => {
   it("normalizes case and whitespace", () => expect(usernameSchema.parse(" Rashmi_123 ")).toBe("rashmi_123"));
@@ -22,4 +22,22 @@ describe("account identity rules", () => {
     username.mockResolvedValue({ ok: true, access_token: "test-access", refresh_token: "test-refresh" });
     expect(await signInWithIdentifier("rashmi", "secret12", username)).toBeNull(); expect(mock.session).toHaveBeenCalledWith({ access_token: "test-access", refresh_token: "test-refresh" });
   });
+});
+
+describe("logout-to-account-entry recovery", () => {
+ it("clears local auth even if the old refresh token cannot be revoked", async () => {
+  mock.logout.mockResolvedValueOnce({ error: { message: "Invalid Refresh Token" } }).mockResolvedValueOnce({ error: null });
+  expect(await signOutAccount()).toBeNull();
+  expect(mock.logout).toHaveBeenLastCalledWith({ scope: "local" });
+  expect(await registerWithEmail("new@example.com", "secret12", "New member")).toMatch(/Check your email/);
+  expect(await signInWithIdentifier("original@example.com", "secret12", vi.fn())).toBeNull();
+ });
+ it("reports failure when local sign-out also fails", async () => {
+  mock.logout.mockRejectedValue(new Error("offline"));
+  expect(await signOutAccount()).toMatch(/could not finish/);
+ });
+ it("does not report duplicate-email signup as a successful new account", async () => {
+  mock.signup.mockResolvedValue({data:{session:null,user:{identities:[]}},error:null});
+  expect(await registerWithEmail("existing@example.com","secret12","Existing")).toMatch(/already exists/);
+ });
 });

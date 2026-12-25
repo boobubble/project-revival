@@ -7,9 +7,15 @@ import { SocialLoginButtons } from "./social-login-buttons";
 import { checkUsername } from "@/lib/auth/identity.functions";
 import { registrationSchema, usernameSchema } from "@/lib/auth/identity";
 import { registerWithEmail } from "@/lib/auth/account-actions";
+import { useChatAuthState } from "./auth-state";
 
 /** One signup flow shared by landing and chat: username accounts retain a verified recovery email. */
 export function RegistrationForm() {
+  const { revision } = useChatAuthState();
+  return <RegistrationFields key={revision} />;
+}
+
+function RegistrationFields() {
   const check = useServerFn(checkUsername);
   const [method, setMethod] = useState<"email" | "username">("email");
   const [displayName, setDisplayName] = useState("");

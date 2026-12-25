@@ -2,7 +2,9 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 const mock = vi.hoisted(() => ({ getUrl: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/chat/chat.functions", () => ({ getChatAttachmentUrl: mock.getUrl }));
+vi.mock("@/lib/chat/chat.functions", () => ({
+  endChatPresence: async () => ({ ok: true, data: null }),
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }), getChatAttachmentUrl: mock.getUrl }));
 import { MessageAttachment } from "@/components/chat/message-attachment";
 import type { ChatAttachment } from "@/lib/chat/attachments";
 const attachment = (path: string): ChatAttachment => ({

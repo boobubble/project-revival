@@ -27,6 +27,13 @@ describe("chat message merging", () => {
     expect(merged.map((x) => x.id)).toEqual(["srv-1"]);
   });
 
+  it("never replaces an acknowledged message with a delayed optimistic retry", () => {
+    const saved = { ...m("server", 7, "retry"), senderUserId: "alice" };
+    const pending = { ...saved, id: "local", seq: Number.MAX_SAFE_INTEGER, state: "pending" };
+    expect(mergeMessages([saved], [pending])).toEqual([saved]);
+    expect(mergeMessages([pending], [saved, saved])).toEqual([saved]);
+  });
+
   it("ignores a message delivered twice by polling", () => {
     const once = mergeMessages([], [m("srv-1", 1, "a"), m("srv-2", 2, "b")]);
     expect(mergeMessages(once, [m("srv-2", 2, "b")])).toHaveLength(2);

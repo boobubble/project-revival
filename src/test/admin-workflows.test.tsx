@@ -27,7 +27,9 @@ vi.mock("@/lib/social/competition-rewards.functions", () => ({
   configureCompetitionRewards: vi.fn(),
   finalizeCompetition: vi.fn(),
 }));
-vi.mock("@/lib/chat/chat.functions", () => ({ saveChatProfile: vi.fn() }));
+vi.mock("@/lib/chat/chat.functions", () => ({
+  endChatPresence: async () => ({ ok: true, data: null }),
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }), saveChatProfile: vi.fn() }));
 vi.mock("@/components/chat/room-manager", () => ({ RoomManager: () => null }));
 vi.mock("@/components/social/admin-catalog", () => ({ AdminCatalog: () => null }));
 vi.mock("@/components/seo/seo-admin-workspace", () => ({ SeoAdminWorkspace: () => null }));

@@ -7,6 +7,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import {
   chatHeartbeat,
+  endChatPresence,
   getChatMe,
   guestJoin,
   guestLeave,
@@ -70,6 +71,9 @@ export function useYaarzoChat() {
   const fetchUpdates = useServerFn(listChatMessageUpdates);
   const send = useServerFn(sendChatMessage);
   const beat = useServerFn(chatHeartbeat);
+  const endPresence = useServerFn(endChatPresence);
+  const signingOut = useRef(false);
+  const presenceRequests = useRef(new Set<Promise<unknown>>());
   const join = useServerFn(guestJoin);
   const leave = useServerFn(guestLeave);
   const react = useServerFn(toggleChatReaction);
@@ -140,6 +144,7 @@ export function useYaarzoChat() {
   activeKey.current = key;
 
   const refreshMe = useCallback(async () => {
+    if (signingOut.current) return { kind: "none" } as ChatMe;
     const request = ++identityRequest.current;
     activeKey.current = "";
     setMeLoaded(false);
@@ -561,7 +566,7 @@ export function useYaarzoChat() {
       window.removeEventListener("online", onVisible);
       wakeRef.current = () => undefined;
     };
-  }, [key, target, me.kind, fetchMessages, fetchUpdates]);
+  }, [key, me.kind, fetchMessages, fetchUpdates]);
 
   // Read pointers and receipts must never block receiving or run per poll.
   useEffect(() => {
@@ -643,11 +648,12 @@ export function useYaarzoChat() {
           }
         });
     const run = async () => {
-      if (!roomId || beating) return;
+      if (!roomId || beating || signingOut.current || cancelled) return;
       beating = true;
-      const r = await beat({ data: { roomId, devicePresence: chatGatewayEnabled } }).catch(
-        () => null,
-      );
+      const request = beat({ data: { roomId, devicePresence: chatGatewayEnabled } }).catch(() => null);
+      presenceRequests.current.add(request);
+      const r = await request;
+      presenceRequests.current.delete(request);
       beating = false;
       if (!cancelled && identity === identityRequest.current && r?.ok) setPresence(r.data);
     };
@@ -860,7 +866,11 @@ export function useYaarzoChat() {
 
   const sendMessage = useCallback(
     async (body: string, retryOf?: UiMessage, uploads: UploadedAttachment[] = []) => {
-      if (!target || me.kind === "none") return;
+      if (!target || me.kind === "none" || signingOut.current) return false;
+      if ((!body.trim() && !uploads.length) || body.length > 2000) {
+        setError("Enter a message of at most 2,000 characters.");
+        return false;
+      }
       if (target.conversationId && !canSend) {
         setError("Messaging is unavailable in this conversation. You can still read its history.");
         return;
@@ -869,7 +879,7 @@ export function useYaarzoChat() {
       const current = actionFence.capture();
       const clientMessageId = retryOf?.clientMessageId ?? crypto.randomUUID();
       const sendKey = `${requestKey}:${clientMessageId}`;
-      if (sending.current.has(sendKey)) return;
+      if (sending.current.has(sendKey)) return false;
       sending.current.add(sendKey);
       const optimistic: UiMessage = retryOf
         ? { ...retryOf, state: "pending" }
@@ -930,7 +940,7 @@ export function useYaarzoChat() {
       }
       if (!r) r = await send({ data: sendInput }).catch(() => null);
       sending.current.delete(sendKey);
-      if (!current() || activeKey.current !== requestKey) return;
+      if (!current() || activeKey.current !== requestKey) return false;
       if (r?.ok) {
         if (gatewayUsed)
           setDeliveryStates((current) => ({
@@ -950,11 +960,12 @@ export function useYaarzoChat() {
         if (me.kind === "user" && !gatewayUsed)
           void publishPersistedHint(channelRef.current, r.data);
         wakeRef.current();
+        return true;
       } else {
         // A poll may already have proved persistence while the send response
         // was lost. Never downgrade that acknowledged row to a failed send.
         if (messagesRef.current.some((m) => m.clientMessageId === clientMessageId && !m.state))
-          return;
+          return true;
         setMessages((cur) =>
           cur.map((m) =>
             m.clientMessageId === clientMessageId && m.state === "pending"
@@ -963,6 +974,8 @@ export function useYaarzoChat() {
           ),
         );
         setError(r && !r.ok ? r.error : "Message not sent. Check your connection.");
+        // The failed timeline row now owns retries; the composer may clear safely.
+        return true;
       }
     },
     [
@@ -1036,28 +1049,53 @@ export function useYaarzoChat() {
   );
 
   const signOut = useCallback(async () => {
+    if (signingOut.current) return false;
+    signingOut.current = true;
+    actionFence.invalidate();
+    ++identityRequest.current;
+    activeKey.current = "";
+    gatewaySessionRef.current?.stop();
+    if (channelRef.current) void supabase.removeChannel(channelRef.current);
+    channelRef.current = null;
     try {
-      if (me.kind === "guest") {
-        const result = await leave();
-        if (result?.ok === false) {
-          setError("Sign-out failed. Please retry.");
-          return false;
-        }
-      } else {
-        const { error: logoutError } = await supabase.auth.signOut();
-        if (logoutError) {
-          setError("Sign-out failed. Please retry.");
-          return false;
-        }
+      // Drain old heartbeats before removing presence so a late write cannot resurrect it.
+      await Promise.allSettled([...presenceRequests.current]);
+      const presenceResult = await endPresence();
+      if (presenceResult?.ok === false) {
+        setError("Could not leave chat. Check your connection and retry logout.");
+        return false;
       }
+      // Also remove a guest cookie left over from an earlier guest-to-account transition.
+      const result = await leave();
+      if (result?.ok === false) {
+        setError("Sign-out failed. Please retry.");
+        return false;
+      }
+      if (me.kind !== "guest") {
+        const { signOutAccount } = await import("@/lib/auth/account-actions");
+        const logoutError = await signOutAccount();
+        if (logoutError) { setError(logoutError); return false; }
+      }
+      setMe({ kind: "none" });
       setTarget(null);
-      await refreshMe();
+      setMessages([]);
+      setConversations([]);
+      setPresence([]);
+      setReply(null);
+      setReceipts([]);
+      setDeliveryStates({});
+      setBlockedIds([]);
+      setCanSend(false);
+      setError(null);
       return true;
     } catch {
-      setError("Sign-out failed. Please retry.");
+      setError("Sign-out failed. Check your connection and retry.");
       return false;
+    } finally {
+      signingOut.current = false;
+      await refreshMe();
     }
-  }, [me.kind, leave, refreshMe]);
+  }, [me.kind, leave, endPresence, refreshMe, actionFence]);
 
   return {
     me,
