@@ -208,3 +208,8 @@ Final app suite: **126 files / 898 tests passed** with two workers. The first co
 | Genuine member/admin workflows | Unverified: unsupported authorized sign-in session in this user-managed project |
 
 The hook-dependency warnings are potential stale-effect risks, not proven fixed defects; they were not suppressed or rewritten wholesale. The remaining formatting debt is pre-existing owner code, not a new functional compilation failure. Neither test fixtures nor public pages certify real authenticated production acceptance.
+
+
+### 10. Commit identity
+
+Latest verified implementation commit: `dab2fe6dd6ce4ade9e874998e31fd035b038e775` — Continue Yaarzo audit with secure guest chat, verified backups and real radio controls. This hash identifies the checked implementation and report snapshot; the following report-only commit records this identity without changing runtime code. No push or deployment command was run.
