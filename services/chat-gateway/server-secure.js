@@ -150,7 +150,7 @@ export function createChatGateway(options = {}) {
         socket,
       );
     // A connection remains identity-online while its room lease becomes empty.
-    await socket.delivery.lease(null);
+    await membership.delivery.lease(null, false);
     if (!membership.target.roomId || hasIdentityTarget(socket.identityKey, key)) return;
     const users = await roomUsers(socket.actor, membership.target);
     if (users.some((u) => u.user_id === socket.actor.userId)) return;
@@ -167,13 +167,13 @@ export function createChatGateway(options = {}) {
     for (const key of socket.targets.keys()) removeTarget(socket, key);
   }
 
-  function subscribeTarget(socket, target) {
+  function subscribeTarget(socket, target, delivery) {
     if (socket.readyState !== WebSocket.OPEN) return false;
     const key = targetKey(target);
     if (!socket.targets.has(key) && socket.targets.size >= 8) return false;
     if (!socketsByTarget.has(key)) socketsByTarget.set(key, new Set());
     socketsByTarget.get(key).add(socket);
-    socket.targets.set(key, { target });
+    socket.targets.set(key, { target, delivery });
     return true;
   }
 
@@ -241,6 +241,10 @@ export function createChatGateway(options = {}) {
       if (sent && recipient.actor.userId !== event.userId) delivered = true;
     }
     return delivered;
+  }
+
+  function publishSafely(key, event, excludedSocket = null) {
+    void publishToTarget(key, event, excludedSocket).catch(() => log("fanout_pending"));
   }
 
   function makeUserClient(accessToken) {
@@ -340,10 +344,10 @@ export function createChatGateway(options = {}) {
   }
 
   async function handleJoin(socket, frame) {
-    const requestId = typeof frame.requestId === "string" ? frame.requestId : null;
+    const requestId = typeof frame.requestId === "string" && frame.requestId.length > 0 && frame.requestId.length <= 80 ? frame.requestId : null;
     const target = parseTarget(frame.target);
-    if (!target) {
-      sendFrame(socket, { type: "join_ack", requestId, ok: false, code: "invalid_target" });
+    if (!requestId || !target) {
+      sendFrame(socket, { type: "join_ack", requestId, ok: false, code: target ? "invalid_request" : "invalid_target" });
       return;
     }
     let allowed = false;
@@ -357,8 +361,15 @@ export function createChatGateway(options = {}) {
       return;
     }
     const key = targetKey(target);
-    for (const joinedKey of socket.targets.keys()) {
-      if (joinedKey !== key) await leaveTargetWithPresence(socket, joinedKey);
+    if (!socket.targets.has(key) && frame.retainTargets === true && socket.targets.size >= 8) {
+      sendFrame(socket, { type: "join_ack", requestId, ok: false, code: "too_many_targets" });
+      return;
+    }
+    // Existing clients switch targets. Explicit multi-room clients retain independent leases.
+    if (frame.retainTargets !== true) {
+      for (const joinedKey of socket.targets.keys()) {
+        if (joinedKey !== key) await leaveTargetWithPresence(socket, joinedKey);
+      }
     }
     let wasRoomOnline = false;
     if (target.roomId) {
@@ -371,9 +382,10 @@ export function createChatGateway(options = {}) {
         return;
       }
     }
+    const delivery = socket.targets.get(key)?.delivery ?? createDeliveryAdapter(socket.userClient, crypto.randomUUID());
     let leaseReady = false;
     try {
-      await socket.delivery.lease(target);
+      await delivery.lease(target);
       leaseReady = true;
     } catch {
       /* fail closed */
@@ -382,7 +394,8 @@ export function createChatGateway(options = {}) {
       sendFrame(socket, { type: "join_ack", requestId, ok: false, code: "presence_unavailable" });
       return;
     }
-    if (!subscribeTarget(socket, target)) {
+    if (!subscribeTarget(socket, target, delivery)) {
+      await delivery.lease(null, false);
       sendFrame(socket, { type: "join_ack", requestId, ok: false, code: "too_many_targets" });
       return;
     }
@@ -428,7 +441,7 @@ export function createChatGateway(options = {}) {
           replay: true,
         });
     if (target.roomId && !wasRoomOnline) {
-      void publishToTarget(key, {
+      publishSafely(key, {
         type: "presence",
         target,
         userId: socket.actor.userId,
@@ -603,14 +616,14 @@ export function createChatGateway(options = {}) {
         key,
         setTimeout(() => {
           socket.typing.delete(key);
-          void publishToTarget(
+          publishSafely(
             key,
             { type: "typing", target, userId: socket.actor?.userId, active: false },
             socket,
           );
         }, options.typingTimeoutMs ?? 5000),
       );
-    void publishToTarget(
+    publishSafely(
       key,
       { type: "typing", target, userId: socket.actor.userId, active },
       socket,
@@ -663,7 +676,7 @@ export function createChatGateway(options = {}) {
     }
     verifiedAt.read = new Date().toISOString();
     sendFrame(socket, { type: "read_ack", requestId, ok: true });
-    void publishToTarget(
+    publishSafely(
       targetKey(target),
       {
         type: "read_receipt",
@@ -899,7 +912,7 @@ export function createChatGateway(options = {}) {
       for (const [key] of socket.typing) {
         const target = socket.targets.get(key)?.target;
         if (target)
-          void publishToTarget(
+          publishSafely(
             key,
             { type: "typing", target, userId: socket.actor?.userId, active: false },
             socket,
@@ -908,7 +921,8 @@ export function createChatGateway(options = {}) {
       removeConnection(ip);
       const actor = socket.actor;
       const identityKey = socket.identityKey;
-      const roomTargets = [...socket.targets.values()].map((m) => m.target).filter((t) => t.roomId);
+      const memberships = [...socket.targets.values()];
+      const roomTargets = memberships.map((m) => m.target).filter((t) => t.roomId);
       removeAllTargets(socket);
       if (identityKey) {
         const devices = connectionsByIdentity.get(identityKey);
@@ -920,6 +934,7 @@ export function createChatGateway(options = {}) {
           .finally(async () => {
             try {
               await socket.delivery.lease(null, false);
+              for (const membership of memberships) await membership.delivery.lease(null, false);
               for (const target of roomTargets) {
                 if (hasIdentityTarget(identityKey, targetKey(target))) continue;
                 const users = await roomUsers(actor, target);
@@ -991,8 +1006,12 @@ export function createChatGateway(options = {}) {
           .then(async () => {
             if (socket.readyState !== WebSocket.OPEN) return;
             await verifyAccount(socket.accessToken);
-            const target = [...socket.targets.values()][0]?.target ?? null;
-            if (socket.readyState === WebSocket.OPEN) await socket.delivery.lease(target);
+            if (socket.readyState !== WebSocket.OPEN) return;
+            await socket.delivery.lease(null);
+            for (const membership of socket.targets.values()) {
+              if (socket.readyState !== WebSocket.OPEN) return;
+              await membership.delivery.lease(membership.target);
+            }
           })
           .catch(() => socket.close(1013, "Session or presence unavailable"));
       }

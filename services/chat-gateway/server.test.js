@@ -606,3 +606,50 @@ test("socket self-delete is denied for both members in rooms and DMs without tou
   }
  } finally {for(const peer of clients)peer.socket.close();await gateway.close();}
 });
+
+test("one socket retains independently leased rooms and leaves only the requested room", async () => {
+  const state = fixture({ heartbeatMs: 50 }), address = await state.gateway.listen(), clients = [];
+  const other = { roomId: "66666666-6666-4666-8666-666666666666", conversationId: null };
+  try {
+    const A = await connect(address.port, a), B = await connect(address.port, b), B2 = await connect(address.port, b);
+    clients.push(A, B, B2);
+    await B.send({ type: "join", requestId: randomUUID(), target });
+    await B2.send({ type: "join", requestId: randomUUID(), target: other });
+    for (const t of [target, other]) {
+      assert.equal((await A.send({ type: "join", requestId: randomUUID(), target: t, retainTargets: true })).ok, true);
+    }
+    assert.equal([...state.leases.values()].filter(l => l.user_id === a && l.room_id).length, 2);
+    for (const [t, recipient] of [[target, B], [other, B2]]) {
+      const delivery = recipient.next(f => f.type === "message" && f.target.roomId === t.roomId);
+      assert.equal((await A.send({ type: "send_message", requestId: randomUUID(), target: t, clientMessageId: randomUUID(), body: "Multi-room retained" })).ok, true);
+      await delivery;
+    }
+    const left = A.next(f => f.type === "room.left" && f.target.roomId === room);
+    const offline = B.next(f => f.type === "presence" && f.status === "offline" && f.userId === a);
+    A.socket.send(JSON.stringify({ type: "leave", target }));
+    await left; await offline;
+    assert.equal([...state.leases.values()].some(l => l.user_id === a && l.room_id === room), false);
+    assert.equal([...state.leases.values()].some(l => l.user_id === a && l.room_id === other.roomId), true);
+    assert.equal(B2.frames.some(f => f.type === "presence" && f.status === "offline" && f.userId === a), false);
+    const closed = once(A.socket, "close"), finalOffline = B2.next(f => f.type === "presence" && f.status === "offline" && f.userId === a);
+    A.socket.close(); await closed; await finalOffline;
+    assert.equal([...state.leases.values()].some(l => l.user_id === a), false);
+  } finally { for (const peer of clients) peer.socket.terminate(); await state.gateway.close(); }
+});
+
+test("malformed join acknowledgments cannot change subscriptions and capacity preserves existing rooms", async () => {
+  const state = fixture(), address = await state.gateway.listen(); let A;
+  try {
+    A = await connect(address.port, a);
+    const invalid = await A.send({ type: "join", requestId: "x".repeat(81), target });
+    assert.equal(invalid.ok, false); assert.equal(invalid.code, "invalid_request");
+    assert.equal([...state.leases.values()].some(l => l.room_id), false);
+    for (let i = 1; i <= 8; i++) {
+      const t = { roomId: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`, conversationId: null };
+      assert.equal((await A.send({ type: "join", requestId: randomUUID(), target: t, retainTargets: true })).ok, true);
+    }
+    const rejected = await A.send({ type: "join", requestId: randomUUID(), target, retainTargets: true });
+    assert.equal(rejected.code, "too_many_targets");
+    assert.equal([...state.leases.values()].filter(l => l.user_id === a && l.room_id).length, 8);
+  } finally { A?.socket.terminate(); await state.gateway.close(); }
+});
