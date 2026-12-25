@@ -1,3 +1,5 @@
+import { BackupWorkspace } from "./backup-workspace";
+import { RadioWorkspace } from "./radio-workspace";
 import { BrandingSettings } from "@/components/branding/branding-settings";
 import { ThemeSettings } from "@/components/admin/theme-settings";
 import { SocialLoginSettings } from "@/components/admin/social-login-settings";
@@ -55,6 +57,8 @@ const socialSections = new Set([
 ]);
 export function AdminWorkbench({ section, title }: { section: string; title?: string }) {
   const identity = useSocialIdentity();
+  if (section === "backup") return <BackupWorkspace />;
+  if (section === "radio") return <RadioWorkspace admin />;
   if (section === "seo-studio") return <SeoStudio />;
   if (section === "branding") return <BrandingSettings />;
   if (section === "theme-settings") return <ThemeSettings />;

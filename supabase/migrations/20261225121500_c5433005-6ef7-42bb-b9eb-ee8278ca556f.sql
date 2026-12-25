@@ -1,0 +1,3 @@
+CREATE POLICY "No browser guest gateway access" ON public.chat_guest_gateway_nonces AS RESTRICTIVE FOR ALL TO anon,authenticated USING(false) WITH CHECK(false);
+CREATE POLICY "No browser guest gateway access" ON public.chat_guest_gateway_leases AS RESTRICTIVE FOR ALL TO anon,authenticated USING(false) WITH CHECK(false);
+CREATE POLICY "No browser guest gateway access" ON public.chat_guest_gateway_receipts AS RESTRICTIVE FOR ALL TO anon,authenticated USING(false) WITH CHECK(false);

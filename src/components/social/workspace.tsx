@@ -1,3 +1,4 @@
+import { RadioWorkspace } from "./radio-workspace";
 import { checkOwnUsername } from "@/lib/auth/identity.functions";
 import { NotificationSettings } from "@/components/notifications/notification-settings";
 import { usernameSchema } from "@/lib/auth/identity";
@@ -713,7 +714,8 @@ function WorkspaceData({
           <NotificationPreferences data={data} run={run} busy={mutation.isPending} />
         </div>
       ) : null}
-      {section === "live-arena" || section === "radio" ? (
+      {section === "radio" ? <RadioWorkspace admin={admin} /> : null}
+      {section === "live-arena" ? (
         <p className="text-sm text-muted-foreground">
           Live audio and video are unavailable until an authorized media provider is connected.
         </p>
