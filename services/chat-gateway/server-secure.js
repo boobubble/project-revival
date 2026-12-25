@@ -888,6 +888,16 @@ export function createChatGateway(options = {}) {
       socket.close(1008, "Session expired");
       return;
     }
+    if (socket.actor.userId) {
+      try {
+        const verified = await verifyAccount(socket.accessToken);
+        if (verified.userId !== socket.actor.userId || verified.expiresAt * 1000 <= Date.now())
+          throw new Error("Session changed");
+      } catch {
+        socket.close(1008, "Session expired");
+        return;
+      }
+    }
     socket.currentCommandTarget = parseTarget(frame.target);
     const aliases = {
       "room.join": "join",

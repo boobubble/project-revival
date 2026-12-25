@@ -58,6 +58,7 @@ const adminNavigation: NavGroup[] = [
     label: "Community",
     items: [
       { label: "Users", slug: "users", icon: Users, accent: "text-highlight" },
+      { label: "Messaging Permissions", slug: "messaging-permissions", icon: ShieldCheck, accent: "text-primary" },
       { label: "Profiles", slug: "profiles", icon: HeartHandshake, accent: "text-cyan" },
       { label: "Reports", slug: "reports", icon: Flag, accent: "text-alert" },
       { label: "Moderation", slug: "moderation", icon: ShieldCheck, accent: "text-amber" },

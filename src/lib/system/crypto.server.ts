@@ -6,14 +6,28 @@ function bytes(value: string) {
   return Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 }
 export function encryptionReady(value: string | undefined): boolean {
-  return !!value && /^[a-fA-F0-9]{64}$/.test(value);
+  return decodeMasterKey(value) !== null;
+}
+// Accept two lossless encodings of the same 256-bit key; never derive a key
+// from a password, rotate it, or silently trim/repair malformed input.
+function decodeMasterKey(value: string | undefined): Uint8Array<ArrayBuffer> | null {
+  if (!value) return null;
+  if (/^[a-fA-F0-9]{64}$/.test(value))
+    return Uint8Array.from(value.match(/.{2}/g) ?? [], (x) => parseInt(x, 16));
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(value)) return null;
+  try {
+    const raw = bytes(value);
+    return raw.length === 32 && base64(raw) === value ? raw : null;
+  } catch {
+    return null;
+  }
 }
 async function key(value: string | undefined) {
-  if (!encryptionReady(value))
+  const raw = decodeMasterKey(value);
+  if (!raw)
     throw new Error(
-      "Configure APP_CONFIG_ENCRYPTION_KEY in hosting settings: 64 hexadecimal characters (32 random bytes).",
+      "Configure APP_CONFIG_ENCRYPTION_KEY in hosting settings: 32 random bytes encoded as 64 hexadecimal characters or canonical Base64.",
     );
-  const raw = Uint8Array.from((value ?? "").match(/.{2}/g) ?? [], (x) => parseInt(x, 16));
   return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 export async function encryptSecret(

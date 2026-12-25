@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@tanstack/react-start", () => ({useServerFn: (fn: unknown) => fn}));
 vi.mock("@/lib/auth/passwordless.functions", () => ({ completeSignupPicture: auth.complete }));
+vi.mock("@/lib/auth/guest-conversion.functions", () => ({ completeGuestConversion: auth.convert }));
 const auth = vi.hoisted(() => ({
   complete: vi.fn(async () => ({ok:true})),
-  callback: null as null | ((event: string, session: { user: { id: string; user_metadata?: Record<string,unknown> } } | null) => void),
+  convert: vi.fn(async () => ({linked:true})),
+  callback: null as null | ((event: string, session: { user: { id: string; email_confirmed_at?: string; user_metadata?: Record<string,unknown> } } | null) => void),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -86,4 +88,19 @@ it("completes staged signup pictures after provider verification, including link
   });
   expect(auth.complete).toHaveBeenCalledOnce();
   expect(screen.getByRole("status")).toHaveTextContent("1");
+});
+it("transfers guest history once after a verified account session, not unverified sessions", async () => {
+  vi.useFakeTimers(); auth.convert.mockClear();
+  render(<ChatAuthState><RevisionProbe /></ChatAuthState>);
+  await act(async () => {
+    auth.callback?.("SIGNED_IN", {user:{id:"unconfirmed"}});
+    await vi.runAllTimersAsync();
+  });
+  expect(auth.convert).not.toHaveBeenCalled();
+  await act(async () => {
+    auth.callback?.("SIGNED_IN", {user:{id:"confirmed",email_confirmed_at:"2026-12-25"}});
+    auth.callback?.("TOKEN_REFRESHED", {user:{id:"confirmed",email_confirmed_at:"2026-12-25"}});
+    await vi.runAllTimersAsync();
+  });
+  expect(auth.convert).toHaveBeenCalledOnce();
 });

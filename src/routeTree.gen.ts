@@ -27,6 +27,7 @@ import { Route as AdminChatSettingsRouteImport } from './routes/admin/chat-setti
 import { Route as AdminChatroomsRouteImport } from './routes/admin/chatrooms'
 import { Route as AdminFeaturesRouteImport } from './routes/admin/features'
 import { Route as AdminIntegrationsRouteImport } from './routes/admin/integrations'
+import { Route as AdminMessagingPermissionsRouteImport } from './routes/admin/messaging-permissions'
 import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as AdminStaffRouteImport } from './routes/admin/staff'
 import { Route as AdminStickersRouteImport } from './routes/admin/stickers'
@@ -134,6 +135,12 @@ const AdminIntegrationsRoute = AdminIntegrationsRouteImport.update({
   path: '/integrations',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMessagingPermissionsRoute =
+  AdminMessagingPermissionsRouteImport.update({
+    id: '/messaging-permissions',
+    path: '/messaging-permissions',
+    getParentRoute: () => AdminRoute,
+  } as any)
 const AdminModerationRoute = AdminModerationRouteImport.update({
   id: '/moderation',
   path: '/moderation',
@@ -229,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/admin/chatrooms': typeof AdminChatroomsRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/messaging-permissions': typeof AdminMessagingPermissionsRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stickers': typeof AdminStickersRoute
@@ -263,6 +271,7 @@ export interface FileRoutesByTo {
   '/admin/chatrooms': typeof AdminChatroomsRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/messaging-permissions': typeof AdminMessagingPermissionsRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stickers': typeof AdminStickersRoute
@@ -299,6 +308,7 @@ export interface FileRoutesById {
   '/admin/chatrooms': typeof AdminChatroomsRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/messaging-permissions': typeof AdminMessagingPermissionsRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/staff': typeof AdminStaffRoute
   '/admin/stickers': typeof AdminStickersRoute
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/admin/chatrooms'
     | '/admin/features'
     | '/admin/integrations'
+    | '/admin/messaging-permissions'
     | '/admin/moderation'
     | '/admin/staff'
     | '/admin/stickers'
@@ -370,6 +381,7 @@ export interface FileRouteTypes {
     | '/admin/chatrooms'
     | '/admin/features'
     | '/admin/integrations'
+    | '/admin/messaging-permissions'
     | '/admin/moderation'
     | '/admin/staff'
     | '/admin/stickers'
@@ -405,6 +417,7 @@ export interface FileRouteTypes {
     | '/admin/chatrooms'
     | '/admin/features'
     | '/admin/integrations'
+    | '/admin/messaging-permissions'
     | '/admin/moderation'
     | '/admin/staff'
     | '/admin/stickers'
@@ -576,6 +589,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIntegrationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/messaging-permissions': {
+      id: '/admin/messaging-permissions'
+      path: '/messaging-permissions'
+      fullPath: '/admin/messaging-permissions'
+      preLoaderRoute: typeof AdminMessagingPermissionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/moderation': {
       id: '/admin/moderation'
       path: '/moderation'
@@ -690,6 +710,7 @@ interface AdminRouteChildren {
   AdminChatroomsRoute: typeof AdminChatroomsRoute
   AdminFeaturesRoute: typeof AdminFeaturesRoute
   AdminIntegrationsRoute: typeof AdminIntegrationsRoute
+  AdminMessagingPermissionsRoute: typeof AdminMessagingPermissionsRoute
   AdminModerationRoute: typeof AdminModerationRoute
   AdminStaffRoute: typeof AdminStaffRoute
   AdminStickersRoute: typeof AdminStickersRoute
@@ -704,6 +725,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminChatroomsRoute: AdminChatroomsRoute,
   AdminFeaturesRoute: AdminFeaturesRoute,
   AdminIntegrationsRoute: AdminIntegrationsRoute,
+  AdminMessagingPermissionsRoute: AdminMessagingPermissionsRoute,
   AdminModerationRoute: AdminModerationRoute,
   AdminStaffRoute: AdminStaffRoute,
   AdminStickersRoute: AdminStickersRoute,

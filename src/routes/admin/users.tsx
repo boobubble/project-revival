@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 import { AdminWorkbench } from "@/components/social/admin-workspace";
 export const Route = createFileRoute("/admin/users")({
   head: () => ({
@@ -22,5 +23,5 @@ export const Route = createFileRoute("/admin/users")({
   component: AdminPage,
 });
 function AdminPage() {
-  return <AdminWorkbench section="users" title="Users" />;
+  return <div className="space-y-4"><Button asChild variant="outline"><Link to="/admin/messaging-permissions" search={{}}>Messaging Permissions</Link></Button><AdminWorkbench section="users" title="Users" /></div>;
 }
