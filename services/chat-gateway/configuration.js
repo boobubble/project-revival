@@ -52,5 +52,12 @@ export function readConfiguration(env, { ephemeralPort = false } = {}) {
   const authMode = env.CHAT_AUTH_MODE ?? "jwks";
   if (!["jwks", "auth-server"].includes(authMode))
     throw new Error("Unsupported authentication mode.");
+  if (env.CHAT_GUESTS_ENABLED !== undefined && !["true", "false"].includes(env.CHAT_GUESTS_ENABLED))
+    throw new Error("Invalid guest activation flag.");
+  if (
+    env.CHAT_GUESTS_ENABLED === "true" &&
+    (!env.CHAT_GATEWAY_TICKET_SECRET || env.CHAT_GATEWAY_TICKET_SECRET.length < 32)
+  )
+    throw new Error("Guest ticket secret is required for opt-in guest transport.");
   return { port, host, url: url.origin, origins: new Set(origins), path, authMode };
 }

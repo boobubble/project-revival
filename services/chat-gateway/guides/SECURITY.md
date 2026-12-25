@@ -4,7 +4,7 @@ Exact HTTPS allowed origins, no wildcard. Bind behind a trusted TLS proxy; only 
 
 `CHAT_AUTH_MODE=jwks` verifies ES256/RS256 via installation JWKS plus Supabase online getUser. For legacy symmetric signing, explicitly use `auth-server`: Supabase Auth verifies the token online; the gateway still enforces issuer, audience, expiration, issued-at, role, non-anonymous user and matching identity. No JWT signing secret is distributed. Provider outages fail closed.
 
-Service-role key is gateway-host-only. Authorization RPCs and authenticated device RPCs are authoritative; client actor IDs cannot elevate access. Read-only Admin diagnostics never create leases or perform chat writes. Guest gateway remains disabled.
+Service-role key is gateway-host-only. Authorization RPCs and authenticated device RPCs are authoritative; client actor IDs cannot elevate access. Read-only Admin diagnostics never create leases or perform chat writes. Guest gateway defaults OFF. Explicit opt-in requires a shared private HMAC ticket secret, a fresh app-signed ticket, durable single-use nonce consumption, current guest session validation on every command/heartbeat/fanout and per-tab private receipt/lease RPCs. It never trusts a client-supplied guest ID. No production activation occurred.
 
 Structured logs contain event names/service only, no raw frames, credentials, tokens, identities or provider errors. `/health` and `/ready` expose only status/protocol/public capability flags. `/ready` checks dependencies; it never claims hosted acceptance.
 

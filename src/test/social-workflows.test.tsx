@@ -1,3 +1,7 @@
+vi.mock("@/lib/social/radio.functions", () => ({
+  listRadioStations: vi.fn(async () => []),
+  saveRadioStation: vi.fn(),
+}));
 vi.mock("@/lib/auth/passwordless.functions", () => ({ createPasswordlessAccount: vi.fn(), completeSignupPicture: vi.fn() }));
 vi.mock("@/lib/auth/identity.functions", () => ({ checkOwnUsername: vi.fn(async () => ({ available: true })) }));
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";

@@ -41,6 +41,9 @@ test("configuration fails closed for unsafe origin, bind, path, auth and credent
     { SUPABASE_URL: "https://buyer.supabase.co/path" },
     { SUPABASE_SERVICE_ROLE_KEY: "" },
     { CHAT_AUTH_MODE: "none" },
+    { CHAT_GUESTS_ENABLED: "true", CHAT_GATEWAY_TICKET_SECRET: "" },
+    { CHAT_GUESTS_ENABLED: "true", CHAT_GATEWAY_TICKET_SECRET: "short" },
+    { CHAT_GUESTS_ENABLED: "yes" },
   ])
     assert.throws(() => readConfiguration({ ...base, ...change }));
   assert.equal(readConfiguration({ ...base, PORT: "0" }, { ephemeralPort: true }).port, 0);

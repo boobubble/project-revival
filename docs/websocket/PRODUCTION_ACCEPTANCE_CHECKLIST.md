@@ -97,3 +97,12 @@ Three evidence classes, never interchangeable:
 ## Current outcome
 
 No hosted boxes checked. Prepared receipt SQL remains unapplied to LIVE. No VPS deployment, activation, web publication, production SQL or LIVE data modification was performed. Repository source comparison, package checksum verification and local tests are complete; actual VPS reconciliation and hosted acceptance remain external. The reported `src/pages/Index.tsx` diagnostic names a file absent from this project and is not used as evidence of a source bug.
+
+## Guest continuation acceptance — still requires hosted testing
+
+- [ ] Provision the matching private ticket secret and opt-in flag ONLY on an authorized isolated host/database. Never enable production from this checklist.
+- [ ] Run two real guests and a member across reconnects/tabs, DM and room permissions, stable sender IDs, durable receipts and session revocation; verify old ticket replay after an actual process restart is denied.
+- [ ] Verify guest session expiry is independent of the ticket admission deadline, and messages persist with same-ID fallback.
+- [ ] Verify guest/member blocking against existing live RPCs, actual UI and historical message privacy.
+
+Guest extension migrations were applied on the existing project with its activation switch left OFF. The older receipt/presence SQL drafts were not applied by this continuation. Local/isolated tests do not check hosted boxes above.

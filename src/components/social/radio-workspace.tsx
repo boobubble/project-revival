@@ -62,14 +62,15 @@ function StationWorkspace({ admin }: { admin: boolean }) {
         {stations.map((station) => (
           <article
             key={station.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4"
+            className="grid min-w-0 gap-3 rounded-xl border border-border p-4 sm:flex sm:items-center sm:justify-between"
           >
-            <span>
+            <span className="min-w-0 break-words">
               {station.name}
               {!station.enabled && " · Disabled"}
             </span>
-            <div className="flex gap-2">
+            <div className="grid min-w-0 gap-2 sm:flex">
               <Button
+                className="h-auto min-h-9 min-w-0 whitespace-normal break-words"
                 disabled={!station.enabled}
                 onClick={() => {
                   audio.current?.pause();
@@ -82,6 +83,7 @@ function StationWorkspace({ admin }: { admin: boolean }) {
               </Button>
               {admin && (
                 <Button
+                  className="h-auto min-h-9 min-w-0 whitespace-normal break-words"
                   variant="outline"
                   onClick={() => {
                     setEditing(station);
@@ -101,6 +103,7 @@ function StationWorkspace({ admin }: { admin: boolean }) {
         <div className="space-y-3 rounded-xl border border-border p-4">
           <p className="font-semibold">{active.name}</p>
           <audio
+            className="w-full"
             key={`${active.id}:${active.version}`}
             ref={audio}
             aria-label={`Radio player · ${active.name}`}
@@ -117,6 +120,22 @@ function StationWorkspace({ admin }: { admin: boolean }) {
             }}
           />
           <p role="status">{status}</p>
+          <Button
+            onClick={() => {
+              if (!audio.current) return;
+              if (!audio.current.paused) {
+                audio.current.pause();
+                return;
+              }
+              setError(null);
+              void audio.current.play().catch(() => {
+                setStatus("Playback failed");
+                setError("Playback could not start. Check the station and try again.");
+              });
+            }}
+          >
+            {status === "Playing" ? "Pause radio" : "Play radio"}
+          </Button>
           <Button
             variant="outline"
             onClick={() => {

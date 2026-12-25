@@ -1,3 +1,7 @@
+vi.mock("@/lib/social/radio.functions", () => ({
+  listRadioStations: vi.fn(async () => []),
+  saveRadioStation: vi.fn(),
+}));
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";

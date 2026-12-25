@@ -6,7 +6,7 @@ This document has two parts. **Part 1 is the current source state.** Part 2 is t
 
 ## Current audit addendum — 2026-12-25
 
-37 gateway tests pass locally. New `retainTargets: true` joins keep independent per-target leases; explicit leave and disconnect release only the proper leases. Existing single-target clients retain their switching behavior. Join request IDs are bounded, and background fanout failures no longer create unhandled rejections. Self-delete is denied rather than routed to moderation. Guests are still hard-disabled: this is a known unfinished source capability. No hosted acceptance is claimed.
+39 gateway tests pass locally. New `retainTargets: true` joins keep independent per-target leases; explicit leave and disconnect release only the proper leases. Existing single-target clients retain their switching behavior. Join request IDs are bounded, and background fanout failures no longer create unhandled rejections. Self-delete is denied rather than routed to moderation. Guest transport is now opt-in, with actor-bound durable nonce/lease/receipt contracts and mixed-identity isolated socket tests. Production activation remains off; guest typing, room read pointers and cross-replica fanout are not supported. No hosted acceptance is claimed.
 
 The live catalogue now contains device receipt/presence/settings tables, with `enabled=false`. This audit did not apply the prepared delivery/presence SQL or activate it. Older absence/unapplied statements below are historical. No VPS, Nginx, port or production activation changed.
 

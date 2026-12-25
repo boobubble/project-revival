@@ -1,6 +1,6 @@
 # Yaarzo platform audit and implementation report
 
-Date: 2026-12-25 UTC. Scope: the two identical full-platform attachments. **Partial completion, not a claim that the complete platform is production-ready.**
+Date: 2026-12-25 UTC. Scope: the two identical full-platform attachments and the authorized continuation in prompt3198.txt. **Partial completion, not a claim that the complete platform is production-ready.**
 
 ## A. Actual discovery and coverage
 
@@ -93,7 +93,7 @@ Post-migration reads confirmed catalog empty, RLS on, browser INSERT false, priv
 
 An accidental first root-suite invocation without worker cap timed out two embedded database fixtures; rerun with the prescribed two-worker cap passed. No timeout was hidden or increased to manufacture a pass.
 
-## G. Remaining work — exact limitations
+## G. Previous remaining work at commit 4684e64 — historical baseline
 
 1. **Guest-owned gateway transport is unfinished source work**, not merely a deployment blocker: server hard-disables guest auth; durable receipt/presence SQL currently binds authenticated member IDs; frontend deliberately activates gateway sessions only for members. No false guest or mixed gateway acceptance claimed. Existing guest Supabase chat remains preserved. Full safe guest protocol requires isolated actor-bound durable guest lease/receipt contracts and mixed-identity socket tests before activation.
 2. **Hosted/member/admin acceptance:** Lovable auth-session explicitly refused because this user-managed Supabase does not let Lovable mint tokens. Cannot exercise live signup inbox redemption, member rename/avatar/save/logout, registered DM pairs, moderation/role/catalog saves, full social/game/reward journeys or audible notifications without real existing sessions. No credentials requested or fake accounts minted.
@@ -106,8 +106,105 @@ An accidental first root-suite invocation without worker cap timed out two embed
 9. **SEO connection/research:** authenticated ChatGPT/MCP session and real admin research/CMS handoff unverified; execution setting already enabled at read time, left unchanged. Nothing published.
 10. **Lint backlog and historical security notices:** full-repository checks remain non-clean as reported; changed files and current compilation are clean.
 
-These are not all external blockers: guest protocol, backup and some product operations are genuinely unfinished implementation. The assignment is therefore **not fully completed**; this report deliberately distinguishes safe repairs delivered from work that remains.
+These were the baseline limitations at commit 4684e64. The continuation below supersedes guest/backup/radio source status without claiming full production acceptance.
 
 ## H. Deployment status
 
 No publication, production service deployment, VPS/Nginx/port change, gateway activation, AI research execution, CMS publication, account creation or historical data deletion occurred. Only the explicitly authorized feature-schema/function migrations were applied on the existing Yaarzo database. The prepared delivery/presence SQL was not applied by this audit. Existing real records and moderator paths remain intact.
+
+
+## I. Continuation from 4684e64 — 2026-12-25
+
+**Implemented additional independent work; Yaarzo is still not fully completed or production-verified.** Sections B and the earlier acceptance evidence remain retained. Historical limitations in G must be read with this section.
+
+### 1. Guest gateway transport
+
+The hard-disabled branch is replaced with explicit `CHAT_GUESTS_ENABLED=true` opt-in, validated matching private ticket secret and the existing database activation gate. The web hook now permits authorized guest gateway sessions only when application delivery is explicitly activated. Existing same-ID Supabase fallback remains; no flag was activated.
+
+The app derives admission tickets from the validated HttpOnly guest cookie, never a posted guest ID. HMAC signature, bounded ticket claims, local replay rejection, **durable atomic nonce consumption across service restart**, active guest expiry/revocation lookup and service-only RPCs precede authentication. A ticket's 30-second deadline controls admission, not the lifetime of the established guest session. Every guest command/heartbeat and guest recipient fanout revalidates the authoritative session. Reconnect reads a fresh ticket without changing the guest ID; new tabs obtain separate tickets/device leases.
+
+Per-tab guest leases and durable idempotent guest receipts live in three private RLS tables. They have explicit denying browser policies, no anonymous/member data grants and service-only invoker functions. Guest and member persistence still uses existing `chat_list_messages` / `chat_send_message`, which enforce real room/DM/moderation authorization. DM fanout includes authorized guest participants viewing another target. Guest room replay passes the correct guest ID. Aggregate delivery state combines guest/member receipts; receipt acknowledgments do not claim human-read status. Existing guest DM pointers are used after same-target sequence checks. Self-delete remains denied.
+
+Isolated real loopback sockets plus PostgreSQL cover two guests and a member, multiple tabs, stable sender identity despite spoofed fields, same-ID duplicate sends, room/DM delivery, cross-target denial, canonical replay, durable receipts, mixed receipt counts, tampered/expired tickets, nonce replay after an actual gateway restart, revoked sessions, activation OFF, and browser SQL access denial. These are **isolated fixtures, not real hosted A/B accounts**. Guest typing, guest room read pointers and cross-replica event distribution are not supported; no unsupported receipt is reported as successful.
+
+Feature-specific migrations applied the guest extension and mixed receipt function on the existing project. The existing `chat_device_settings.enabled` was read back **false**, with zero new guest leases/receipts. The older receipt/presence SQL drafts were not applied by this continuation.
+
+### 2. Backup creation and isolated restore
+
+`services/platform-backup/backup.mjs` is an independent private Node/PostgreSQL-client tool, not a subprocess inside the web worker. It creates a consistent custom-format MVCC database archive, verifies nonempty bytes, PostgreSQL table-of-contents readability and SHA-256 before recording `artifact_verified`, writes private manifests and append-only running/verified/failed timestamps, and never prints database contents, connection secrets or PostgreSQL raw errors.
+
+Scope: database schemas/records/relationships, Auth records, application configuration and storage metadata, excluding vault. **Stored object bytes and hosting secrets are not included. This is not a complete disaster-recovery/storage backup.** Dumps are private and contain sensitive messages/account records. No production data was exported, no backup was uploaded, and no retention policy was silently chosen.
+
+Restore requires an explicit isolated flag and local host, creates a **new randomized database** rather than overwriting an existing one, uses a single transaction, refuses checksum changes, verifies restored constraints and records actual table count/restore timestamp. No DROP/clean-production path exists. A real disposable local PostgreSQL 18 server test restored two related fixture tables and retained their message/owner relationship; source data remained unchanged. Both backup tests passed, including tamper, remote/unapproved restore and failed-creation history. The test server was stopped.
+
+Admin → Backup now explains the exact disconnected-host state and offers the private tool/source guide downloads; both downloads were exercised on desktop/mobile. It does **not** fabricate connected-host backup status. Operational production creation/retention, secure offline copies and file-byte backup need the authorized private PostgreSQL/backup host credentials and file-copy scope. The service-role API key cannot substitute for a PostgreSQL password.
+
+### 3. Radio/media
+
+Added administrator-only, exact-version station saving with transactional audit, member-visible enabled stations, HTTPS URL validation without embedded credentials/query tokens and explicit disabled state. Browser writes are revoked; privileged saving remains in `yaarzo_admin_private` behind an administrator-checked public invoker wrapper. No live station was invented or inserted.
+
+Radio now has real native audio controls plus Play/Pause/Stop. Status comes from actual playing/waiting/pause/ended/error events; rejected playback promises produce a recoverable failure, and `preload=none` prevents automatic fetching. Disabled/version-changed stations cannot continue through the rendered player. Empty catalog, loading/error boundaries, invalid URL feedback and mobile wrapping are present.
+
+Seven radio tests cover admin/member/anonymous permissions, version conflicts, audit-once effects, disabled-station visibility, unsafe URLs, empty catalogs and real-event status handling. Desktop/mobile browser fixtures exercised actual local WAV playback, pause, stop, no prefetch, invalid URL, empty states and no horizontal clipping. **That audio was an isolated test fixture, not a real station.** The live station count is zero. Interactive live audio/video still needs a provider and server-issued sessions; daily-check-in reward eligibility/amount is unspecified, so no XP was invented or awarded.
+
+### 4. Monetization
+
+Existing saved plan descriptions and server-owned XP/competition rewards are retained. Dedicated Payments/Subscriptions screens explain that no payment connection, checkout or verified paid-access workflow exists; XP is not presented as cash. No balances, revenue, provider confirmations, subscriptions or transactions were fabricated.
+
+Actual billing remains unimplemented: no activated payment connection, approved product/price/period/cancellation/refund rules are available. The authorized continuation expressly forbids activating paid services or commercial changes. Payment-provider code must follow the activated connection's verified lifecycle and signature contract; no imaginary provider or arbitrary financial policy was substituted. The independent plan/XP functionality and truth/error presentation are complete within that boundary, but **this is not a completed monetization system**.
+
+### 5. Encryption configuration
+
+The runtime check this turn found the hosting key present but format invalid. The implementation consistently expects exactly **64 hexadecimal characters = 32 raw AES-GCM key bytes**; its import/AAD/IV logic and existing round-trip tests agree. No validator mismatch was found, so validation was not weakened. Current encrypted configuration row count is zero.
+
+No secret was printed, committed, generated or rotated. The safe dependency is the correctly encoded original authorized key through **Project Settings → Secrets → APP_CONFIG_ENCRYPTION_KEY**. Do not casually replace a production key; if encrypted rows appear later, recover the original key or perform a planned decrypt/re-encrypt migration first. A current-host-key round trip remains unverified because the supplied value fails validation.
+
+### 6. Genuine authenticated acceptance
+
+`lovable auth-session --json --self` was exercised again and refused: this user-managed Supabase is not signed by Lovable, so it cannot mint a genuine member/admin session. No account was chosen, no credentials requested and no Auth rows were edited or fake accounts minted.
+
+Real inbox signup/email redemption, username login, member profile/avatar saves, registered lobby/DM pairs, live presence, administrator login/dashboard/user/permission/catalog/radio saves and their audit history remain **unverified in genuine live sessions**. Existing isolated SQL/auth/UI tests pass; they do not replace those checks. Browser fixture tokens/responses were scoped to the localhost test context and never represented as a real sign-in.
+
+### 7. Security and regression evidence
+
+The database linter remains at **78 existing notices**, with no new notices from guest/radio extensions after explicitly denying browser policies were added. Read-only checks confirmed all four new tables have RLS, no anonymous data access, and no member writes.
+
+The 12 existing RLS/no-policy tables were queried individually: all have **no anonymous or authenticated read/write grants**, consistent with private service/RPC-only storage. The three anonymously executable definers were read: they are the intended SEO public content/list/sitemap functions and filter exact published revisions. Revoking them would break public content; they were not changed. A guard-pattern review of signed-in definers found client settings, boolean social flags and nested social-visibility helpers among the functions without a direct top-level role pattern; their source/related guards were inspected. This is not a full exploit/penetration certification of all 62 functions.
+
+Existing leaked-password protection remains a genuine authentication-provider concern, and public profile-assets listing remains the scan's informational exposure finding. Neither was ignored or marked fixed. The provider switch requires the owner-managed authentication settings; public-avatar policy changes were not silently substituted for this work.
+
+Final app suite: **126 files / 898 tests passed** with two workers. The first continuation suite exposed four test harness import failures caused by the newly imported radio server functions; explicit unrelated-workflow mocks fixed them, and the whole suite then passed. No failed assertion was weakened. Exact gateway archive checksums cover **37 entries**; package SHA-256 is `49fc9a383881c8741700e82880bf8234d92138b7478bec7f7de57f8aab394cdd`. The extracted package passed **39 gateway tests**, with two workers and existing installed dependencies (not a fresh npm ci). The first extraction used an incomplete dependency symlink and failed to import packages; pointing it at the complete installed dependency tree resolved the harness error.
+
+### 8. Remaining exact boundaries
+
+- Production chat activation/VPS/TLS/origins/load/mixed transport host acceptance: no deployment or production authorization used; single-instance source only.
+- Genuine account/admin/inbox acceptance: no supported authorized session could be minted in this environment.
+- Operational production backups: private PostgreSQL/backup host and file-byte backup scope unavailable; isolated database backup/restore tooling is implemented.
+- Real radio/interactive media: no authorized station URL inserted, no provider/session integration configured; daily reward business rule unspecified.
+- Actual billing: payment connection activation is separately prohibited/unavailable, and financial product/pricing/lifecycle rules are absent; no actual payment workflows implemented.
+- Original encryption key: current value invalid; no safe original can be inferred.
+- Independent full installer and authenticated SEO/MCP hosted acceptance remain as documented in the baseline; this continuation does not replace the installer or start SEO research.
+- Historical lint/security debt is not equivalent to new guest/radio failure; exact latest checks are recorded separately.
+
+**No publication, production service start, VPS/Nginx/port change, production chat activation, payment activation, AI research, CMS publication, production account creation, private production export, restore over existing data or historical data deletion occurred.** Feature-specific guest/radio migrations were applied with activation OFF.
+
+
+### 9. Final regression/check results
+
+| Check | Current result and evidence boundary |
+|---|---|
+| App regression | 126 files / 898 tests passed, maxWorkers=2 |
+| Exact refreshed gateway | 39 tests passed, test-concurrency=2; real loopback sockets and embedded PostgreSQL; installed dependencies, not clean npm ci |
+| Private backup/restore | 2 tests passed on a real disposable local PostgreSQL 18 cluster; related rows retained; source unchanged; server stopped |
+| Radio rules | 7 tests passed: permissions, version/audit, safe URLs, visibility, playback/empty/error events |
+| Production build | `bun run build` exit 0; compilation/client/server/worker artifacts only, no deployment |
+| Platform typecheck | Newest build-errors entry after source changes: build OK |
+| New module/changed-line lint | New module lint zero errors; one inherited chat-hook warning. Diff-aware full lint review: zero diagnostics on owner-written changed lines |
+| Full repository lint | Still fails: 2,690 Prettier formatting errors and 29 existing warnings (23 fast-refresh, 6 hook dependencies). No non-format errors. Generated schema types excluded from manual-style lint because platform-owned; still compilation-checked. Before that exclusion: 6,478 formatting errors / 29 warnings |
+| Public browser regression | 36 public routes and signup validation rechecked; no valid signup submitted or real account created |
+| Radio/backup browser | Actual isolated WAV play/pause/stop, no prefetch, invalid URL, empty catalog, no mobile horizontal clipping and source ZIP downloads at 1280×1800 / 390×844 |
+| DM-close browser | Isolated actual UI at 1280×1800 / 390×844 / 770×585: retained history, restored lobby/roster/directory, no delete/leave/logout calls |
+| Live DB/security reads | Existing gate false, encrypted config rows zero, new tables RLS-protected, no new linter notices; no protected live station/account/message save performed |
+| Genuine member/admin workflows | Unverified: unsupported authorized sign-in session in this user-managed project |
+
+The hook-dependency warnings are potential stale-effect risks, not proven fixed defects; they were not suppressed or rewritten wholesale. The remaining formatting debt is pre-existing owner code, not a new functional compilation failure. Neither test fixtures nor public pages certify real authenticated production acceptance.

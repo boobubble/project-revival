@@ -3,4 +3,4 @@ export function verifyGuestGatewayTicket(
   secret: string,
   nowSeconds: number,
   consumeNonce: (jti: string, expiresAt: number) => boolean,
-): { guestId: string; expiresAt: number } | null;
+): { guestId: string; expiresAt: number; nonce: string } | null;

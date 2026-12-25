@@ -6,8 +6,8 @@ Current verdict: **SOURCE READY FOR CONTROLLED VPS TESTING**, single instance an
 ## Release identity
 
 - Package: `portable-chat-gateway.zip` (served by the app at `/downloads/portable-chat-gateway.zip`).
-- Package SHA-256: `cdabdbf17e4ed51e7bfd43d140bdda63e1aae40d8b81e371cfda40a3a1cc385d`.
-- The package's own `SHA256SUMS` lists 33 entries. On regeneration every entry was checked three ways: archived bytes, the `SHA256SUMS` line, and the same file in the source tree. All 33 agree.
+- Package SHA-256: `49fc9a383881c8741700e82880bf8234d92138b7478bec7f7de57f8aab394cdd`.
+- The package's own `SHA256SUMS` lists 37 entries. On regeneration every entry was checked three ways: archived bytes, the `SHA256SUMS` line, and the same file in the source tree. All 37 agree.
 - The source is identified by these content hashes. The earlier baseline revision `6d2b1e5095780b06ae4febcd737b092843478b37` belongs to `VPS_SOURCE_RECONCILIATION.md` (historical part) and does not identify this package.
 
 ## Exact package file set (SHA-256 over the archived file bytes)
@@ -16,15 +16,15 @@ Paths are relative to `services/chat-gateway/` inside the package. Future Yaarzo
 
 | Relative file | Requirement | SHA-256 |
 |---|---|---|
-| `server-secure.js` | Runtime entrypoint | `ab5d5688c774bbce4501a838779cb1c1b568d9075f9a696d43718140ce96d644` |
-| `configuration.js` | Runtime environment-only configuration | `b284765a53bb6b7acb6c089a852740df237bcddd1e2287352b0f75de19ed56a1` |
+| `server-secure.js` | Runtime entrypoint | `29c96d08a4b88352e80be3fc879ca56b74508be911a1a739d1a7316367d828a3` |
+| `configuration.js` | Runtime environment-only configuration | `7ddbee016841558ebad2597f993a93d879c33b88593c09a2fd525bcd71811fdd` |
 | `authentication.js` | Runtime JWT/account verifier (`jwks` or `auth-server` mode) | `5af0bbe71fd5e6ff4e96f16ec8e7b554710d7bed7c1b179ec498783e8209a577` |
-| `protocol.js` | Runtime authorization/persistence adapter | `e6a88ca4cbf9c70cc0178c5dba3253435aa9dca20ccd726da3634bcee110874b` |
+| `protocol.js` | Runtime authorization/persistence adapter | `0b6bf550988291afbf7eb6aeed759c8188e92f020485a96ad08d1057d7b4c0af` |
 | `delivery.js` | Runtime durable receipt/lease adapter | `a51de9de34fd904b510132f2956de2be17d5c2c6d7a64c459dfe329021d4e74b` |
-| `package.json` | Node >=22 dependency declarations, `npm start` / `npm test` | `aba0e72cefc74766fa18fe3ea37b45a7d39103babd40aa7c9661970b0a207875` |
+| `package.json` | Node >=22 dependency declarations, `npm start` / `npm test` | `1401938f5e6df19bafdf555ce14a48ffa6e089e87414760904ada1f0de5af654` |
 | `package-lock.json` | Reproducible npm resolution and integrity (lockfileVersion 3) | `9ad53c72f45484ee83c3a4593455e4f5e22ba2c0191b50e73dfacb2dadf781cd` |
-| `protocol.d.ts` | Types/reference; not imported at runtime | `53e9c6b0877ab9a2c00095c90642cf2dab403d7615d54e54d49d30ef7c1e8ada` |
-| `.env.example` | Secret-free environment template | `38d73889722ac3b5f5a081c566c10812160d72212cc3572329cb67e2b672e757` |
+| `protocol.d.ts` | Types/reference; not imported at runtime | `daac3e125eae9729df56cd4394afb1fbe6d0b7df7b393c4d3118eb0c2432f43f` |
+| `.env.example` | Secret-free environment template | `7b6e9c75c0098f1553a1bd6d8a3895538f05398b47bef75303a5bd478a46c123` |
 | `.dockerignore` | Docker build exclusions | `111dace7b6a2645a6caa0e256aff5d760e4cbe399a4ec875242c20df3626f053` |
 | `Dockerfile` | Prepared `node:22-alpine` image using `npm ci --omit=dev`; not startup-tested | `295c6d454023a2c7922682465f8652789bc259faec78f9abc174eea3810501d4` |
 | `compose.yaml` | Prepared restricted Compose file; not startup-tested | `0378f6150c8b94501f6724dc0856f50335b2cbfd53a80bd5611fa1af1ec1cf37` |
@@ -35,15 +35,15 @@ Paths are relative to `services/chat-gateway/` inside the package. Future Yaarzo
 | `scripts/install.sh` | Opt-in Linux installer (`npm ci --omit=dev`); not run on any host | `688f3a114d859303bccf455bcdde1970af82a39adc021620c106582f006c2905` |
 | `scripts/rollback.sh` | Manual rollback; not run on any host | `e5211116bf6394ffb5dceabf1e4578b96f594f80001ce53b67b5dc4b773934fe` |
 | `scripts/uninstall.sh` | Uninstall of the NEW service only; not run on any host | `b1b76bcf9b13a93b14d1036773c8742364c134bdc52ac5a88453dea6073a4532` |
-| `README.md` | Operator reference | `02fb6ecb64f11331df5e900975db28dfeaee00fea48b9c434a5cbca076f24203` |
+| `README.md` | Operator reference | `ea97ed293fb2e4b93bdd4d73626cc407fcca991eba10b23deb4da0a72b19797e` |
 | `guides/INSTALLATION.md` | Operator guide | `365edb63a18130b6a274446bde24bc0375ef100cd06fead7515e54803b479814` |
 | `guides/UPGRADE.md` | Operator guide | `f274d3007463889d3c102ab10ed892e1ba9f5516347931ba7b4f7ff07817a01c` |
 | `guides/ROLLBACK_UNINSTALL.md` | Operator guide | `304544c168e955591223279dc65d1d1f1de1a963cddd0d0757d6b84d7b4d6526` |
-| `guides/SECURITY.md` | Operator guide | `4729cd42ee276ed56ddeab779d52e60c6551232f9e95629dd2503f40b2603b7e` |
+| `guides/SECURITY.md` | Operator guide | `e43e389037173d8166947d416331f83a93bb5f9e4dcc18ae4ac9a4dea7357ad6` |
 | `guides/TROUBLESHOOTING.md` | Operator guide | `bcac55eb2e6fae366f0ed09737d861e7a9a7ad79b6f1c7d8ea11653ee4651bd2` |
 | `authentication.test.js` | Local validation only | `4e1a367dde474350e02f5db25234e1370d5a21965f44692a78340f63a6d4b85c` |
-| `configuration.test.js` | Local validation only | `f6a6ecb55f17fd09d8bddc492c77d7d5cb534b2a262aed389d4c5b065901b0d0` |
-| `protocol.test.js` | Local validation only | `ea7a798b4948ac15ef270e481d0d19dda995a3b8fc44d7107d17abb21f3546a6` |
+| `configuration.test.js` | Local validation only | `064fc30247921796146c778c06f96ca3b2af70f7990175fee3003ef2a6a36cb9` |
+| `protocol.test.js` | Local validation only | `6385fb68fe4f934d756024e8a7cb165e2bfe5e1b8603e9b0f525ad46ab43fcc0` |
 | `server.test.js` | Local loopback-socket validation only | `dfa22ed6093f13f3303f656a580fcc6164a7307258228e780f6307a9ccd88eb2` |
 | `database.test.js` | Disposable embedded PostgreSQL validation; dev dependency only | `4ce3b066babe7db690e0c1aae5320656cc1e6a060d6e61bbe19d6f9be1b7c67b` |
 
@@ -53,9 +53,9 @@ Package entries outside `services/chat-gateway/`:
 |---|---|---|
 | `docs/websocket/sql/20261221_delivery_presence.sql` | Prepared additive SQL, revision 2 (hardened, activation OFF by default); NOT applied to LIVE; path kept for the test fixture | `177803c06a4c6a0863cb3e23646dfaed1ab843c9acb0cf043567afd3c6ec3b15` |
 | `docs/websocket/sql/20261221_delivery_presence_rollback.sql` | Prepared destructive rollback for the SQL above; guarded and transactional; NOT run anywhere but disposable tests | `7755cb94d19319fb2aecb04bab6f0ddbca133839ce0613b1da9e660854efce70` |
-| `REPORT.md` | Current isolated gateway audit report | `f7a112849d9b5776501d3b7463639c1ccb9bdd23fe1eeaa08e512e8a7e284706` |
+| `REPORT.md` | Current isolated gateway audit report | `0a5272db77a94b94d98c34a88e7e235f2c2ca5f97f9db7c86c41c5d91a8584fa` |
 
-Minimum runtime payload: `server-secure.js`, `configuration.js`, `authentication.js`, `protocol.js`, `delivery.js`, `package.json` and `package-lock.json`. The package contains no `bun.lock`, no `.env`, no credentials, no repository metadata, no web bundle and no prebuilt `node_modules`; do not add any. Templates are separate operator installation inputs; tests/reference may accompany a controlled release. Verify hashes before and after transfer. No VPS transfer or deployment occurred.
+Minimum runtime payload: `server-secure.js`, `configuration.js`, `authentication.js`, `protocol.js`, `delivery.js`, `guest-delivery.js`, `package.json` and `package-lock.json`. The package contains no `bun.lock`, no `.env`, no credentials, no repository metadata, no web bundle and no prebuilt `node_modules`; do not add any. Templates are separate operator installation inputs; tests/reference may accompany a controlled release. Verify hashes before and after transfer. No VPS transfer or deployment occurred.
 
 ### Related web source fingerprints (NOT Node service payload)
 
@@ -78,7 +78,7 @@ Web source is recorded for compatibility only. It must stay in the existing TanS
 
 1. Node 22+ and npm on the gateway host; confirm `/usr/bin/node` is that Node.
 2. Verify the package SHA-256 above, extract, and run `sha256sum -c SHA256SUMS` in the extracted root.
-3. Development/verification checkout: `npm ci`, then `npm test` (34 scenarios). Production release directory: `npm ci --omit=dev` with the unmodified `package-lock.json`.
+3. Development/verification checkout: `npm ci`, then `npm test` (39 scenarios). Production release directory: `npm ci --omit=dev` with the unmodified `package-lock.json`.
 4. Start with `npm start` (`node server-secure.js`) under the dedicated service. The portable installer `scripts/install.sh --apply` performs step 3's production install itself; it was not run on any host.
 
 ## Dependencies and runtime
@@ -106,7 +106,7 @@ All settings belong in a private environment file, never chat, repository, clien
 | `HOST` | Explicit `127.0.0.1`; avoid public direct binding |
 | `PORT` | Default `3002`; inspect current occupancy; use a free loopback port for parallel test deployment and update every upstream consistently |
 | `CHAT_PATH` | Default `/chat`; exact upgrade path plus trailing slash accepted; `/secure-test` compatibility also accepted by server |
-| `CHAT_GUESTS_VERIFIED` | Leave absent/false; do not enable before separate hosted guest acceptance |
+| `CHAT_GUESTS_ENABLED` | Leave absent/false; do not enable before separate hosted guest acceptance |
 | `CHAT_AUTH_MODE` | Optional; `jwks` (default, ES256/RS256 via project JWKS) or `auth-server` (legacy symmetric tokens verified online by Supabase Auth). Any other value fails startup |
 | `CHAT_GATEWAY_TICKET_SECRET` | Optional for registered-user startup; only needed with separately verified guests, at least 32 characters and matching private app signing secret |
 
@@ -133,7 +133,7 @@ Under a later authorized deployment, validate unit and Nginx config, check ports
 
 ## Missing configuration/evidence before execution
 
-Actual VPS source hashes; Nginx TLS locations/upstreams; 3002 owner and free port; service/process owner; Node/npm paths and versions; installed files/permissions; approved exact origins; original-project private credentials; current JWT signing algorithm; real RPC/table grants and privacy contracts; authorized A/B/C sessions; controlled write-test permission and non-destructive cleanup plan. Guest gateway implementation and real hosted acceptance remain unfinished; opt-in multi-room leases are now verified locally.
+Actual VPS source hashes; Nginx TLS locations/upstreams; 3002 owner and free port; service/process owner; Node/npm paths and versions; installed files/permissions; approved exact origins; original-project private credentials; current JWT signing algorithm; real RPC/table grants and privacy contracts; authorized A/B/C sessions; controlled write-test permission and non-destructive cleanup plan. Guest gateway source and isolated mixed-identity tests are implemented; real hosted acceptance remains unfinished; opt-in multi-room leases are now verified locally.
 
 ## New database prerequisite
 
@@ -143,6 +143,15 @@ The SQL file remains prepared-only in this release and was not applied by this a
 
 ## Evidence classes (keep distinct)
 
-- **Local tests:** gateway `npm test` (37) and the application suite; loopback sockets, signed test JWTs, Supabase responses are fixtures.
+- **Local tests:** gateway `npm test` (39) and the application suite; loopback sockets, signed test JWTs, Supabase responses are fixtures.
 - **Disposable fixtures:** embedded PGlite PostgreSQL executing the prepared SQL; isolated installer upgrade/rollback harness. Nothing durable, nothing hosted.
 - **Hosted acceptance:** real VPS, Nginx/TLS, isolated Supabase with the additive SQL, authorized A/B/C accounts. **None executed.**
+
+## Guest continuation package entries
+
+- `services/chat-gateway/guest-delivery.js` — `6fdb137af16395635a73f85e24b3d49e1420d561925069828bb2040b551b821c`
+- `services/chat-gateway/guest.test.js` — `059b59b62e47737230bc815ef27bff29382175bb46399e7a1e4f8de841eae0ec`
+- `docs/platform-audit/guest-gateway.sql` — `189ece2fed1b6c0380e270a572ec6c72e06f052a32c4a510602e0f186d23f3d8`
+- `docs/platform-audit/guest-mixed-state.sql` — `8004ece065cb1cbbd34f3dc14ae63df7ffd09bb539de2f294942b7a3949d98ee`
+
+Guest extensions use the existing database activation switch, left OFF. The archive is prepared for separately authorized controlled testing; extracting it does not authorize any production migration or activation.

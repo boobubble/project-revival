@@ -56,3 +56,6 @@ use the editor.
 - Account entry stays in `src/lib/auth` and shared registration UI; resolve username credentials only in no-store server functions, retain Supabase Auth and caller-checked preference wrappers, and stage signup avatars privately with email-bound HMAC proofs until verified-owner completion, because public names and unverified uploads must never expose recovery emails or bypass account ownership.
 
 - Administrative catalog/role/overview/activity/security services stay in `src/lib/social` behind caller-checked public invoker wrappers and non-exposed `yaarzo_admin_private` helpers; versioned records, transactional audits and last-admin locking prevent stale writes and lockout.
+
+- Guest gateway admission and receipts remain separate from member JWT RPCs: service-verified HMAC tickets consume durable nonces and revalidate guest sessions; both application and database activation gates stay required, because reconnects and mixed devices must not authorize posted identities or implicitly activate production.
+- Private database backup tooling lives in services/platform-backup as a Node/PostgreSQL-client host utility, never in web-worker subprocesses; restore creates only fresh local isolated databases and verifies archives/constraints, because production data must never be overwritten for acceptance.
