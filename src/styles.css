@@ -3236,12 +3236,41 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chat-message-form 
   background: color-mix(in oklab, var(--alert) 8%, var(--card));
   line-height: 1.4;
 }
+/* OG mix: blue primary + orange/pink accents over every theme block. */
 html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] {
   --chat-incoming: color-mix(in oklab, white 88%, #60a5fa);
-  --chat-outgoing: color-mix(in oklab, white 90%, #fb923c);
+  --chat-outgoing: color-mix(in oklab, white 88%, #fb923c);
   --chat-control-edge: #4f7cf7;
   --chat-theme-gradient: linear-gradient(135deg, #19d3ff, #ff8c1a 58%, #ff3d81);
 }
+
+html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-actions button {
+  color: oklch(0.6 0.18 250);
+}
+html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-actions button:hover:not(:disabled) {
+  background: color-mix(in oklab, oklch(0.72 0.16 60) 12%, var(--card));
+  border-color: oklch(0.72 0.16 60);
+  color: oklch(0.72 0.16 60);
+}
+html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-switcher .topic-chip[data-on="true"] {
+  background: color-mix(in oklab, oklch(0.72 0.16 335) 14%, white);
+  border-color: oklch(0.68 0.16 335);
+  color: oklch(0.42 0.18 335);
+}
+html.light .chatroom-layout[data-chatroom-experience="true"] .chat-message-form button[type="submit"] {
+  background: linear-gradient(135deg, #ff8c1a, #ff3d81);
+  border-color: oklch(0.72 0.16 60);
+}
+html.light .chatroom-layout[data-chatroom-experience="true"] .chat-message-form button[type="submit"]:hover {
+  filter: brightness(1.1);
+}
+html.light .chatroom-layout[data-chatroom-experience="true"] .bg-success {
+  background-color: oklch(0.65 0.2 335) !important;
+}
+html.light .chatroom-layout[data-chatroom-experience="true"] .text-success {
+  color: oklch(0.65 0.2 335) !important;
+}
+
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-canvas {
   background:
     radial-gradient(ellipse at 50% 40%, color-mix(in oklab, var(--primary) 5%, transparent), transparent 56%),
