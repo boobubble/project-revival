@@ -1768,7 +1768,7 @@ function ProfileEditor({
         if (!displayName || (username && !usernameSchema.safeParse(username).success)) {
           setError(
             username && !usernameSchema.safeParse(username).success
-              ? "Use an available, non-reserved username (3–20 letters, numbers or underscores)."
+              ? "Use an available, non-reserved username (2–40 letters, numbers or underscores)."
               : "Enter a display name.",
           );
           setSaved(false);
@@ -1813,7 +1813,9 @@ function ProfileEditor({
         id="profile-username"
         name="username"
         defaultValue={profile.username ?? ""}
-        pattern="[A-Za-z0-9_]{3,20}"
+        pattern="[A-Za-z0-9_]{2,40}"
+        minLength={2}
+        maxLength={40}
       />
       <Label htmlFor="profile-bio">Bio</Label>
       <Textarea id="profile-bio" name="bio" maxLength={280} defaultValue={profile.bio ?? ""} />

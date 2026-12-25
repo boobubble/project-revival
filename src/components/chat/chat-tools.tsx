@@ -438,7 +438,9 @@ export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigge
                 id="profile-username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                pattern="[A-Za-z0-9_]{3,20}"
+                pattern="[A-Za-z0-9_]{2,40}"
+                minLength={2}
+                maxLength={40}
               />
               <Label htmlFor="profile-bio">Bio</Label>
               <Textarea

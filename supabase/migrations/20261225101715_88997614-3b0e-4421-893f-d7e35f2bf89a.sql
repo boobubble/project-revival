@@ -1,0 +1,11 @@
+-- yaarzo-unified-signup-username
+ALTER TABLE public.profiles DROP CONSTRAINT profiles_username_check;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_username_check CHECK (username ~ '^[A-Za-z0-9_]{2,40}$');
+CREATE OR REPLACE FUNCTION public.yaarzo_username_valid(_username text) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path='' AS $$ SELECT _username ~ '^[A-Za-z0-9_]{2,40}$' AND lower(_username) <> ALL(ARRAY['admin','administrator','moderator','mod','support','system','yaarzo','root','official','help','security','staff','everyone','anonymous','guest','null','undefined']); $$;
+REVOKE ALL ON FUNCTION public.yaarzo_username_valid(text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.yaarzo_username_valid(text) TO service_role;
+CREATE OR REPLACE FUNCTION public.yaarzo_profile_identity_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN IF TG_OP='UPDATE' AND NEW.username IS NOT DISTINCT FROM OLD.username THEN RETURN NEW; END IF; IF NEW.username IS NOT NULL THEN IF NOT public.yaarzo_username_valid(btrim(NEW.username)) THEN RAISE EXCEPTION 'invalid_or_reserved_username'; END IF; NEW.username:=lower(btrim(NEW.username)); NEW.display_name:=NEW.username; END IF; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.yaarzo_profile_identity_guard() FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION public.yaarzo_profile_presence_sync() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN UPDATE public.chat_user_presence SET display_name=NEW.display_name,avatar_url=NEW.avatar_url,gender=NEW.gender WHERE user_id=NEW.id AND (display_name IS DISTINCT FROM NEW.display_name OR avatar_url IS DISTINCT FROM NEW.avatar_url OR gender IS DISTINCT FROM NEW.gender); RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.yaarzo_profile_presence_sync() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER yaarzo_profile_presence_sync AFTER UPDATE OF username,display_name,avatar_url,gender ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.yaarzo_profile_presence_sync();
