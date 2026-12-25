@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/ui/sonner";
 import { getFaviconState } from "@/lib/favicon.functions";
 import { getLogoState } from "@/lib/branding.functions";
 import { logoHref } from "@/lib/branding";
@@ -231,6 +232,7 @@ function RootComponent() {
       <ChatAuthState>
         <NotificationFavicon href={faviconHref(initial?.favicon)} />
         <ThemeProvider initial={initial}>
+          <Toaster />
           <ChatThemeProvider>
             <SystemRuntimeProvider value={initial.systemRuntime}>
               <ActiveLogoProvider value={logoHref(initial?.logo)}>

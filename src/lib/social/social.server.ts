@@ -84,6 +84,16 @@ export async function loadSocialPage(
       const byId = new Map(totals.map((p) => [p.id, p.xp]));
       parsed.data.profiles = parsed.data.profiles.map((p) => ({ ...p, totalXp: byId.get(p.id) ?? null }));
     }
+    // Use current profile relationships for visible authors; never unmask confessions.
+    const authors = [...new Set([...parsed.data.entries.flatMap((e) => e.authorId ? [e.authorId] : []), ...parsed.data.comments.map((c) => c.authorId)])];
+    if (authors.length) {
+      const current = await client.from("profiles").select("id,display_name").in("id", authors);
+      if (!current.error) {
+        const names = new Map((current.data ?? []).map((p) => [p.id, p.display_name]));
+        parsed.data.entries = parsed.data.entries.map((e) => ({ ...e, authorName: e.kind !== "confession" && e.authorId ? names.get(e.authorId) ?? e.authorName : e.authorName }));
+        parsed.data.comments = parsed.data.comments.map((c) => ({ ...c, authorName: names.get(c.authorId) ?? c.authorName }));
+      }
+    }
     return parsed.data;
   }
   if (!isMissingContract(error)) {

@@ -12,6 +12,7 @@ import { BrandLogo } from "@/components/branding/brand-logo";
 import { ChatProvider, useChat } from "@/components/chat/chat-context";
 import { SocialLoginButtons } from "@/components/chat/social-login-buttons";
 import {
+  sendEmailSignIn,
   guestNickname,
   newGuestTag,
   sendPasswordReset,
@@ -127,6 +128,7 @@ function LoginForm({ onForgot }: { onForgot: () => void }) {
       <Button type="submit" disabled={busy} className="accent-button h-10 w-full text-sm">
         {busy ? "Logging in…" : "Login"}
       </Button>
+      <Button type="button" variant="outline" disabled={busy} className="w-full" onClick={async () => { setBusy(true); try { setNote(await sendEmailSignIn(email)); } catch { setNote("The sign-in email could not be sent. Please retry."); } finally { setBusy(false); } }}>Email me a sign-in link</Button>
       <SocialLoginButtons />
     </form>
   );

@@ -5,7 +5,7 @@ import { executeSocialAction, loadSocialPage } from "@/lib/social/social.server"
 import { emptyPage, pageInputSchema } from "@/lib/social/contracts";
 import { catalogWriteSchema } from "@/lib/social/admin-catalog";
 const id = "10000000-0000-4000-8000-000000000001";
-const asClient = (value: unknown) => value as SupabaseClient<Database>;
+const asClient = (value: unknown) => ({ from: () => ({ select: () => ({ in: async () => ({ data: [{id,display_name:"Current member"}], error: null }) }) }), ...(value as object) }) as unknown as SupabaseClient<Database>;
 describe("social service truth and authorization", () => {
   it.each([
     { section: "feed", kind: "post" as const },
@@ -78,7 +78,7 @@ describe("social service truth and authorization", () => {
       _admin: false,
     });
     expect(result.ready).toBe(true);
-    if (kind) expect(result.entries[0]?.backgroundId).toBeNull();
+    if (kind) { expect(result.entries[0]?.backgroundId).toBeNull(); expect(result.entries[0]?.authorName).toBe("Current member"); expect(result.entries[0]?.body).toBe("Content"); expect(result.entries[0]?.authorId).toBe(id); }
     if (section === "find-friends") expect(result.profiles[0]?.id).toBe(id);
   });
   it("keeps string theme settings out of the boolean Social preferences DTO", async () => {

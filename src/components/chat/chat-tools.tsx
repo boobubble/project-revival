@@ -1,3 +1,5 @@
+import { checkOwnUsername } from "@/lib/auth/identity.functions";
+import { toast } from "sonner";
 import { NotificationSettings } from "@/components/notifications/notification-settings";
 import { usernameSchema } from "@/lib/auth/identity";
 import { nicknameSchema } from "@/lib/chat/nickname";
@@ -319,6 +321,8 @@ export function RoomTools() {
 export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigger = false }: { open?: boolean; onOpenChange?: (open: boolean) => void; hideTrigger?: boolean } = {}) {
   const { me, refreshChatData } = useChat();
   const accountId = me.kind === "user" ? me.id : null;
+  const checkName = useServerFn(checkOwnUsername);
+  const [nameAvailability, setNameAvailability] = useState<string | null>(null);
   const getProfile = useServerFn(getChatProfile),
     saveProfile = useServerFn(saveChatProfile),
     getSettings = useServerFn(getChatUserSettings),
@@ -398,6 +402,7 @@ export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigge
       if (!s.ok) return setError(s.error);
       await refreshChatData();
       if (!current()) return;
+      toast.success("Profile saved. Your username is up to date.");
       setOpen(false);
     } catch {
       if (current()) setError("Settings couldn't be saved.");
@@ -437,11 +442,14 @@ export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigge
               <Input
                 id="profile-username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => { setUsername(e.target.value); setNameAvailability(null); }}
+                onBlur={() => { const value = usernameSchema.safeParse(username); if (!value.success) { setNameAvailability(value.error.issues[0]?.message ?? "Check your username."); return; } void checkName({ data: value.data }).then((r) => setNameAvailability(r.available ? "Username is available." : "This username is unavailable.")).catch(() => setNameAvailability("Availability could not be checked.")); }}
                 pattern="[A-Za-z0-9_]{2,40}"
                 minLength={2}
                 maxLength={40}
               />
+              <Button type="button" variant="link" className="h-auto p-0 text-xs" onClick={() => document.getElementById("profile-username")?.focus()}>Edit Username</Button>
+              {nameAvailability ? <p role="status" className="text-xs text-muted-foreground">{nameAvailability}</p> : null}
               <Label htmlFor="profile-bio">Bio</Label>
               <Textarea
                 id="profile-bio"

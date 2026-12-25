@@ -10,7 +10,8 @@ beforeAll(async () => {
   GRANT USAGE ON SCHEMA auth TO authenticated,anon;
   CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$SELECT nullif(current_setting('test.uid',true),'')::uuid$$;
   CREATE TABLE auth.users(id uuid PRIMARY KEY,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb);
-  CREATE TABLE profiles(id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,display_name text NOT NULL,username text,gender text,avatar_url text);
+  CREATE TABLE profiles(id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,display_name text NOT NULL,username text CHECK(username ~ '^[A-Za-z0-9_]{3,20}$'),gender text,avatar_url text);
+  CREATE TABLE chat_user_presence(user_id uuid,display_name text,avatar_url text,gender text);
   CREATE UNIQUE INDEX profiles_username_lower_idx ON profiles(lower(username)) WHERE username IS NOT NULL;
   CREATE TABLE social_entries(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),kind text,title text,body text,author_id uuid REFERENCES profiles(id),author_name text,category text);
   CREATE TABLE social_notifications(id uuid PRIMARY KEY,user_id uuid);
@@ -21,7 +22,7 @@ beforeAll(async () => {
   CREATE PUBLICATION supabase_realtime;`);
   for (const name of readdirSync("supabase/migrations").sort()) {
     const sql = readFileSync(`supabase/migrations/${name}`, "utf8");
-    if (sql.includes("-- yaarzo-account-messaging-integration") || sql.includes("CREATE SCHEMA yaarzo_identity_private") || sql.includes("CREATE FUNCTION yaarzo_identity_private.yaarzo_set_notification_preference")) await db.exec(sql);
+    if (sql.includes("-- yaarzo-account-messaging-integration") || sql.includes("CREATE SCHEMA yaarzo_identity_private") || sql.includes("CREATE FUNCTION yaarzo_identity_private.yaarzo_set_notification_preference") || sql.includes("-- yaarzo-unified-signup")) await db.exec(sql);
   }
 }, 120000);
 afterAll(() => db.close());
@@ -80,4 +81,31 @@ it("patches one notification switch without overwriting another switch or theme"
   await expect(db.query("SELECT yaarzo_set_notification_preference('theme_public',true)")).rejects.toThrow("invalid_preferences");
   await db.exec("RESET ROLE");
   expect((await db.query<{ settings: object }>("SELECT settings FROM social_preferences WHERE user_id=$1", [A])).rows[0]?.settings).toEqual({ feed: false, theme_public: "dark", sound_notifications: false, desktop_notifications: true });
+});
+
+it.each(["JD", "x".repeat(40)])("accepts new username limit %s in the database", async (name) => {
+  expect((await db.query<{ valid: boolean }>("SELECT yaarzo_username_valid($1) valid", [name])).rows[0]?.valid).toBe(true);
+});
+it.each(["J", "x".repeat(41), "bad name"])("rejects invalid username %s in the database", async (name) => {
+  await expect(db.query("UPDATE profiles SET username=$1 WHERE id=$2", [name, B])).rejects.toThrow();
+});
+it("renames the stable profile and presence without touching history or relationships", async () => {
+  await db.query("INSERT INTO chat_user_presence VALUES($1,'Other',NULL,NULL)", [B]);
+  const before = (await db.query("SELECT id,body,author_id FROM social_entries WHERE author_id=$1", [B])).rows;
+  await db.query("UPDATE profiles SET username='  Bond_8878  ' WHERE id=$1", [B]);
+  expect((await db.query("SELECT id,username,display_name FROM profiles WHERE id=$1", [B])).rows[0]).toEqual({id:B,username:'bond_8878',display_name:'bond_8878'});
+  expect((await db.query("SELECT display_name FROM chat_user_presence WHERE user_id=$1", [B])).rows[0]).toEqual({display_name:'bond_8878'});
+  expect((await db.query("SELECT id,body,author_id FROM social_entries WHERE author_id=$1", [B])).rows).toEqual(before);
+  await expect(db.query("UPDATE profiles SET username='RASHMI_123' WHERE id=$1", [B])).rejects.toThrow(/unique/i);
+});
+it("enforces owner-only profile changes under the existing policy", async () => {
+  await db.exec(`GRANT SELECT,UPDATE ON profiles TO authenticated; ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY own_read ON profiles FOR SELECT TO authenticated USING(id=auth.uid());
+    CREATE POLICY own_write ON profiles FOR UPDATE TO authenticated USING(id=auth.uid()) WITH CHECK(id=auth.uid());
+    SELECT set_config('test.uid','${A}',false); SET ROLE authenticated;`);
+  const denied = await db.query("UPDATE profiles SET username='stolen' WHERE id=$1 RETURNING id", [B]);
+  expect(denied.rows).toHaveLength(0);
+  await db.query("UPDATE profiles SET username='jd' WHERE id=$1", [A]);
+  await db.exec("RESET ROLE");
+  expect((await db.query("SELECT username FROM profiles WHERE id=$1", [A])).rows[0]).toEqual({username:'jd'});
 });

@@ -1,0 +1,3 @@
+-- yaarzo-unified-signup-preserve-legacy-display
+CREATE OR REPLACE FUNCTION public.yaarzo_profile_identity_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN IF TG_OP='UPDATE' AND NEW.username IS NOT DISTINCT FROM OLD.username THEN RETURN NEW; END IF; IF NEW.username IS NOT NULL THEN IF NOT public.yaarzo_username_valid(btrim(NEW.username)) THEN RAISE EXCEPTION 'invalid_or_reserved_username'; END IF; NEW.username:=lower(btrim(NEW.username)); IF TG_OP='UPDATE' THEN NEW.display_name:=NEW.username; END IF; END IF; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.yaarzo_profile_identity_guard() FROM PUBLIC,anon,authenticated;

@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { loginSchema, registrationSchema } from "./identity";
+import { passwordlessRegistrationSchema, loginSchema, registrationSchema } from "./identity";
 
 /** Shared email account actions; each returns a message to show, or null on success. */
 export async function signInWithEmail(email: string, password: string): Promise<string | null> {
@@ -99,4 +99,12 @@ export async function signOutAccount(): Promise<string | null> {
     const result = await supabase.auth.signOut({ scope: "local" });
     return result.error ? "Sign-out could not finish. Check your connection and retry." : null;
   } catch { return "Sign-out could not finish. Check your connection and retry."; }
+}
+
+/** Returning passwordless members use their real email; never create an account from login. */
+export async function sendEmailSignIn(email: string): Promise<string> {
+  const checked = passwordlessRegistrationSchema.shape.email.safeParse(email);
+  if (!checked.success) return "Enter your account email address to receive a sign-in link.";
+  const { error } = await supabase.auth.signInWithOtp({ email: checked.data, options: { shouldCreateUser: false, emailRedirectTo: window.location.origin } });
+  return error ? "The sign-in email could not be sent. Please retry later." : "Check your email for your secure sign-in link.";
 }

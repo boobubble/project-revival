@@ -1,3 +1,4 @@
+vi.mock("@/lib/auth/passwordless.functions", () => ({ createPasswordlessAccount: vi.fn() }));
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { ChatMe, ChatMessage } from "@/lib/chat/chat.functions";

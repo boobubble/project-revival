@@ -6,7 +6,8 @@ import { registerWithEmail, signInWithIdentifier, signOutAccount } from "@/lib/a
 beforeEach(() => { vi.clearAllMocks(); mock.signin.mockResolvedValue({ error: null }); mock.signup.mockResolvedValue({ data: { session: null }, error: null }); mock.session.mockResolvedValue({ error: null }); });
 describe("account identity rules", () => {
   it("normalizes case and whitespace", () => expect(usernameSchema.parse(" Rashmi_123 ")).toBe("rashmi_123"));
-  it.each(["ab", "x".repeat(21), "bad name", "bad@name", "<script>", "ADMIN", "Moderator", "Yaarzo"])("rejects invalid or reserved username %s", (name) => expect(usernameSchema.safeParse(name).success).toBe(false));
+  it.each(["a", "x".repeat(41), "bad name", "bad@name", "<script>", "ADMIN", "Moderator", "Yaarzo"])("rejects invalid or reserved username %s", (name) => expect(usernameSchema.safeParse(name).success).toBe(false));
+  it.each(["JD", "x".repeat(40), "Bond_8878"])("accepts username boundary %s", (name) => expect(usernameSchema.safeParse(name).success).toBe(true));
   it("requires a real recovery email for username signup", () => expect(registrationSchema.safeParse({ email: "", username: "rashmi", password: "secret12", displayName: "Rashmi" }).success).toBe(false));
   it("accepts only an unambiguous email or username identifier", () => { expect(identifierSchema.safeParse("rashmi_123").success).toBe(true); expect(identifierSchema.safeParse("r@example.com").success).toBe(true); expect(identifierSchema.safeParse("bad@name").success).toBe(false); });
   it("keeps email signup unconfirmed and sends normalized profile data", async () => {

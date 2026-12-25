@@ -53,4 +53,4 @@ use the editor.
 
 - Keyword management stays in `src/lib/seo` and `src/components/seo`; public caller-checked wrappers delegate to non-exposed `seo_keyword_private` helpers, and exact-version review plus immutable evidence history govern the approved bank, because keyword approval must not grant CMS publication or conflicting URL ownership.
 
-- Account entry stays in `src/lib/auth` and shared registration UI; resolve username credentials only in a no-store server function, reuse Supabase Auth and confirmation-triggered existing-feed posts, and expose preference writes through caller-checked wrappers into `yaarzo_identity_private`, because public usernames must not reveal private recovery emails or bypass account ownership.
+- Account entry stays in `src/lib/auth` and shared registration UI; resolve username credentials only in no-store server functions, retain Supabase Auth and caller-checked preference wrappers, and stage signup avatars privately with email-bound HMAC proofs until verified-owner completion, because public names and unverified uploads must never expose recovery emails or bypass account ownership.

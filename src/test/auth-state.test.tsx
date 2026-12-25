@@ -1,8 +1,11 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@tanstack/react-start", () => ({useServerFn: (fn: unknown) => fn}));
+vi.mock("@/lib/auth/passwordless.functions", () => ({ completeSignupPicture: auth.complete }));
 const auth = vi.hoisted(() => ({
-  callback: null as null | ((event: string, session: { user: { id: string } } | null) => void),
+  complete: vi.fn(async () => ({ok:true})),
+  callback: null as null | ((event: string, session: { user: { id: string; user_metadata?: Record<string,unknown> } } | null) => void),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -71,4 +74,16 @@ describe("provider-bound password recovery", () => {
     act(() => auth.callback?.("SIGNED_IN", { user: { id: "different-user" } }));
     expect(screen.getByRole("status").textContent).toBe("denied");
   });
+});
+
+it("completes staged signup pictures after provider verification, including link reload", async () => {
+  vi.useFakeTimers(); auth.complete.mockClear();
+  render(<ChatAuthState><RevisionProbe /></ChatAuthState>);
+  await act(async () => {
+    auth.callback?.("INITIAL_SESSION", {user:{id:"picture-owner",user_metadata:{signup_avatar_path:"private-stage"}}});
+    auth.callback?.("SIGNED_IN", {user:{id:"picture-owner",user_metadata:{signup_avatar_path:"private-stage"}}});
+    await vi.runAllTimersAsync();
+  });
+  expect(auth.complete).toHaveBeenCalledOnce();
+  expect(screen.getByRole("status")).toHaveTextContent("1");
 });

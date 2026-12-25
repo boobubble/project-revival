@@ -117,6 +117,14 @@ async function withReactions(rows: DbMessage[], userId: string | null): Promise<
   const ids = rows.map((r) => r.id);
   const counts = new Map<string, Map<string, { count: number; mine: boolean }>>();
   const attachments = new Map<string, ChatAttachment[]>();
+  // Only enrich senders of rows already authorized by the target's existing RPC.
+  const senders = [...new Set(rows.filter((r) => r.kind !== "system").flatMap((r) => r.sender_user_id ? [r.sender_user_id] : []))];
+  const profiles = new Map<string, { display_name: string; avatar_url: string | null }>();
+  if (senders.length) {
+    const current = await supabaseAdmin.from("profiles").select("id,display_name,avatar_url").in("id", senders);
+    if (current.error) throw new Error("Message sender profiles could not be loaded.");
+    for (const profile of current.data ?? []) profiles.set(profile.id, profile);
+  }
   if (ids.length) {
     const imageIds = rows
       .filter((row) => row.kind === "image" && !row.deleted_at)
@@ -160,8 +168,8 @@ async function withReactions(rows: DbMessage[], userId: string | null): Promise<
     seq: Number(r.seq),
     senderUserId: r.sender_user_id,
     senderGuestId: r.sender_guest_id,
-    senderName: r.sender_name,
-    senderAvatarUrl: r.sender_avatar_url,
+    senderName: (r.sender_user_id && r.kind !== "system" ? profiles.get(r.sender_user_id)?.display_name : null) ?? r.sender_name,
+    senderAvatarUrl: r.sender_user_id && r.kind !== "system" && profiles.has(r.sender_user_id) ? profiles.get(r.sender_user_id)!.avatar_url : r.sender_avatar_url,
     body: r.deleted_at ? null : r.body,
     kind: r.kind,
     replyToId: r.reply_to_id,

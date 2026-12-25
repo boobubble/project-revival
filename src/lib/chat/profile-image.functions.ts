@@ -90,6 +90,8 @@ export const clearProfileImage = createServerFn({ method: "POST" })
         const at = data.currentPath.indexOf(marker);
         if (at !== -1) {
           const path = data.currentPath.slice(at + marker.length);
+          const ownsPath = ["image/png", "image/jpeg", "image/webp"].some((mime) => path === profileImagePath(data.slot, context.userId, mime));
+          if (!ownsPath) return { ok: true, data: { slot: data.slot } };
           const removed = await supabaseAdmin.storage
             .from(PROFILE_BUCKET)
             .remove([path]);

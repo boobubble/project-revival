@@ -1,3 +1,4 @@
+import { checkOwnUsername } from "@/lib/auth/identity.functions";
 import { NotificationSettings } from "@/components/notifications/notification-settings";
 import { usernameSchema } from "@/lib/auth/identity";
 import {
@@ -1748,6 +1749,8 @@ function ProfileEditor({
   revision: number;
 }) {
   const save = useServerFn(saveChatProfile);
+  const checkName = useServerFn(checkOwnUsername);
+  const [nameAvailability, setNameAvailability] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -1813,10 +1816,13 @@ function ProfileEditor({
         id="profile-username"
         name="username"
         defaultValue={profile.username ?? ""}
+        onBlur={(e) => { const value = usernameSchema.safeParse(e.target.value); if (!value.success) { setNameAvailability(value.error.issues[0]?.message ?? "Check your username."); return; } void checkName({ data: value.data }).then((r) => setNameAvailability(r.available ? "Username is available." : "This username is unavailable.")).catch(() => setNameAvailability("Availability could not be checked.")); }}
         pattern="[A-Za-z0-9_]{2,40}"
         minLength={2}
         maxLength={40}
       />
+      <Button type="button" variant="link" onClick={() => document.getElementById("profile-username")?.focus()}>Edit Username</Button>
+      {nameAvailability ? <p role="status" className="text-xs text-muted-foreground">{nameAvailability}</p> : null}
       <Label htmlFor="profile-bio">Bio</Label>
       <Textarea id="profile-bio" name="bio" maxLength={280} defaultValue={profile.bio ?? ""} />
       <input type="hidden" name="gender" value={profile.gender ?? ""} />

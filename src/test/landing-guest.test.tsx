@@ -10,7 +10,8 @@ const state = vi.hoisted(() => ({
   signup: vi.fn(),
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(), signInUsername: vi.fn() }));
+vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(async () => ({ available: true })), signInUsername: vi.fn() }));
+vi.mock("@/lib/auth/passwordless.functions", () => ({ createPasswordlessAccount: state.signup, completeSignupPicture: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
     <a href={to} {...(props as object)}>
@@ -36,7 +37,7 @@ beforeEach(() => {
   state.me = { kind: "none", name: "Guest" };
   state.join.mockResolvedValue(null);
   state.signin.mockResolvedValue({ error: null });
-  state.signup.mockResolvedValue({ data: { session: null }, error: null });
+  state.signup.mockResolvedValue({ ok: true, message: "Check your email to verify and sign in." });
 });
 afterEach(() => {
   cleanup();
@@ -87,21 +88,17 @@ describe("landing entry popup", () => {
     expect(state.join).not.toHaveBeenCalled();
     expect(state.navigate).toHaveBeenCalledWith({ to: "/chatroom", search: {} });
   });
-  it("registers inside the popup and refuses mismatched passwords", async () => {
+  it("registers inside the popup with one passwordless form", async () => {
     render(<YaarzoLanding />);
     fireEvent.click(screen.getAllByRole("button", { name: "Login" })[0]!);
     fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
-    fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "Rahul" } });
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "r@example.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret12" } });
-    fireEvent.change(screen.getByLabelText("Confirm Password"), { target: { value: "secret13" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Passwords do not match");
-    expect(state.signup).not.toHaveBeenCalled();
-    fireEvent.change(screen.getByLabelText("Confirm Password"), { target: { value: "secret12" } });
+    expect(screen.queryByLabelText("Password")).toBeNull();
+    expect(screen.queryByText("Continue with Email")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "JD" } });
+    fireEvent.change(screen.getByLabelText("Email Address"), { target: { value: "r@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
     await waitFor(() => expect(state.signup).toHaveBeenCalledTimes(1));
-    expect(await screen.findByRole("status")).toHaveTextContent("Check your email");
+    expect(await screen.findByText("Check your email to verify and sign in.")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Back to Login" }));
     expect(screen.getByRole("tab", { name: "Login" })).toHaveAttribute("aria-selected", "true");
   });

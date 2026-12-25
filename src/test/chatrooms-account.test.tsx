@@ -27,7 +27,8 @@ vi.mock("@/components/chat/chat-theme-context", () => ({
 }));
 vi.mock("@/components/branding/brand-logo", () => ({ BrandLogo: () => <span>Yaarzo</span> }));
 vi.mock("@/components/social/member-xp", () => ({ MemberXp: () => null, useMemberXp: () => ({ data: undefined }) }));
-vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(), signInUsername: vi.fn() }));
+vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(async () => ({ available: true })), signInUsername: vi.fn() }));
+vi.mock("@/lib/auth/passwordless.functions", () => ({ createPasswordlessAccount: state.signup, completeSignupPicture: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/social-login.functions", () => ({
   getSocialLoginAvailability: vi.fn(async () => ({
@@ -48,7 +49,7 @@ import { ProfileAccount } from "@/components/chat/chat-parts";
 beforeEach(() => {
   state.me = { kind: "none", name: "Guest" };
   state.meLoaded = true;
-  state.signup.mockResolvedValue({ data: { session: null }, error: null });
+  state.signup.mockResolvedValue({ ok: true, message: "Check your email to verify your account." });
   state.signin.mockResolvedValue({ error: null });
   state.join.mockResolvedValue(null);
 });
@@ -76,21 +77,16 @@ describe("existing account form presentations", () => {
     render(<ProfileAccount initialMode="signup" />);
     expect(screen.queryByRole("button", { name: /sign in|sign up/i })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Create Account" })).toHaveLength(1);
-    fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "Visitor" } });
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "visitor@example.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
-    fireEvent.change(screen.getByLabelText("Confirm Password"), { target: { value: "test-password" } });
+    expect(screen.queryByLabelText("Password")).toBeNull();
+    expect(screen.queryByRole("group", {name:"Registration method"})).toBeNull();
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "Visitor" } });
+    fireEvent.change(screen.getByLabelText("Email Address"), { target: { value: "visitor@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
-    await waitFor(() =>
-      expect(state.signup).toHaveBeenCalledWith(
-        expect.objectContaining({
-          options: expect.objectContaining({
-            emailRedirectTo: window.location.origin,
-          }),
-        }),
-      ),
-    );
-    expect(await screen.findByRole("status")).toHaveTextContent("confirm your account");
+    await waitFor(() => expect(state.signup).toHaveBeenCalledTimes(1));
+    const form = state.signup.mock.calls[0]?.[0].data as FormData;
+    expect(form.get("username")).toBe("visitor");
+    expect(form.get("email")).toBe("visitor@example.com");
+    expect(await screen.findByText("Check your email to verify your account.")).toBeVisible();
     expect(state.signin).not.toHaveBeenCalled();
   });
   it("keeps login on the public presentation using the existing provider", async () => {

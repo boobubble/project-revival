@@ -1,3 +1,4 @@
+import { sendEmailSignIn } from "@/lib/auth/account-actions";
 import { RegistrationForm } from "./registration-form";
 import { signInUsername } from "@/lib/auth/identity.functions";
 import { BrandLogo } from "@/components/branding/brand-logo";
@@ -300,7 +301,7 @@ export function ProfileAccount({
               ? "Send reset link"
               : "Create account"}
       </Button>
-      {mode === "signin" ? <SocialLoginButtons /> : null}
+      {mode === "signin" ? <><Button type="button" variant="outline" disabled={busy} className="mt-2 w-full text-xs" onClick={async () => { setBusy(true); try { setNote(await sendEmailSignIn(email)); } catch { setNote("The sign-in email could not be sent. Please retry."); } finally { setBusy(false); } }}>Email me a sign-in link</Button><SocialLoginButtons /></> : null}
       {mode === "signin" ? (
         <Button
           type="button"
