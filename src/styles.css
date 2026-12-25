@@ -3089,16 +3089,22 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chat-member-profil
 
 /* Light chatroom surfaces: warm neutrals and clearer panel separation. */
 html.light .chatroom-layout[data-chatroom-experience="true"] {
-  --background: oklch(0.972 0.014 84);
+  --background: oklch(0.975 0.01 285);
   --foreground: oklch(0.245 0.035 270);
   --card: oklch(1 0 0);
   --popover: oklch(1 0 0);
-  --sidebar: oklch(0.993 0.008 84);
+  --sidebar: oklch(0.995 0.006 285);
   --border: oklch(0.89 0.018 270);
   --muted-foreground: oklch(0.48 0.035 270);
-  --chatroom-panel: oklch(0.997 0.006 84);
+  --chatroom-panel: oklch(0.997 0.004 285);
   --chatroom-panel-raised: oklch(1 0 0);
   --chatroom-rule: oklch(0.88 0.026 270);
+  /* OG-card brand mix: electric blue primary + warm orange highlight. */
+  --primary: oklch(0.6 0.18 250);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.6 0.18 250);
+  --highlight: oklch(0.72 0.16 60);
+  --chat-theme-gradient: linear-gradient(135deg, #19d3ff, #ff8c1a 58%, #ff3d81);
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -3140,7 +3146,7 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chatroom-empty-sta
   padding: clamp(28px, 5vw, 42px);
   background:
     radial-gradient(circle at 90% 0%, oklch(0.95 0.035 292 / 76%), transparent 38%),
-    linear-gradient(145deg, white 24%, oklch(0.99 0.012 84));
+    linear-gradient(145deg, white 24%, oklch(0.99 0.012 285));
   box-shadow: inset 0 1px white, 0 18px 42px oklch(0.35 0.035 270 / 8%);
 }
 html.light .chatroom-layout[data-chatroom-experience="true"] .chatroom-guest-mark {
@@ -3233,7 +3239,7 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chat-message-form 
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-canvas {
   background:
     radial-gradient(ellipse at 50% 40%, oklch(0.94 0.035 292 / 55%), transparent 56%),
-    linear-gradient(145deg, oklch(0.968 0.015 84), oklch(0.955 0.018 82));
+    linear-gradient(145deg, oklch(0.968 0.014 285), oklch(0.955 0.018 285));
 }
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-toolbar,
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-switcher,
@@ -3251,7 +3257,7 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chatroom-empty-sta
   border-color: oklch(0.84 0.045 285);
   background:
     radial-gradient(circle at 100% 0%, oklch(0.95 0.045 292 / 85%), transparent 42%),
-    linear-gradient(145deg, white 20%, oklch(0.99 0.014 84));
+    linear-gradient(145deg, white 20%, oklch(0.99 0.014 285));
   box-shadow: inset 0 1px white, 0 22px 54px oklch(0.32 0.04 270 / 10%);
 }
 @media (max-width: 639px) {
@@ -4584,10 +4590,11 @@ html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .c
   box-shadow: 0 2px 7px #1720330a;
 }
 html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="boobubble_default_chat"] {
-  --chat-empty-surface: linear-gradient(140deg, #fff 55%, #f5fff5);
-  --chat-control-edge: #65bf8e;
-  --chat-incoming: color-mix(in oklab, white 93%, #65bf8e);
-  --chat-outgoing: color-mix(in oklab, white 94%, #8b5cf6);
+  /* Brand combo: blue incoming bubbles + warm orange own bubbles, like the logo. */
+  --chat-empty-surface: linear-gradient(140deg, #ffffff 55%, #eef4ff);
+  --chat-control-edge: #4f7cf7;
+  --chat-incoming: color-mix(in oklab, white 88%, #60a5fa);
+  --chat-outgoing: color-mix(in oklab, white 90%, #fb923c);
 }
 html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme="discord"] {
   --chat-empty-surface: linear-gradient(145deg, #fff 48%, #eef0ff);
