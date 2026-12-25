@@ -85,7 +85,7 @@ export function verifyGuestGatewayTicket(ticket, secret, nowSeconds, consumeNonc
   )
     return null;
   if (!consumeNonce(claims.jti, claims.exp)) return null;
-  return { guestId: claims.sub, expiresAt: claims.exp };
+  return { guestId: claims.sub, expiresAt: claims.exp, nonce: claims.jti };
 }
 
 export async function authorizeTarget(admin, actor, target) {

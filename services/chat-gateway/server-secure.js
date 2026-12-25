@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
 import { pathToFileURL } from "node:url";
+import { createGuestDeliveryAdapter } from "./guest-delivery.js";
 import { createDeliveryAdapter } from "./delivery.js";
 import { createAccountVerifier } from "./authentication.js";
 import { WebSocket, WebSocketServer } from "ws";
@@ -38,7 +39,10 @@ export function createChatGateway(options = {}) {
     options.verifyAccount ??
     createAccountVerifier(SUPABASE_URL, admin.auth, undefined, config.authMode);
   const CHAT_PATH = config.path;
-  const GUESTS_ENABLED = false; // Guest acceptance is deliberately disabled.
+  const GUESTS_ENABLED =
+    env.CHAT_GUESTS_ENABLED === "true" &&
+    typeof GUEST_TICKET_SECRET === "string" &&
+    GUEST_TICKET_SECRET.length >= 32;
   let shuttingDown = false;
   const verifiedAt = { authentication: null, room: null, dm: null, persistence: null, read: null };
   const MAX_CONNECTIONS_PER_IP = 5;
@@ -125,6 +129,15 @@ export function createChatGateway(options = {}) {
   }
 
   async function roomUsers(actor, target) {
+    if (actor.guestId) {
+      const { data, error } = await admin.rpc("chat_guest_gateway_presence", {
+        _room_id: target.roomId,
+        _user_id: null,
+        _guest_id: actor.guestId,
+      });
+      if (error) throw new Error("presence_unavailable");
+      return (data ?? []).map((row) => ({ guest_id: row.guest_id }));
+    }
     const { data, error } = await admin.rpc("chat_list_device_presence", {
       _room_id: target.roomId,
       _user_id: actor.userId,
@@ -145,6 +158,7 @@ export function createChatGateway(options = {}) {
           type: "typing",
           target: membership.target,
           userId: socket.actor.userId,
+          guestId: socket.actor.guestId,
           active: false,
         },
         socket,
@@ -153,12 +167,20 @@ export function createChatGateway(options = {}) {
     await membership.delivery.lease(null, false);
     if (!membership.target.roomId || hasIdentityTarget(socket.identityKey, key)) return;
     const users = await roomUsers(socket.actor, membership.target);
-    if (users.some((u) => u.user_id === socket.actor.userId)) return;
+    if (
+      users.some((u) =>
+        socket.actor.userId
+          ? u.user_id === socket.actor.userId
+          : u.guest_id === socket.actor.guestId,
+      )
+    )
+      return;
     await publishToTarget(key, {
       type: "presence",
       scope: "room",
       target: membership.target,
       userId: socket.actor.userId,
+      guestId: socket.actor.guestId,
       status: "offline",
     });
   }
@@ -186,6 +208,16 @@ export function createChatGateway(options = {}) {
         .select("user_id")
         .eq("conversation_id", event.target.conversationId);
       if (error) throw new Error("fanout_unavailable");
+      if (GUESTS_ENABLED) {
+        const { data: guests, error: guestError } = await admin
+          .from("chat_guest_conversation_members")
+          .select("guest_session_id")
+          .eq("conversation_id", event.target.conversationId);
+        if (guestError) throw new Error("fanout_unavailable");
+        for (const member of guests ?? [])
+          for (const device of connectionsByIdentity.get(`g:${member.guest_session_id}`) ?? [])
+            subscribers.add(device);
+      }
       for (const member of data ?? []) {
         for (const device of connectionsByIdentity.get(`u:${member.user_id}`) ?? [])
           subscribers.add(device);
@@ -210,6 +242,10 @@ export function createChatGateway(options = {}) {
     }
     let delivered = false;
     for (const recipient of allowed) {
+      if (recipient.actor.guestId && !(await guestSession(recipient.actor.guestId))) {
+        recipient.close(1008, "Session expired");
+        continue;
+      }
       if (event.userId && recipient.actor.userId && event.userId !== recipient.actor.userId) {
         const { data, error } = await admin
           .from("chat_user_blocks")
@@ -263,6 +299,28 @@ export function createChatGateway(options = {}) {
     if (usedGuestTickets.has(jti) || usedGuestTickets.size >= MAX_USED_GUEST_TICKETS) return false;
     usedGuestTickets.set(jti, expiresAt);
     return true;
+  }
+
+  async function guestSession(guestId, nonce = null, ticketExpiresAt = null) {
+    const { data, error } = await admin.rpc("chat_guest_gateway_session", {
+      _guest_id: guestId,
+      _nonce: nonce,
+      _ticket_expires_at: ticketExpiresAt,
+    });
+    if (
+      error ||
+      typeof data !== "string" ||
+      !Number.isFinite(Date.parse(data)) ||
+      Date.parse(data) <= Date.now()
+    )
+      return null;
+    return Math.floor(Date.parse(data) / 1000);
+  }
+
+  function deliveryFor(socket, deviceId) {
+    return socket.actor.guestId
+      ? createGuestDeliveryAdapter(admin, socket.actor.guestId, deviceId)
+      : createDeliveryAdapter(socket.userClient, deviceId);
   }
 
   async function authenticate(socket, frame) {
@@ -323,11 +381,19 @@ export function createChatGateway(options = {}) {
         );
         if (!verified) throw new Error("Invalid guest ticket");
         if (socket.readyState !== WebSocket.OPEN) return;
+        const sessionExpiry = await guestSession(
+          verified.guestId,
+          verified.nonce,
+          new Date(verified.expiresAt * 1000).toISOString(),
+        );
+        if (!sessionExpiry) throw new Error("Invalid guest session");
         socket.actor = { userId: null, guestId: verified.guestId };
-        socket.expiresAt = verified.expiresAt;
+        socket.delivery = deliveryFor(socket, socket.connectionId);
+        await socket.delivery.lease(null);
+        socket.expiresAt = sessionExpiry;
         socket.expiryTimer = setTimeout(
           () => socket.close(1008, "Session expired"),
-          Math.max(0, verified.expiresAt * 1000 - Date.now()),
+          Math.max(0, sessionExpiry * 1000 - Date.now()),
         );
         clearTimeout(socket.authTimeout);
         addIdentityConnection(socket);
@@ -384,17 +450,17 @@ export function createChatGateway(options = {}) {
     let wasRoomOnline = false;
     if (target.roomId) {
       try {
-        wasRoomOnline = (await roomUsers(socket.actor, target)).some(
-          (u) => u.user_id === socket.actor.userId,
+        wasRoomOnline = (await roomUsers(socket.actor, target)).some((u) =>
+          socket.actor.userId
+            ? u.user_id === socket.actor.userId
+            : u.guest_id === socket.actor.guestId,
         );
       } catch {
         sendFrame(socket, { type: "join_ack", requestId, ok: false, code: "presence_unavailable" });
         return;
       }
     }
-    const delivery =
-      socket.targets.get(key)?.delivery ??
-      createDeliveryAdapter(socket.userClient, crypto.randomUUID());
+    const delivery = socket.targets.get(key)?.delivery ?? deliveryFor(socket, crypto.randomUUID());
     let leaseReady = false;
     try {
       await delivery.lease(target);
@@ -414,7 +480,7 @@ export function createChatGateway(options = {}) {
     sendFrame(socket, { type: "join_ack", requestId, ok: true, target });
     sendFrame(socket, { type: target.roomId ? "room.joined" : "dm.joined", target });
     // Scoped snapshot only, no globally visible user directory.
-    if (target.roomId) {
+    if (target.roomId && socket.actor.userId) {
       const users = (await roomUsers(socket.actor, target)).map((u) => u.user_id);
       const visible = [];
       for (const id of users) {
@@ -438,7 +504,7 @@ export function createChatGateway(options = {}) {
       _room_id: target.roomId,
       _conversation_id: target.conversationId,
       _user_id: socket.actor.userId,
-      _guest_id: null,
+      _guest_id: socket.actor.guestId,
       _before_seq: null,
       _after_seq: null,
       _limit: 100,
@@ -457,6 +523,7 @@ export function createChatGateway(options = {}) {
         type: "presence",
         target,
         userId: socket.actor.userId,
+        guestId: socket.actor.guestId,
         status: "online",
       });
     }
@@ -496,6 +563,7 @@ export function createChatGateway(options = {}) {
       const event = {
         type: "message",
         userId: socket.actor.userId,
+        guestId: socket.actor.guestId,
         target: persisted.target,
         messageId: persisted.message.id,
         seq: persisted.message.seq,
@@ -562,7 +630,7 @@ export function createChatGateway(options = {}) {
       return;
     }
     try {
-      await socket.delivery.received(ids);
+      await socket.delivery.received(ids, target);
     } catch {
       sendFrame(socket, {
         type: "delivery_ack",
@@ -635,14 +703,30 @@ export function createChatGateway(options = {}) {
           );
         }, options.typingTimeoutMs ?? 5000),
       );
-    publishSafely(key, { type: "typing", target, userId: socket.actor.userId, active }, socket);
+    publishSafely(
+      key,
+      {
+        type: "typing",
+        target,
+        userId: socket.actor.userId,
+        guestId: socket.actor.guestId,
+        active,
+      },
+      socket,
+    );
   }
 
   async function handleRead(socket, frame) {
     const requestId = typeof frame.requestId === "string" ? frame.requestId : null;
     const target = parseTarget(frame.target);
     const seq = frame.seq;
-    if (!requestId || !target || !Number.isSafeInteger(seq) || seq < 0 || !socket.actor.userId) {
+    if (
+      !requestId ||
+      !target ||
+      !Number.isSafeInteger(seq) ||
+      seq < 0 ||
+      (!socket.actor.userId && !socket.actor.guestId)
+    ) {
       sendFrame(socket, { type: "read_ack", requestId, ok: false, code: "forbidden" });
       return;
     }
@@ -658,7 +742,7 @@ export function createChatGateway(options = {}) {
       _room_id: target.roomId,
       _conversation_id: target.conversationId,
       _user_id: socket.actor.userId,
-      _guest_id: null,
+      _guest_id: socket.actor.guestId,
       _before_seq: null,
       _after_seq: seq - 1,
       _limit: 1,
@@ -667,12 +751,20 @@ export function createChatGateway(options = {}) {
       sendFrame(socket, { type: "read_ack", requestId, ok: false, code: "invalid_sequence" });
       return;
     }
-    const { error } = await admin.rpc("chat_mark_read", {
-      _user_id: socket.actor.userId,
-      _room_id: target.roomId,
-      _conversation_id: target.conversationId,
-      _seq: seq,
-    });
+    if (socket.actor.guestId && !target.conversationId) {
+      sendFrame(socket, { type: "read_ack", requestId, ok: false, code: "forbidden" });
+      return;
+    }
+    const { error } = await admin.rpc(
+      socket.actor.guestId ? "chat_mark_read_guest" : "chat_mark_read",
+      {
+        ...(socket.actor.guestId
+          ? { _guest_id: socket.actor.guestId }
+          : { _user_id: socket.actor.userId, _room_id: target.roomId }),
+        _conversation_id: target.conversationId,
+        _seq: seq,
+      },
+    );
     if (error) {
       sendFrame(socket, {
         type: "read_ack",
@@ -690,6 +782,7 @@ export function createChatGateway(options = {}) {
         type: "read_receipt",
         target,
         userId: socket.actor.userId,
+        guestId: socket.actor.guestId,
         seq,
       },
       socket,
@@ -756,12 +849,17 @@ export function createChatGateway(options = {}) {
       target,
       messageId: frame.messageId,
       userId: socket.actor.userId,
+      guestId: socket.actor.guestId,
     });
   }
 
   async function handleFrame(socket, frame) {
     if (!socket.actor) return authenticate(socket, frame);
     if (socket.expiresAt * 1000 <= Date.now()) {
+      socket.close(1008, "Session expired");
+      return;
+    }
+    if (socket.actor.guestId && !(await guestSession(socket.actor.guestId))) {
       socket.close(1008, "Session expired");
       return;
     }
@@ -950,12 +1048,18 @@ export function createChatGateway(options = {}) {
               for (const target of roomTargets) {
                 if (hasIdentityTarget(identityKey, targetKey(target))) continue;
                 const users = await roomUsers(actor, target);
-                if (users.some((u) => u.user_id === actor.userId)) continue;
+                if (
+                  users.some((u) =>
+                    actor.userId ? u.user_id === actor.userId : u.guest_id === actor.guestId,
+                  )
+                )
+                  continue;
                 await publishToTarget(targetKey(target), {
                   type: "presence",
                   scope: "room",
                   target,
                   userId: actor.userId,
+                  guestId: actor.guestId,
                   status: "offline",
                 });
               }
@@ -1013,6 +1117,16 @@ export function createChatGateway(options = {}) {
       }
       socket.isAlive = false;
       socket.ping();
+      if (socket.actor?.guestId) {
+        socket.queue = socket.queue
+          .then(async () => {
+            if (!(await guestSession(socket.actor.guestId))) throw new Error("expired");
+            await socket.delivery.lease(null);
+            for (const membership of socket.targets.values())
+              await membership.delivery.lease(membership.target);
+          })
+          .catch(() => socket.close(1013, "Guest session or presence unavailable"));
+      }
       if (socket.actor?.userId && socket.accessToken) {
         socket.queue = socket.queue
           .then(async () => {

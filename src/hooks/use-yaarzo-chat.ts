@@ -239,7 +239,7 @@ export function useYaarzoChat() {
       setGatewayConnection(INITIAL_CHAT_GATEWAY_STATE);
       return;
     }
-    if (chatGatewayEnabled && actorKind === "user" && actorId) {
+    if (chatGatewayEnabled && (actorKind === "user" || actorKind === "guest") && actorId) {
       if (typeof WebSocket === "undefined") {
         setGatewayConnection({ status: "unavailable", reconnectAttempt: 0 });
         return;
@@ -340,7 +340,7 @@ export function useYaarzoChat() {
       gatewaySessionRef.current = session;
       const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
         if (event === "TOKEN_REFRESHED") session.reconnectNow();
-        if (event === "SIGNED_OUT") session.stop();
+        if (event === "SIGNED_OUT" && actorKind === "user") session.stop();
       });
       const recover = () => {
         if (document.visibilityState === "visible") session.reconnectNow();
@@ -651,14 +651,18 @@ export function useYaarzoChat() {
     const run = async () => {
       if (!roomId || beating || signingOut.current || cancelled) return;
       beating = true;
-      const request = beat({ data: { roomId, devicePresence: chatGatewayEnabled } }).catch(() => null);
+      const request = beat({ data: { roomId, devicePresence: chatGatewayEnabled } }).catch(
+        () => null,
+      );
       presenceRequests.current.add(request);
       const r = await request;
       presenceRequests.current.delete(request);
       beating = false;
       if (!cancelled && identity === identityRequest.current && r?.ok) setPresence(r.data);
     };
-    presenceWakeRef.current = () => { void run(); };
+    presenceWakeRef.current = () => {
+      void run();
+    };
     void run();
     const id = setInterval(run, 25000);
     return () => {
@@ -840,10 +844,11 @@ export function useYaarzoChat() {
         });
     };
     const stopPersonal = subscribePersonalUnread(userId, () => {
-      if (!cancelled && !eventTimer) eventTimer = setTimeout(() => {
-        eventTimer = undefined;
-        run();
-      }, CHAT_EVENT_BATCH_MS);
+      if (!cancelled && !eventTimer)
+        eventTimer = setTimeout(() => {
+          eventTimer = undefined;
+          run();
+        }, CHAT_EVENT_BATCH_MS);
     });
     const id = setInterval(run, 15000);
     window.addEventListener("online", run);
@@ -1081,7 +1086,10 @@ export function useYaarzoChat() {
       if (me.kind !== "guest") {
         const { signOutAccount } = await import("@/lib/auth/account-actions");
         const logoutError = await signOutAccount();
-        if (logoutError) { setError(logoutError); return false; }
+        if (logoutError) {
+          setError(logoutError);
+          return false;
+        }
       }
       setMe({ kind: "none" });
       setTarget(null);

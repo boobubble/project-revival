@@ -49,7 +49,11 @@ test("verifies a signed, short-lived, single-use guest ticket", () => {
   const consumed = new Set();
   const consume = (jti) => !consumed.has(jti) && Boolean(consumed.add(jti));
   const valid = verifyGuestGatewayTicket(ticket, secret, 1_700_000_001, consume);
-  assert.deepEqual(valid, { guestId, expiresAt: 1_700_000_030 });
+  assert.deepEqual(valid, {
+    guestId,
+    expiresAt: 1_700_000_030,
+    nonce: JSON.parse(Buffer.from(ticket.split(".")[1], "base64url")).jti,
+  });
   assert.equal(verifyGuestGatewayTicket(ticket, secret, 1_700_000_001, consume), null);
   assert.equal(
     verifyGuestGatewayTicket(ticket, `${secret}x`, 1_700_000_001, () => true),

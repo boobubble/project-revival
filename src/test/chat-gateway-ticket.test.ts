@@ -21,6 +21,6 @@ it("signs a guest ticket the gateway verifies without exposing the guest cookie"
     },
   );
   expect(signed.expiresAt).toBe(now + 30);
-  expect(verified).toEqual({ guestId, expiresAt: now + 30 });
+  expect(verified).toEqual({ guestId, expiresAt: now + 30, nonce });
   expect(signed.ticket).not.toContain("yz_guest");
 });
