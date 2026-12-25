@@ -3238,14 +3238,14 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chat-message-form 
 }
 /* OG mix: blue primary + orange/pink accents over every theme block. */
 html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] {
-  --chat-incoming: color-mix(in oklab, white 88%, #60a5fa);
-  --chat-outgoing: color-mix(in oklab, white 88%, #fb923c);
-  --chat-control-edge: #4f7cf7;
-  --chat-theme-gradient: linear-gradient(135deg, #19d3ff, #ff8c1a 58%, #ff3d81);
+  --chat-incoming: color-mix(in oklab, white 88%, #60a5fa) !important;
+  --chat-outgoing: color-mix(in oklab, white 88%, #fb923c) !important;
+  --chat-control-edge: #4f7cf7 !important;
+  --chat-theme-gradient: linear-gradient(135deg, #19d3ff, #ff8c1a 58%, #ff3d81) !important;
 }
 
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-actions button {
-  color: oklch(0.6 0.18 250);
+  color: oklch(0.6 0.18 250) !important;
 }
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-actions button:hover:not(:disabled) {
   background: color-mix(in oklab, oklch(0.72 0.16 60) 12%, var(--card));
