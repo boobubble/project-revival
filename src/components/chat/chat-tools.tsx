@@ -1,5 +1,6 @@
 import { NotificationSettings } from "@/components/notifications/notification-settings";
 import { usernameSchema } from "@/lib/auth/identity";
+import { nicknameSchema } from "@/lib/chat/nickname";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -381,12 +382,14 @@ export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigge
       const checked = usernameSchema.safeParse(username);
       if (!checked.success) { setError(checked.error.issues[0]?.message ?? "Check your username."); return; }
     }
+    const nickname = nicknameSchema.safeParse(name);
+    if (!nickname.success) { setError(nickname.error.issues[0]?.message ?? "Check your nickname."); return; }
     setBusy(true);
     setError(null);
     const current = fence.capture();
     try {
       const p = await saveProfile({
-        data: { displayName: name, username: username || null, bio, gender },
+        data: { displayName: nickname.data, username: username || null, bio, gender },
       });
       if (!current()) return;
       if (!p.ok) return setError(p.error);
@@ -427,6 +430,7 @@ export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigge
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
+                minLength={2}
                 maxLength={40}
               />
               <Label htmlFor="profile-username">Username</Label>

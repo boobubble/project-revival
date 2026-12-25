@@ -1,4 +1,5 @@
 import { usernameSchema } from "@/lib/auth/identity";
+import { nicknameSchema } from "./nickname";
 import { createServerFn } from "@tanstack/react-start";
 import { deleteCookie, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -915,7 +916,7 @@ export const saveChatProfile = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
       .object({
-        displayName: z.string().trim().min(1).max(40),
+        displayName: nicknameSchema,
         username: usernameSchema.nullable(),
         bio: z.string().max(280),
         gender: z.enum(["male", "female", "other"]).nullable(),

@@ -2181,3 +2181,28 @@ html.light .chat-action-icon[data-icon-theme="yahoo_messenger"] { --icon-metal: 
 @media (min-width: 768px) {
   .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .yaarzo-message-row { max-width: 80%; }
 }
+
+/* Composer ink must follow appearance, not the default theme's dark-only ink. */
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chat-message-form textarea {
+  color: var(--foreground);
+  -webkit-text-fill-color: currentColor;
+  caret-color: currentColor;
+  opacity: 1;
+}
+.chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chat-message-form textarea::placeholder {
+  color: var(--muted-foreground);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
+}
+html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chat-message-form textarea {
+  color: var(--yaarzo-ink-light, #172033);
+}
+html.dark .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chat-message-form textarea {
+  color: var(--yaarzo-ink-dark, #f3f4fa);
+}
+html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chat-message-form textarea::placeholder {
+  color: var(--yaarzo-muted-light, #5a6a56);
+}
+html.dark .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] .chat-message-form textarea::placeholder {
+  color: var(--yaarzo-muted-dark, #adbea8);
+}
