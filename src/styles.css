@@ -3236,12 +3236,18 @@ html.light .chatroom-layout[data-chatroom-experience="true"] .chat-message-form 
   background: color-mix(in oklab, var(--alert) 8%, var(--card));
   line-height: 1.4;
 }
+html.light .chatroom-layout[data-chatroom-experience="true"][data-chat-theme] {
+  --chat-incoming: color-mix(in oklab, white 88%, #60a5fa);
+  --chat-outgoing: color-mix(in oklab, white 90%, #fb923c);
+  --chat-control-edge: #4f7cf7;
+  --chat-theme-gradient: linear-gradient(135deg, #19d3ff, #ff8c1a 58%, #ff3d81);
+}
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-canvas {
   background:
-    radial-gradient(ellipse at 50% 40%, oklch(0.94 0.035 292 / 55%), transparent 56%),
-    linear-gradient(145deg, oklch(0.968 0.014 285), oklch(0.955 0.018 285));
+    radial-gradient(ellipse at 50% 40%, color-mix(in oklab, var(--primary) 5%, transparent), transparent 56%),
+    radial-gradient(ellipse at 55% 0%, color-mix(in oklab, var(--primary) 4%, transparent), transparent 48%),
+    var(--background);
 }
-html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-toolbar,
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-room-switcher,
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-members-panel,
 html.light .chatroom-layout[data-chatroom-experience="true"] .chat-member-profile-panel,
