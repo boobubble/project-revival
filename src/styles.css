@@ -2744,7 +2744,7 @@ html.light {
   --overlay: oklch(0.2 0.03 280 / 40%);
   --highlight: oklch(0.48 0.22 335);
   --cyan: oklch(0.43 0.1 225);
-  --success: oklch(0.44 0.13 158);
+  --success: oklch(0.48 0.14 250);
   --amber: oklch(0.46 0.11 70);
   --alert: oklch(0.5 0.23 350);
   --button-start: oklch(0.5 0.24 335);
