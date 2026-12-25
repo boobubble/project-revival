@@ -6,7 +6,7 @@ let db: PGlite;
 const A = "11111111-1111-4111-8111-111111111111", G = "22222222-2222-4222-8222-222222222222", R = "33333333-3333-4333-8333-333333333333";
 beforeAll(async () => {
  db = new PGlite();
- await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA chat_private;
+ await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE SCHEMA chat_private; CREATE SCHEMA realtime; CREATE FUNCTION realtime.send(jsonb,text,text,boolean) RETURNS void LANGUAGE sql AS $$SELECT$$;
  CREATE TABLE profiles(id uuid PRIMARY KEY,display_name text,username text,avatar_url text,gender text,updated_at timestamptz DEFAULT now());
  CREATE TABLE chat_rooms(id uuid PRIMARY KEY,is_lobby boolean,archived_at timestamptz);
  CREATE TABLE chat_room_members(room_id uuid,user_id uuid,PRIMARY KEY(room_id,user_id));
@@ -16,12 +16,12 @@ beforeAll(async () => {
  CREATE TABLE chat_messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),room_id uuid,conversation_id uuid,sender_user_id uuid,sender_guest_id uuid,sender_name text,client_message_id uuid,kind text,body text,deleted_at timestamptz);
  GRANT SELECT ON chat_messages TO authenticated; ALTER TABLE chat_messages ENABLE ROW LEVEL SECURITY;
  CREATE FUNCTION chat_private.is_restricted(text,uuid,uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT $2='00000000-0000-4000-8000-000000000030'::uuid$$;
- CREATE FUNCTION chat_private.can_read_room(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT $1='${R}'::uuid AND EXISTS(SELECT 1 FROM profiles WHERE id=$2)$$;
- CREATE FUNCTION chat_private.guest_can_read_room(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT $1='${R}'::uuid AND EXISTS(SELECT 1 FROM chat_guest_sessions WHERE id=$2 AND revoked_at IS NULL AND expires_at>now())$$;
+ CREATE FUNCTION chat_private.can_read_room(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT $1='${R}'::uuid AND EXISTS(SELECT 1 FROM public.profiles WHERE id=$2)$$;
+ CREATE FUNCTION chat_private.guest_can_read_room(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT $1='${R}'::uuid AND EXISTS(SELECT 1 FROM public.chat_guest_sessions WHERE id=$2 AND revoked_at IS NULL AND expires_at>now())$$;
  CREATE FUNCTION chat_assert_messaging_permission(text,uuid,boolean) RETURNS void LANGUAGE plpgsql AS $$BEGIN RAISE EXCEPTION 'messaging_disabled'; END$$;`);
  for (const file of readdirSync("supabase/migrations").sort()) {
    const sql=readFileSync(`supabase/migrations/${file}`,"utf8");
-   if(sql.includes("-- yaarzo-lobby-lifecycle")) await db.exec(sql);
+   if(sql.includes("-- yaarzo-lobby-lifecycle") || sql.includes("-- yaarzo-lobby-presence-doorbell")) await db.exec(sql);
  }
  await db.exec(`CREATE TRIGGER enforce_permission BEFORE INSERT ON chat_messages FOR EACH ROW EXECUTE FUNCTION chat_enforce_messaging_permission();
  INSERT INTO profiles(id,display_name,username) VALUES('${A}','Alice','alice'); INSERT INTO chat_rooms VALUES('${R}',true,NULL);

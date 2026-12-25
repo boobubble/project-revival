@@ -127,6 +127,7 @@ export function useYaarzoChat() {
   const [deliveryStates, setDeliveryStates] = useState<Record<string, DeliveryState>>({});
   const [receipts, setReceipts] = useState<{ user_id: string; last_read_seq: number }[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const presenceWakeRef = useRef<() => void>(() => undefined);
   const wakeRef = useRef<(messageId?: string, deliveryId?: string) => void>(() => undefined);
   const fullRefreshRef = useRef(false);
   const lastDoorbell = useRef(0);
@@ -657,10 +658,12 @@ export function useYaarzoChat() {
       beating = false;
       if (!cancelled && identity === identityRequest.current && r?.ok) setPresence(r.data);
     };
+    presenceWakeRef.current = () => { void run(); };
     void run();
     const id = setInterval(run, 25000);
     return () => {
       cancelled = true;
+      presenceWakeRef.current = () => undefined;
       clearInterval(id);
     };
   }, [key, target?.roomId, target?.conversationId, me.kind, beat, permissions, chatGatewayEnabled]);
@@ -773,6 +776,10 @@ export function useYaarzoChat() {
           isChatDoorbell("reaction", payload)
         )
           wakeRef.current(String(chatDoorbell("reaction", payload)?.["message_id"]));
+      });
+      channel.on("broadcast", { event: "presence" }, () => {
+        if (!cancelled && identity === identityRequest.current && !signingOut.current)
+          presenceWakeRef.current();
       });
       // Typing contains no identity, profile or content; it is only ephemeral indication.
       channel.on("broadcast", { event: "typing" }, ({ payload }) => {

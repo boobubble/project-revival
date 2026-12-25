@@ -1027,6 +1027,8 @@ export function ChatComposer({ enabled = true }: { enabled?: boolean }) {
       // A failed row owns the stable retry ID and attachments. Do not create a second send.
       // Older integrations return void after handing the message to the pending timeline.
       if (accepted !== false && textRef.current === sentText) { setText(""); textRef.current = ""; }
+    }).catch(() => {
+      if (currentTarget.current === scope) setEmojiError("Message could not be accepted. Your draft is saved; please retry.");
     }).finally(() => {
       if (currentTarget.current === scope) { submittingRef.current = false; setSubmitting(false); }
     });
