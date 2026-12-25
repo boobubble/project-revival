@@ -1,13 +1,22 @@
-vi.mock("@/lib/auth/passwordless.functions", () => ({ createPasswordlessAccount: vi.fn(), completeSignupPicture: vi.fn() }));
-vi.mock("@/lib/auth/identity.functions", () => ({ checkOwnUsername: vi.fn(async () => ({ available: true })) }));
+vi.mock("@/lib/auth/passwordless.functions", () => ({
+  createPasswordlessAccount: vi.fn(),
+  completeSignupPicture: vi.fn(),
+}));
+vi.mock("@/lib/auth/identity.functions", () => ({
+  checkOwnUsername: vi.fn(async () => ({ available: true })),
+}));
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ load: vi.fn(), change: vi.fn() }));
-vi.mock("@/components/chat/chat-theme-context", () => ({ useChatTheme: () => ({ theme: "boobubble_default_chat" }) }));
+vi.mock("@/components/chat/chat-theme-context", () => ({
+  useChatTheme: () => ({ theme: "boobubble_default_chat" }),
+}));
 vi.mock("@/components/chat/chat-tools", () => ({ ProfileSettings: () => null }));
-vi.mock("@/components/notifications/notification-settings", () => ({ NotificationSettings: () => null }));
+vi.mock("@/components/notifications/notification-settings", () => ({
+  NotificationSettings: () => null,
+}));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/chat/profile-image.functions", () => ({
   uploadProfileImage: vi.fn(),
@@ -31,7 +40,9 @@ vi.mock("@/lib/social/competition-rewards.functions", () => ({
 }));
 vi.mock("@/lib/chat/chat.functions", () => ({
   endChatPresence: async () => ({ ok: true, data: null }),
-  listOfflineChatMembers: async () => ({ ok: true, data: [] }), saveChatProfile: vi.fn() }));
+  listOfflineChatMembers: async () => ({ ok: true, data: [] }),
+  saveChatProfile: vi.fn(),
+}));
 vi.mock("@/components/chat/room-manager", () => ({ RoomManager: () => null }));
 vi.mock("@/components/social/admin-catalog", () => ({ AdminCatalog: () => null }));
 vi.mock("@/components/seo/seo-admin-workspace", () => ({ SeoAdminWorkspace: () => null }));
@@ -99,7 +110,11 @@ describe("admin role form preparation", () => {
       target: { value: "moderator" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    await waitFor(() => expect(mocks.load).toHaveBeenLastCalledWith({data:{section:"staff",search:"moderator",page:0,filter:"all"}}));
+    await waitFor(() =>
+      expect(mocks.load).toHaveBeenLastCalledWith({
+        data: { section: "staff", search: "moderator", page: 0, filter: "all" },
+      }),
+    );
   });
   it("rejects invalid users before calling a role service", async () => {
     open();

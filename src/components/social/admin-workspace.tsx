@@ -153,7 +153,7 @@ function AdminData({ section, id, revision }: { section: string; id: string; rev
   const [globalRole, setGlobalRole] = useState<"admin" | "moderator" | "user">("user");
   const [roleOperation, setRoleOperation] = useState<"grant" | "revoke">("grant");
   const roleRequests = useRef(new Map<string, string>());
-  const summaryOnly = ["dashboard", "system", "live-activity"].includes(section);
+  const summaryOnly = ["dashboard", "system", "live-activity", "security"].includes(section);
   const { data, refetch } = useSuspenseQuery({
     queryKey: ["admin-workspace", id, revision, section, query, page, filter],
     queryFn: () =>
@@ -288,6 +288,12 @@ function AdminData({ section, id, revision }: { section: string; id: string; rev
       {saved ? (
         <p role="status" className="text-sm text-success">
           Change saved.
+        </p>
+      ) : null}
+      {section === "security" ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Current protection counts only. This is not a full security certification;
+          authentication-provider settings and hosted abuse tests need separate verification.
         </p>
       ) : null}
       <div className="grid grid-cols-2 gap-5 xl:grid-cols-3">
@@ -440,8 +446,8 @@ function AdminData({ section, id, revision }: { section: string; id: string; rev
               </p>
             ) : null}
             <p className="text-xs text-muted-foreground">
-              Only administrators can change global roles. Every saved change is audited; the
-              last administrator cannot be removed.
+              Only administrators can change global roles. Every saved change is audited; the last
+              administrator cannot be removed.
             </p>
             <Button disabled={!data.ready || busy || !user}>Confirm role change</Button>
           </form>

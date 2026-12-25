@@ -588,12 +588,7 @@ CREATE POLICY "yaarzo_room_audit_read" ON "public"."yaarzo_room_audit" AS PERMIS
 
 CREATE POLICY "social_user_badges_read" ON "public"."social_user_badges" AS PERMISSIVE FOR SELECT TO "authenticated" USING ((user_id = auth.uid()));
 
-CREATE POLICY "yaarzo_chat_attachment_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'chat-attachments'::text) AND (EXISTS ( SELECT 1
-   FROM (chat_attachments a
-     JOIN chat_messages m ON ((m.id = a.message_id)))
-  WHERE ((a.storage_path = objects.name) AND (m.deleted_at IS NULL))))));
-
-CREATE POLICY "yaarzo_chat_attachment_upload" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'chat-attachments'::text) AND (name ~ (('^u/'::text || (auth.uid())::text) || '/[0-9a-f-]{36}\.(png|jpg|webp|gif)$'::text))));
+-- Attachments use verified server operations; no direct browser storage policies.
 
 CREATE POLICY "Profiles visible to people you share a room or DM with" ON "public"."profiles" AS PERMISSIVE FOR SELECT TO "authenticated" USING (((id = ( SELECT auth.uid() AS uid)) OR ( SELECT chat_is_staff() AS chat_is_staff) OR (EXISTS ( SELECT 1
    FROM chat_room_members rm

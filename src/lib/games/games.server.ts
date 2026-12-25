@@ -27,14 +27,15 @@ export async function gameRecords(
   const records = z.array(historySchema).safeParse(result.data);
   if (board.error || result.error) {
     const failures = [board.error, result.error].filter((error) => error !== null);
-    if (failures.every(isMissingContract)) return {
-      available: false as const,
-      rows: [],
-      own: null,
-      hasMore: false,
-      history: [],
-      historyMore: false,
-    };
+    if (failures.every(isMissingContract))
+      return {
+        available: false as const,
+        rows: [],
+        own: null,
+        hasMore: false,
+        history: [],
+        historyMore: false,
+      };
     console.error("[games] records unavailable", { codes: failures.map((error) => error.code) });
     throw new Error("Game results could not be loaded. Please retry.");
   }

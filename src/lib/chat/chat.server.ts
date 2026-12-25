@@ -79,9 +79,13 @@ export async function resolveActor(loadProfile = true): Promise<Actor> {
   if (token && /^[0-9a-f]{64}$/.test(token)) {
     const tokenHash = await sha256Hex(token);
     // Guest revocation must take effect on the next request, not after a cache TTL.
-    const { data } = await supabaseAdmin.rpc("chat_resolve_guest_session", { _token_hash: tokenHash });
+    const { data } = await supabaseAdmin.rpc("chat_resolve_guest_session", {
+      _token_hash: tokenHash,
+    });
     const raw = Array.isArray(data) ? data[0] : null;
-    const row: GuestRow | null = raw ? { id: raw.id, nickname: raw.nickname, gender: raw.gender ?? null } : null;
+    const row: GuestRow | null = raw
+      ? { id: raw.id, nickname: raw.nickname, gender: raw.gender ?? null }
+      : null;
     if (row)
       return {
         kind: "guest",

@@ -113,7 +113,9 @@ export function GamesHub({
           </p>
         </div>
         <Button variant="outline" asChild>
-          <Link to="/chatroom" search={{}}>Back to Chatrooms</Link>
+          <Link to="/chatroom" search={{}}>
+            Back to Chatrooms
+          </Link>
         </Button>
       </header>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -409,13 +411,25 @@ export function GamesHub({
           ))}
         </div>
         {!id ? (
-          <p className="text-sm text-muted-foreground">Sign in to view saved results and rankings.</p>
+          <p className="text-sm text-muted-foreground">
+            Sign in to view saved results and rankings.
+          </p>
         ) : records.isPending ? (
-          <p role="status" className="text-sm text-muted-foreground">Loading game results…</p>
+          <p role="status" className="text-sm text-muted-foreground">
+            Loading game results…
+          </p>
         ) : records.isError ? (
           <div className="space-y-2">
-            <p role="alert" className="text-sm text-destructive">Game results could not be loaded. Your saved history is unchanged.</p>
-            <Button variant="outline" disabled={records.isFetching} onClick={() => void records.refetch()}>Retry game results</Button>
+            <p role="alert" className="text-sm text-destructive">
+              Game results could not be loaded. Your saved history is unchanged.
+            </p>
+            <Button
+              variant="outline"
+              disabled={records.isFetching}
+              onClick={() => void records.refetch()}
+            >
+              Retry game results
+            </Button>
           </div>
         ) : records.data?.available ? (
           <>

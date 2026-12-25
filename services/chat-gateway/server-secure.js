@@ -344,10 +344,20 @@ export function createChatGateway(options = {}) {
   }
 
   async function handleJoin(socket, frame) {
-    const requestId = typeof frame.requestId === "string" && frame.requestId.length > 0 && frame.requestId.length <= 80 ? frame.requestId : null;
+    const requestId =
+      typeof frame.requestId === "string" &&
+      frame.requestId.length > 0 &&
+      frame.requestId.length <= 80
+        ? frame.requestId
+        : null;
     const target = parseTarget(frame.target);
     if (!requestId || !target) {
-      sendFrame(socket, { type: "join_ack", requestId, ok: false, code: target ? "invalid_request" : "invalid_target" });
+      sendFrame(socket, {
+        type: "join_ack",
+        requestId,
+        ok: false,
+        code: target ? "invalid_request" : "invalid_target",
+      });
       return;
     }
     let allowed = false;
@@ -382,7 +392,9 @@ export function createChatGateway(options = {}) {
         return;
       }
     }
-    const delivery = socket.targets.get(key)?.delivery ?? createDeliveryAdapter(socket.userClient, crypto.randomUUID());
+    const delivery =
+      socket.targets.get(key)?.delivery ??
+      createDeliveryAdapter(socket.userClient, crypto.randomUUID());
     let leaseReady = false;
     try {
       await delivery.lease(target);
@@ -623,11 +635,7 @@ export function createChatGateway(options = {}) {
           );
         }, options.typingTimeoutMs ?? 5000),
       );
-    publishSafely(
-      key,
-      { type: "typing", target, userId: socket.actor.userId, active },
-      socket,
-    );
+    publishSafely(key, { type: "typing", target, userId: socket.actor.userId, active }, socket);
   }
 
   async function handleRead(socket, frame) {
@@ -691,7 +699,11 @@ export function createChatGateway(options = {}) {
   async function handleMutation(socket, frame) {
     // Socket self-deletion is never moderation, even for a staff account.
     if (frame.type === "room.message.delete") {
-      sendFrame(socket, { type: "room.error", requestId: frame.requestId, code: "message_deletion_disabled" });
+      sendFrame(socket, {
+        type: "room.error",
+        requestId: frame.requestId,
+        code: "message_deletion_disabled",
+      });
       return;
     }
     const target = parseTarget(frame.target);

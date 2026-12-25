@@ -283,6 +283,7 @@ function SidebarContent({
 export function AdminShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [navigationSearch, setNavigationSearch] = useState("");
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const currentLabel =
     adminNavigation
@@ -290,7 +291,10 @@ export function AdminShell() {
       .find((item) => (item.slug ? `/admin/${item.slug}` : "/admin") === pathname)?.label ??
     "Admin";
 
-  useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => {
+    setMobileOpen(false);
+    setNavigationSearch("");
+  }, [pathname]);
   useEffect(() => {
     if (!mobileOpen) return;
     const prior = document.body.style.overflow;
@@ -379,21 +383,57 @@ export function AdminShell() {
             <Input
               aria-label="Search admin"
               placeholder="Search admin…"
-              disabled
-              title="Not connected — preview only"
+              value={navigationSearch}
+              onChange={(event) => setNavigationSearch(event.target.value)}
+              maxLength={80}
               className="bg-card pl-9"
             />
+            {navigationSearch.trim() ? (
+              <nav
+                aria-label="Admin search results"
+                className="absolute inset-x-0 top-full mt-2 max-h-72 overflow-auto rounded-md border border-border bg-card p-2 shadow-lg"
+              >
+                {adminNavigation
+                  .flatMap((group) => group.items)
+                  .filter((item) =>
+                    item.label.toLowerCase().includes(navigationSearch.trim().toLowerCase()),
+                  )
+                  .map((item) =>
+                    item.slug ? (
+                      <Link
+                        key={item.label}
+                        to="/admin/$section"
+                        params={{ section: item.slug }}
+                        className="block rounded px-3 py-2 text-sm hover:bg-accent"
+                      >
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <Link
+                        key={item.label}
+                        to="/admin"
+                        className="block rounded px-3 py-2 text-sm hover:bg-accent"
+                      >
+                        {item.label}
+                      </Link>
+                    ),
+                  )}
+                {!adminNavigation.some((group) =>
+                  group.items.some((item) =>
+                    item.label.toLowerCase().includes(navigationSearch.trim().toLowerCase()),
+                  ),
+                ) ? (
+                  <p className="px-3 py-2 text-sm text-muted-foreground">
+                    No matching admin sections.
+                  </p>
+                ) : null}
+              </nav>
+            ) : null}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Notifications"
-            disabled
-            title="Not connected — preview only"
-            className="relative"
-          >
-            <Bell />
-            <span className="absolute right-2 top-2 size-1.5 rounded-full bg-alert" />
+          <Button variant="ghost" size="icon" aria-label="Notifications" asChild>
+            <Link to="/admin/$section" params={{ section: "notifications" }}>
+              <Bell />
+            </Link>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -402,16 +442,24 @@ export function AdminShell() {
                   YA
                 </span>
                 <span className="hidden text-left text-xs sm:block">
-                  <span className="block font-semibold">Admin preview</span>
-                  <span className="block text-muted-foreground">UI only</span>
+                  <span className="block font-semibold">My account</span>
+                  <span className="block text-muted-foreground">Access checked per action</span>
                 </span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuLabel>Admin preview</DropdownMenuLabel>
+              <DropdownMenuLabel>My account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem disabled>Profile — Phase 2</DropdownMenuItem>
-              <DropdownMenuItem disabled>Sign out — Not connected</DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/social/$section" params={{ section: "profile" }} search={{}}>
+                  My Profile
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/account" search={{ mode: "signin" }}>
+                  Manage account / sign out
+                </Link>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>

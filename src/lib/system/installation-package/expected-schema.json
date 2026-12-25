@@ -11364,30 +11364,6 @@
       "permissive": "PERMISSIVE"
     },
     {
-      "name": "yaarzo_chat_attachment_read",
-      "check": null,
-      "roles": [
-        "authenticated"
-      ],
-      "table": "objects",
-      "using": "((bucket_id = 'chat-attachments'::text) AND (EXISTS ( SELECT 1\n   FROM (chat_attachments a\n     JOIN chat_messages m ON ((m.id = a.message_id)))\n  WHERE ((a.storage_path = objects.name) AND (m.deleted_at IS NULL)))))",
-      "schema": "storage",
-      "command": "SELECT",
-      "permissive": "PERMISSIVE"
-    },
-    {
-      "name": "yaarzo_chat_attachment_upload",
-      "check": "((bucket_id = 'chat-attachments'::text) AND (name ~ (('^u/'::text || (auth.uid())::text) || '/[0-9a-f-]{36}\\.(png|jpg|webp|gif)$'::text)))",
-      "roles": [
-        "authenticated"
-      ],
-      "table": "objects",
-      "using": null,
-      "schema": "storage",
-      "command": "INSERT",
-      "permissive": "PERMISSIVE"
-    },
-    {
       "name": "chat: signed-in users broadcast typing",
       "check": "((extension = 'broadcast'::text) AND chat_can_send_typing(realtime.topic()))",
       "roles": [

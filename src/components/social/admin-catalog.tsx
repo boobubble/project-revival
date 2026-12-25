@@ -217,7 +217,10 @@ function CatalogData({ section, id, revision }: { section: string; id: string; r
         <DialogContent className="max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? "Edit record" : "Add record"}</DialogTitle>
-            <DialogDescription>Saved configuration records only. A record does not activate bots, payments or new reward rules.</DialogDescription>
+            <DialogDescription>
+              Saved configuration records only. A record does not activate bots, payments or new
+              reward rules.
+            </DialogDescription>
           </DialogHeader>
           <form
             key={editing?.id ?? "new"}

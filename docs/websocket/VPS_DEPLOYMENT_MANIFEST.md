@@ -1,12 +1,12 @@
 # Source-to-VPS deployment manifest
 
-Date: 2026-12-21 UTC. Regenerated from the exact current npm package `portable-chat-gateway.zip`. **Prepared manifest only; not deployed.**
+Date: 2026-12-25 UTC. Regenerated from the exact current npm package `portable-chat-gateway.zip`. **Prepared manifest only; not deployed.**
 Current verdict: **SOURCE READY FOR CONTROLLED VPS TESTING**, single instance and only after the isolated additive-SQL prerequisite. Not production acceptance. Hosted acceptance: **BLOCKED BY EXTERNAL REQUIREMENT**.
 
 ## Release identity
 
 - Package: `portable-chat-gateway.zip` (served by the app at `/downloads/portable-chat-gateway.zip`).
-- Package SHA-256: `84b6191aff56ebf48de7bc710f830a618555dfe60278ffcd7211e389f5e500e5`.
+- Package SHA-256: `cdabdbf17e4ed51e7bfd43d140bdda63e1aae40d8b81e371cfda40a3a1cc385d`.
 - The package's own `SHA256SUMS` lists 33 entries. On regeneration every entry was checked three ways: archived bytes, the `SHA256SUMS` line, and the same file in the source tree. All 33 agree.
 - The source is identified by these content hashes. The earlier baseline revision `6d2b1e5095780b06ae4febcd737b092843478b37` belongs to `VPS_SOURCE_RECONCILIATION.md` (historical part) and does not identify this package.
 
@@ -16,7 +16,7 @@ Paths are relative to `services/chat-gateway/` inside the package. Future Yaarzo
 
 | Relative file | Requirement | SHA-256 |
 |---|---|---|
-| `server-secure.js` | Runtime entrypoint | `1a03a026a7fb04ecc8ae5381dc76a11f243aab41c5cdd650f820cb7d571335a3` |
+| `server-secure.js` | Runtime entrypoint | `ab5d5688c774bbce4501a838779cb1c1b568d9075f9a696d43718140ce96d644` |
 | `configuration.js` | Runtime environment-only configuration | `b284765a53bb6b7acb6c089a852740df237bcddd1e2287352b0f75de19ed56a1` |
 | `authentication.js` | Runtime JWT/account verifier (`jwks` or `auth-server` mode) | `5af0bbe71fd5e6ff4e96f16ec8e7b554710d7bed7c1b179ec498783e8209a577` |
 | `protocol.js` | Runtime authorization/persistence adapter | `e6a88ca4cbf9c70cc0178c5dba3253435aa9dca20ccd726da3634bcee110874b` |
@@ -44,7 +44,7 @@ Paths are relative to `services/chat-gateway/` inside the package. Future Yaarzo
 | `authentication.test.js` | Local validation only | `4e1a367dde474350e02f5db25234e1370d5a21965f44692a78340f63a6d4b85c` |
 | `configuration.test.js` | Local validation only | `f6a6ecb55f17fd09d8bddc492c77d7d5cb534b2a262aed389d4c5b065901b0d0` |
 | `protocol.test.js` | Local validation only | `ea7a798b4948ac15ef270e481d0d19dda995a3b8fc44d7107d17abb21f3546a6` |
-| `server.test.js` | Local loopback-socket validation only | `be2439af0643b5ec4be514e49b0f8ab32b97ab70b6cc09bf4c3ece0153a94a51` |
+| `server.test.js` | Local loopback-socket validation only | `dfa22ed6093f13f3303f656a580fcc6164a7307258228e780f6307a9ccd88eb2` |
 | `database.test.js` | Disposable embedded PostgreSQL validation; dev dependency only | `4ce3b066babe7db690e0c1aae5320656cc1e6a060d6e61bbe19d6f9be1b7c67b` |
 
 Package entries outside `services/chat-gateway/`:
@@ -53,7 +53,7 @@ Package entries outside `services/chat-gateway/`:
 |---|---|---|
 | `docs/websocket/sql/20261221_delivery_presence.sql` | Prepared additive SQL, revision 2 (hardened, activation OFF by default); NOT applied to LIVE; path kept for the test fixture | `177803c06a4c6a0863cb3e23646dfaed1ab843c9acb0cf043567afd3c6ec3b15` |
 | `docs/websocket/sql/20261221_delivery_presence_rollback.sql` | Prepared destructive rollback for the SQL above; guarded and transactional; NOT run anywhere but disposable tests | `7755cb94d19319fb2aecb04bab6f0ddbca133839ce0613b1da9e660854efce70` |
-| `REPORT.md` | Copy of `docs/websocket/NPM_INSTALLER_TEST_REPORT.md` | `63b44c88eb9f4f6ab138cdce51ba176a5dcf82560113079d0d537f2154760af7` |
+| `REPORT.md` | Current isolated gateway audit report | `f7a112849d9b5776501d3b7463639c1ccb9bdd23fe1eeaa08e512e8a7e284706` |
 
 Minimum runtime payload: `server-secure.js`, `configuration.js`, `authentication.js`, `protocol.js`, `delivery.js`, `package.json` and `package-lock.json`. The package contains no `bun.lock`, no `.env`, no credentials, no repository metadata, no web bundle and no prebuilt `node_modules`; do not add any. Templates are separate operator installation inputs; tests/reference may accompany a controlled release. Verify hashes before and after transfer. No VPS transfer or deployment occurred.
 
@@ -61,10 +61,10 @@ Minimum runtime payload: `server-secure.js`, `configuration.js`, `authentication
 
 | Repository path | SHA-256 |
 |---|---|
-| `src/lib/chat/gateway-session.ts` | `1b3976fcaf54c81573d741dcc786d51357b76253aa839fe0a113d53312463b69` |
-| `src/lib/chat/gateway.ts` | `13739cb583269304d660c7ef8084a6744641dfc77dc580ccca9a57c4759a4783` |
-| `src/hooks/use-yaarzo-chat.ts` | `abaaf1354897a0eafc1ce1b044443b0e3b3e656685db1deed1955052025cabef` |
-| `src/lib/chat/chat.functions.ts` | `7db41f95003b73374422d59ffb3157e850b35b3d11528020f3ad4822fc25045f` |
+| `src/lib/chat/gateway-session.ts` | `1f4b905c1b7fd279f03b3a706f59feffcdd7be4706e683fc8d0a7c30421ea821` |
+| `src/lib/chat/gateway.ts` | `7c035d9858304857e8e2b5b8b447fbf8e4091bba200f78b15c459c42e421e3d8` |
+| `src/hooks/use-yaarzo-chat.ts` | `59c07f040236a961a0d7d70f552e7e50f62410fe6cc1cca46acc69fcdfe9caf5` |
+| `src/lib/chat/chat.functions.ts` | `e1bb80d3e44caa1dcbd5919a25a600ef94de86772906a3198d3f791953cd9511` |
 | `src/lib/chat/device-presence.ts` (application-side activation switch) | `9d3c3772b2434903f2674dda7ee5ce59b3caed07290f828df3800d2dbf5f3c7a` |
 | `src/lib/system/configuration.server.ts` | `d921dc58740b046c3e271bfa847da345d0a2d1c9f20cf55a1d4ad404f9c720c2` |
 | `src/components/admin/gateway-verification.tsx` | `029e453265f3e1597a5dc65fd7b00bfa5fe91877fc5d283e613f9deef1157758` |
@@ -133,16 +133,16 @@ Under a later authorized deployment, validate unit and Nginx config, check ports
 
 ## Missing configuration/evidence before execution
 
-Actual VPS source hashes; Nginx TLS locations/upstreams; 3002 owner and free port; service/process owner; Node/npm paths and versions; installed files/permissions; approved exact origins; original-project private credentials; current JWT signing algorithm; real RPC/table grants and privacy contracts; authorized A/B/C sessions; controlled write-test permission and non-destructive cleanup plan. Full semantics additionally require durable delivery work and presence edge-case resolution described in the reconciliation.
+Actual VPS source hashes; Nginx TLS locations/upstreams; 3002 owner and free port; service/process owner; Node/npm paths and versions; installed files/permissions; approved exact origins; original-project private credentials; current JWT signing algorithm; real RPC/table grants and privacy contracts; authorized A/B/C sessions; controlled write-test permission and non-destructive cleanup plan. Guest gateway implementation and real hosted acceptance remain unfinished; opt-in multi-room leases are now verified locally.
 
 ## New database prerequisite
 
 Revision 2 of the SQL is documented in `DELIVERY_PRESENCE_MIGRATION.md` (privilege matrix, activation switch, rollback). Applying it activates nothing; `/ready` stays 503 until the database owner turns the switch on.
 
-Prepared SQL `docs/websocket/sql/20261221_delivery_presence.sql` is unapplied to LIVE. Controlled testing requires a separately authorized isolated Supabase target with original chat contracts and this additive schema. PGlite 0.6.3 is declared only as a gateway development/test dependency and is not needed for production runtime. See SOURCE_GAPS_FINAL_REPORT.md for the current evidence boundary.
+The SQL file remains prepared-only in this release and was not applied by this audit. Read-only catalogue checks on 2026-12-25 found its three tables and the activation switch OFF; older statements that the tables are absent are historical. Controlled testing requires a separately authorized isolated Supabase target with original chat contracts and this additive schema. PGlite 0.6.3 is declared only as a gateway development/test dependency and is not needed for production runtime. See SOURCE_GAPS_FINAL_REPORT.md for the current evidence boundary.
 
 ## Evidence classes (keep distinct)
 
-- **Local tests:** gateway `npm test` (34) and the application suite; loopback sockets, signed test JWTs, Supabase responses are fixtures.
+- **Local tests:** gateway `npm test` (37) and the application suite; loopback sockets, signed test JWTs, Supabase responses are fixtures.
 - **Disposable fixtures:** embedded PGlite PostgreSQL executing the prepared SQL; isolated installer upgrade/rollback harness. Nothing durable, nothing hosted.
 - **Hosted acceptance:** real VPS, Nginx/TLS, isolated Supabase with the additive SQL, authorized A/B/C accounts. **None executed.**

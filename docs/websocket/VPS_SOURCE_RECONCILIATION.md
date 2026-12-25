@@ -1,10 +1,16 @@
 # VPS source reconciliation
 
-Date: 2026-12-21 UTC. Synchronized with the current npm package `portable-chat-gateway.zip` (SHA-256 in `VPS_DEPLOYMENT_MANIFEST.md`). No VPS inspection, deployment or LIVE change is implied anywhere in this document.
+Date: 2026-12-25 UTC. Synchronized with the current npm package `portable-chat-gateway.zip` (SHA-256 in `VPS_DEPLOYMENT_MANIFEST.md`). No VPS inspection, deployment or LIVE change is implied anywhere in this document.
 
 This document has two parts. **Part 1 is the current source state.** Part 2 is the earlier baseline reconciliation, kept only as historical context; where the two disagree, Part 1 holds.
 
-## Part 1 — Current source state
+## Current audit addendum — 2026-12-25
+
+37 gateway tests pass locally. New `retainTargets: true` joins keep independent per-target leases; explicit leave and disconnect release only the proper leases. Existing single-target clients retain their switching behavior. Join request IDs are bounded, and background fanout failures no longer create unhandled rejections. Self-delete is denied rather than routed to moderation. Guests are still hard-disabled: this is a known unfinished source capability. No hosted acceptance is claimed.
+
+The live catalogue now contains device receipt/presence/settings tables, with `enabled=false`. This audit did not apply the prepared delivery/presence SQL or activate it. Older absence/unapplied statements below are historical. No VPS, Nginx, port or production activation changed.
+
+## Part 1 — Earlier reconciled source state
 
 ### Verdict: SOURCE READY FOR CONTROLLED VPS TESTING
 

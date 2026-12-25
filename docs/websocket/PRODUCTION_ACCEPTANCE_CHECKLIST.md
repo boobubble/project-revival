@@ -1,6 +1,6 @@
 # Production acceptance checklist
 
-Date: 2026-12-21 UTC. **NOT EXECUTED on VPS/LIVE.**
+Date: 2026-12-25 UTC. **NOT EXECUTED on VPS/LIVE.**
 Synchronized with package `portable-chat-gateway.zip` (SHA-256 and all file hashes in `VPS_DEPLOYMENT_MANIFEST.md`). Recipient receipt and per-device lease implementations are in the source; external hosted acceptance remains blocked. This is a future checklist, NOT permission to deploy, enable chat, publish, execute production SQL or modify LIVE data now.
 
 ## Evidence rules
@@ -9,7 +9,7 @@ Every item below starts pending unless explicitly labeled local-only. Record rel
 
 Three evidence classes, never interchangeable:
 
-- **Local tests:** gateway `npm test`, 34 scenarios passed (29 recorded on Node 22; 5 database scenarios added with SQL revision 2, run on Node 24) (loopback sockets, signed test JWTs, Supabase fixtures); application suite 87 files / 546 tests passed (simulated socket/unit checks). Details: NPM_INSTALLER_TEST_REPORT.md and PORTABLE_GATEWAY_REPORT.md. Earlier counts (13 and 21 gateway tests) are historical.
+- **Local tests:** gateway `npm test`, 37 scenarios passed in the current audit (loopback sockets, signed test JWTs, Supabase fixtures); application suite counts are recorded separately in the current platform audit report (simulated socket/unit checks). Details: NPM_INSTALLER_TEST_REPORT.md and PORTABLE_GATEWAY_REPORT.md. Earlier counts (13 and 21 gateway tests) are historical.
 - **Disposable fixtures:** embedded PostgreSQL running the prepared SQL; isolated installer upgrade/rollback harness.
 - **Hosted acceptance:** every checkbox below. None is passed by the first two classes.
 
@@ -17,13 +17,13 @@ Three evidence classes, never interchangeable:
 
 | Capability | In source | Boundary |
 |---|---|---|
-| Room/DM join, send, edit, delete, typing, read pointers | Yes | Hosted accounts and real policies unverified |
-| Durable per-device delivery receipts (`device_received`) | Yes | Requires the prepared SQL on an isolated target; not on LIVE |
+| Room/DM join, send, edit, typing, read pointers; self-delete denied | Yes | Hosted accounts and real policies unverified |
+| Durable per-device delivery receipts (`device_received`) | Yes | Requires activation on an authorized isolated target; live tables exist but activation is OFF |
 | Per-device presence leases, gateway and fallback tabs | Yes | Requires the same SQL; old uninstrumented clients register no lease |
 | Token verification | `CHAT_AUTH_MODE=jwks` (ES256/RS256) or `auth-server` (legacy symmetric, online) | Real project's signing algorithm unconfirmed |
 | Read-only Admin probe | Yes | Session-only result, not an acceptance record |
 | Installation | Node 22+, npm, `npm ci --omit=dev`, committed `package-lock.json` | Installer, systemd, Docker and Nginx not run on any host |
-| Guests | Hard-disabled | Out of scope |
+| Guests | Hard-disabled | Unfinished source work; no guest-gateway acceptance |
 | Multiple replicas, shared fanout/presence | No | Single instance only |
 | Production chat activation | OFF; Admin rejects it | Needs separate approval after hosted acceptance |
 
@@ -55,7 +55,7 @@ Three evidence classes, never interchangeable:
 - [ ] A sends to authorized room; B sees canonical persisted message; unrelated C sees neither message hint nor presence/read/typing event.
 - [ ] Correlate sender acknowledgment with committed `chat_messages` row and sequence; persistence precedes success.
 - [ ] Retry identical client ID after dropped acknowledgment: exactly one committed message and one UI message; changed content with reused ID is handled by the actual RPC contract.
-- [ ] Room edits/deletes obey ownership/moderation rules and update canonical history; unrelated target/message IDs are rejected.
+- [ ] Room edits obey ownership rules; regular self-delete is denied and only authorized moderation may remove messages and update canonical history; unrelated target/message IDs are rejected.
 - [ ] A/B DM delivers only to participants, including B's device viewing another target. C cannot join/read/receive even when it knows conversation ID.
 - [ ] Respect bidirectional blocking, DM privacy restrictions, current membership and database failure; no private fanout or false send success.
 - [ ] Offline B gets no false delivered claim, then reconnects and retrieves persisted DM/history/unread state.

@@ -4374,6 +4374,7 @@ export type Database = {
         Returns: Json
       }
       yaarzo_admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      yaarzo_admin_security: { Args: Record<PropertyKey, never>; Returns: Json }
       yaarzo_game_commit: {
         Args: {
           _actor: string

@@ -93,10 +93,9 @@ export const adminAction = createServerFn({ method: "POST" })
       if (result.error)
         return {
           ok: false,
-          error:
-            result.error.message.includes("last_admin_required")
-              ? "The last administrator cannot be removed. Assign another administrator first."
-              : "The role change could not be saved. Check your access and reload before retrying.",
+          error: result.error.message.includes("last_admin_required")
+            ? "The last administrator cannot be removed. Assign another administrator first."
+            : "The role change could not be saved. Check your access and reload before retrying.",
         };
       z.object({ saved: z.literal(true) }).parse(result.data);
       return { ok: true };

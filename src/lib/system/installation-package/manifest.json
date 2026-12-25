@@ -13,7 +13,7 @@
     "functionsIncluded": 118,
     "triggers": 39,
     "publicPolicies": 47,
-    "storagePolicies": 2,
+    "storagePolicies": 0,
     "realtimePoliciesPending": 2
   },
   "migrations": [
@@ -37,7 +37,7 @@
       "id": "0003_constraints_security",
       "version": 3,
       "file": "0003_constraints_security.sql",
-      "checksum": "557d2b0052107192b1d46e2ce05345df5f2c2774bf13c1be2b26bd50bfa8e5da",
+      "checksum": "aa907490109296665654e032b9440cd6a5695ba9e7ef3a3523abb8621f820bf2",
       "dependencies": [
         "0002_functions"
       ]
@@ -55,9 +55,9 @@
   "unresolved": [
     "public.social_execute: tool-redacted definition; full safe verified definition required",
     "public.social_flag: tool-redacted definition; full safe verified definition required",
-    "public.yaarzo_admin_catalog: static source RPC absent from LIVE",
-    "public.yaarzo_save_admin_catalog: static source RPC absent from LIVE",
-    "public.yaarzo_set_global_role: static source RPC absent from LIVE",
+    "public.yaarzo_admin_catalog: new live RPC not included in this historical installation package",
+    "public.yaarzo_save_admin_catalog: new live RPC not included in this historical installation package",
+    "public.yaarzo_set_global_role: new live RPC not included in this historical installation package",
     "Two realtime.messages policies require authorized platform configuration; no postgres_changes publication tables were found",
     "Fresh Supabase execution/registration/core functionality and inherited storage policy security audit not verified"
   ],
