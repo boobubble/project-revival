@@ -1,0 +1,1 @@
+CREATE POLICY guest_account_links_service ON chat_private.guest_account_links FOR ALL TO service_role USING (true) WITH CHECK (true);

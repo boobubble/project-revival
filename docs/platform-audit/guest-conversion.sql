@@ -12,6 +12,7 @@ CREATE INDEX guest_account_links_user_idx ON chat_private.guest_account_links(us
 REVOKE ALL ON chat_private.guest_account_links FROM PUBLIC,anon,authenticated;
 GRANT SELECT,INSERT ON chat_private.guest_account_links TO service_role;
 ALTER TABLE chat_private.guest_account_links ENABLE ROW LEVEL SECURITY;
+CREATE POLICY guest_account_links_service ON chat_private.guest_account_links FOR ALL TO service_role USING(true) WITH CHECK(true);
 
 CREATE OR REPLACE FUNCTION public.chat_convert_guest_account(_token_hash text,_user_id uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$

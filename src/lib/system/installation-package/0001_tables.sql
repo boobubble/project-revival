@@ -143,22 +143,6 @@ CREATE TABLE "public"."chat_dm_blocks" (
 
 REVOKE ALL ON TABLE "public"."chat_dm_blocks" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."chat_dm_blocks" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."chat_dm_blocks" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."chat_dm_blocks" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."chat_dm_blocks" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."chat_dm_blocks" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."chat_dm_blocks" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."chat_dm_blocks" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."chat_dm_blocks" TO "authenticated";
-
 GRANT INSERT ON TABLE "public"."chat_dm_blocks" TO "service_role";
 
 GRANT SELECT ON TABLE "public"."chat_dm_blocks" TO "service_role";
@@ -186,22 +170,6 @@ CREATE TABLE "public"."chat_guest_claims" (
 );
 
 REVOKE ALL ON TABLE "public"."chat_guest_claims" FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT TRUNCATE ON TABLE "public"."chat_guest_claims" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."chat_guest_claims" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."chat_guest_claims" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."chat_guest_claims" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."chat_guest_claims" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."chat_guest_claims" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."chat_guest_claims" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."chat_guest_claims" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."chat_guest_claims" TO "service_role";
 
@@ -232,22 +200,6 @@ CREATE TABLE "public"."chat_guest_conversation_members" (
 );
 
 REVOKE ALL ON TABLE "public"."chat_guest_conversation_members" FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT TRUNCATE ON TABLE "public"."chat_guest_conversation_members" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."chat_guest_conversation_members" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."chat_guest_conversation_members" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."chat_guest_conversation_members" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."chat_guest_conversation_members" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."chat_guest_conversation_members" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."chat_guest_conversation_members" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."chat_guest_conversation_members" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."chat_guest_conversation_members" TO "service_role";
 
@@ -389,22 +341,6 @@ CREATE TABLE "public"."chat_messaging_permission_audit" (
 
 REVOKE ALL ON TABLE "public"."chat_messaging_permission_audit" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."chat_messaging_permission_audit" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."chat_messaging_permission_audit" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."chat_messaging_permission_audit" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."chat_messaging_permission_audit" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."chat_messaging_permission_audit" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."chat_messaging_permission_audit" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."chat_messaging_permission_audit" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."chat_messaging_permission_audit" TO "authenticated";
-
 GRANT INSERT ON TABLE "public"."chat_messaging_permission_audit" TO "service_role";
 
 GRANT SELECT ON TABLE "public"."chat_messaging_permission_audit" TO "service_role";
@@ -437,22 +373,6 @@ CREATE TABLE "public"."chat_messaging_permissions" (
 );
 
 REVOKE ALL ON TABLE "public"."chat_messaging_permissions" FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT TRUNCATE ON TABLE "public"."chat_messaging_permissions" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."chat_messaging_permissions" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."chat_messaging_permissions" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."chat_messaging_permissions" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."chat_messaging_permissions" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."chat_messaging_permissions" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."chat_messaging_permissions" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."chat_messaging_permissions" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."chat_messaging_permissions" TO "service_role";
 
@@ -942,22 +862,6 @@ CREATE TABLE "public"."dashboard_visibility" (
 
 REVOKE ALL ON TABLE "public"."dashboard_visibility" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."dashboard_visibility" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."dashboard_visibility" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."dashboard_visibility" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."dashboard_visibility" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."dashboard_visibility" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."dashboard_visibility" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."dashboard_visibility" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."dashboard_visibility" TO "authenticated";
-
 GRANT INSERT ON TABLE "public"."dashboard_visibility" TO "service_role";
 
 GRANT SELECT ON TABLE "public"."dashboard_visibility" TO "service_role";
@@ -1112,23 +1016,7 @@ CREATE TABLE "public"."social_competition_results" (
 
 REVOKE ALL ON TABLE "public"."social_competition_results" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."social_competition_results" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."social_competition_results" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."social_competition_results" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."social_competition_results" TO "anon";
-
 GRANT SELECT ON TABLE "public"."social_competition_results" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."social_competition_results" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."social_competition_results" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."social_competition_results" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."social_competition_results" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."social_competition_results" TO "service_role";
 
@@ -1168,23 +1056,7 @@ CREATE TABLE "public"."social_competition_settings" (
 
 REVOKE ALL ON TABLE "public"."social_competition_settings" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."social_competition_settings" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."social_competition_settings" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."social_competition_settings" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."social_competition_settings" TO "anon";
-
 GRANT SELECT ON TABLE "public"."social_competition_settings" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."social_competition_settings" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."social_competition_settings" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."social_competition_settings" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."social_competition_settings" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."social_competition_settings" TO "service_role";
 
@@ -1542,23 +1414,7 @@ CREATE TABLE "public"."social_user_badges" (
 
 REVOKE ALL ON TABLE "public"."social_user_badges" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."social_user_badges" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."social_user_badges" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."social_user_badges" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."social_user_badges" TO "anon";
-
 GRANT SELECT ON TABLE "public"."social_user_badges" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."social_user_badges" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."social_user_badges" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."social_user_badges" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."social_user_badges" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."social_user_badges" TO "service_role";
 
@@ -1586,23 +1442,7 @@ CREATE TABLE "public"."system_config_admins" (
 
 REVOKE ALL ON TABLE "public"."system_config_admins" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."system_config_admins" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."system_config_admins" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."system_config_admins" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."system_config_admins" TO "anon";
-
 GRANT SELECT ON TABLE "public"."system_config_admins" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."system_config_admins" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."system_config_admins" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."system_config_admins" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."system_config_admins" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."system_config_admins" TO "service_role";
 
@@ -1635,23 +1475,7 @@ CREATE TABLE "public"."system_configuration_audit" (
 
 REVOKE ALL ON TABLE "public"."system_configuration_audit" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."system_configuration_audit" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."system_configuration_audit" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."system_configuration_audit" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."system_configuration_audit" TO "anon";
-
 GRANT SELECT ON TABLE "public"."system_configuration_audit" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."system_configuration_audit" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."system_configuration_audit" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."system_configuration_audit" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."system_configuration_audit" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."system_configuration_audit" TO "service_role";
 
@@ -1687,23 +1511,7 @@ CREATE TABLE "public"."system_integrations" (
 
 REVOKE ALL ON TABLE "public"."system_integrations" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."system_integrations" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."system_integrations" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."system_integrations" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."system_integrations" TO "anon";
-
 GRANT SELECT ON TABLE "public"."system_integrations" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."system_integrations" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."system_integrations" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."system_integrations" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."system_integrations" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."system_integrations" TO "service_role";
 
@@ -1734,23 +1542,7 @@ CREATE TABLE "public"."system_runtime_settings" (
 
 REVOKE ALL ON TABLE "public"."system_runtime_settings" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."system_runtime_settings" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."system_runtime_settings" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."system_runtime_settings" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."system_runtime_settings" TO "anon";
-
 GRANT SELECT ON TABLE "public"."system_runtime_settings" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."system_runtime_settings" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."system_runtime_settings" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."system_runtime_settings" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."system_runtime_settings" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."system_runtime_settings" TO "service_role";
 
@@ -1782,22 +1574,6 @@ CREATE TABLE "public"."system_secret_store" (
 );
 
 REVOKE ALL ON TABLE "public"."system_secret_store" FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT TRUNCATE ON TABLE "public"."system_secret_store" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."system_secret_store" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."system_secret_store" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."system_secret_store" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."system_secret_store" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."system_secret_store" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."system_secret_store" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."system_secret_store" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."system_secret_store" TO "service_role";
 
@@ -1860,22 +1636,6 @@ CREATE TABLE "public"."yaarzo_game_commands" (
 
 REVOKE ALL ON TABLE "public"."yaarzo_game_commands" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_commands" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_commands" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_commands" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_commands" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_commands" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_commands" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_commands" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_commands" TO "authenticated";
-
 GRANT INSERT ON TABLE "public"."yaarzo_game_commands" TO "service_role";
 
 GRANT SELECT ON TABLE "public"."yaarzo_game_commands" TO "service_role";
@@ -1910,23 +1670,7 @@ CREATE TABLE "public"."yaarzo_game_results" (
 
 REVOKE ALL ON TABLE "public"."yaarzo_game_results" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_results" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_results" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_results" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_results" TO "anon";
-
 GRANT SELECT ON TABLE "public"."yaarzo_game_results" TO "authenticated";
-
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_results" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_results" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_results" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_results" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."yaarzo_game_results" TO "service_role";
 
@@ -1957,22 +1701,6 @@ CREATE TABLE "public"."yaarzo_game_rooms" (
 
 REVOKE ALL ON TABLE "public"."yaarzo_game_rooms" FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_rooms" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_rooms" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_rooms" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_rooms" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_rooms" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_rooms" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_rooms" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_rooms" TO "authenticated";
-
 GRANT INSERT ON TABLE "public"."yaarzo_game_rooms" TO "service_role";
 
 GRANT SELECT ON TABLE "public"."yaarzo_game_rooms" TO "service_role";
@@ -2000,22 +1728,6 @@ CREATE TABLE "public"."yaarzo_game_transports" (
 );
 
 REVOKE ALL ON TABLE "public"."yaarzo_game_transports" FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_transports" TO "anon";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_transports" TO "anon";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_transports" TO "anon";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_transports" TO "anon";
-
-GRANT TRUNCATE ON TABLE "public"."yaarzo_game_transports" TO "authenticated";
-
-GRANT REFERENCES ON TABLE "public"."yaarzo_game_transports" TO "authenticated";
-
-GRANT TRIGGER ON TABLE "public"."yaarzo_game_transports" TO "authenticated";
-
-GRANT MAINTAIN ON TABLE "public"."yaarzo_game_transports" TO "authenticated";
 
 GRANT INSERT ON TABLE "public"."yaarzo_game_transports" TO "service_role";
 

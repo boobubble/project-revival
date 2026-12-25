@@ -1,7 +1,10 @@
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { Switch } from "@/components/ui/switch";
+import { loadDashboardVisibility, saveDashboardVisibility } from "@/lib/social/dashboard-visibility.functions";
+import { dashboardWidgetVisible, defaultDashboardVisibility, type DashboardVisibility } from "@/lib/social/dashboard-visibility";
 import {
   BarChart3,
   CalendarCheck,
@@ -25,6 +28,7 @@ import { getSocialPage } from "@/lib/social/social.functions";
 import type { SocialPage, SocialProfile } from "@/lib/social/contracts";
 
 type FeedPages = Record<string, SocialPage | null>;
+const DashboardVisibilityContext = createContext(defaultDashboardVisibility);
 
 export function FeedWelcome() {
   return (
@@ -228,6 +232,8 @@ function Widget({
   icon: ReactNode;
   children: ReactNode;
 }) {
+  const visibility = useContext(DashboardVisibilityContext);
+  if (!dashboardWidgetVisible(section, visibility)) return null;
   return (
     <section className="feed-widget rounded-lg border border-border bg-card p-4">
       <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -473,6 +479,23 @@ function FeedStoriesData({ id, revision }: { id: string; revision: number }) {
 export function FeedDashboard({ children }: { children: ReactNode }) {
   const { id, revision } = useSocialIdentity();
   const [expanded, setExpanded] = useState(false);
+  const loadVisibility = useServerFn(loadDashboardVisibility);
+  const saveVisibility = useServerFn(saveDashboardVisibility);
+  const client = useQueryClient();
+  const [visibilityNotice, setVisibilityNotice] = useState("");
+  const visibilityQuery = useQuery({
+    queryKey: ["dashboard-visibility", id, revision], enabled: id !== undefined,
+    queryFn: () => loadVisibility(), retry: false,
+  });
+  const visibility = visibilityQuery.data ?? defaultDashboardVisibility;
+  const preferences = useMutation({
+    mutationFn: (changes: Partial<Pick<DashboardVisibility, "group" | "competition" | "community" | "highlights">>) => saveVisibility({ data: changes }),
+    onSuccess: (saved) => {
+      client.setQueryData(["dashboard-visibility", id, revision], saved);
+      setVisibilityNotice("Dashboard sections saved.");
+    },
+    onError: () => setVisibilityNotice("Dashboard sections were not saved. Please retry."),
+  });
   const widgets = id ? (
     <Suspense fallback={<WidgetList />}>
       <FeedWidgetData key={`${id}:${revision}`} id={id} revision={revision} />
@@ -481,9 +504,18 @@ export function FeedDashboard({ children }: { children: ReactNode }) {
     <WidgetList />
   );
   return (
-    <div className="feed-dashboard mx-auto grid w-full min-w-0 items-start gap-5 p-4 lg:p-5">
+    <DashboardVisibilityContext.Provider value={visibility}><div className="feed-dashboard mx-auto grid w-full min-w-0 items-start gap-5 p-4 lg:p-5">
       <div className="feed-main min-w-0 space-y-4">
         <FeedWelcome />
+        {id ? <section aria-label="Dashboard section preferences" className="space-y-2 rounded-lg border border-border bg-card p-4">
+          <h2 className="text-sm font-bold">Dashboard sections</h2>
+          <div className="flex flex-wrap gap-4">{([
+            ["group", "Friends"], ["competition", "Live arena"],
+            ["highlights", "Highlights"], ["community", "Communities"],
+          ] as const).map(([key, label]) => <label key={key} className="flex items-center gap-2 text-xs"><Switch aria-label={`Show ${label}`} checked={visibility[key]} disabled={!visibilityQuery.data || preferences.isPending} onCheckedChange={(value) => { setVisibilityNotice(""); preferences.mutate({ [key]: value }); }} />{label}</label>)}</div>
+          {visibilityNotice ? <p role="status" className="text-xs">{visibilityNotice}</p> : null}
+          {visibilityQuery.isError ? <p role="alert" className="text-xs">Section preferences could not be loaded. <Button variant="ghost" size="sm" onClick={() => void visibilityQuery.refetch()}>Retry section preferences</Button></p> : null}
+        </section> : null}
         {id ? (
           <Suspense fallback={<FeedStories />}>
             <FeedStoriesData key={`${id}:${revision}`} id={id} revision={revision} />
@@ -509,6 +541,6 @@ export function FeedDashboard({ children }: { children: ReactNode }) {
       <aside aria-label="Feed highlights" className="feed-right hidden min-w-0 space-y-4 xl:block">
         {widgets}
       </aside>
-    </div>
+    </div></DashboardVisibilityContext.Provider>
   );
 }

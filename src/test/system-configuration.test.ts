@@ -90,8 +90,8 @@ describe("authenticated encryption and exposure", () => {
     expect(await decryptSecret(hexRecord, encoded)).toBe("same-key-reverse");
   });
   it("rejects passwords, whitespace, noncanonical Base64 and wrong key lengths", () => {
-    for (const value of [" "+master, master+" ", btoa("short"), "A".repeat(43)+"=", "A".repeat(42)+"B=", "not-a-key"])
-      if (value !== "A".repeat(43)+"=") expect(encryptionReady(value)).toBe(false);
+    for (const value of [" "+master, master+" ", btoa("short"), "A".repeat(42)+"B=", "not-a-key"])
+      expect(encryptionReady(value)).toBe(false);
     expect(encryptionReady("A".repeat(43)+"=")).toBe(true);
   });
   it("masks secrets without revealing length or fragments", () =>
