@@ -12,6 +12,7 @@ const { state } = vi.hoisted(() => ({
   },
 }));
 
+vi.mock("@/components/social/member-xp", () => ({ MemberXp: () => null, useMemberXp: () => ({ data: undefined }) }));
 vi.mock("@/components/chat/chat-context", () => ({ useChat: () => state }));
 vi.mock("@/components/chat/chat-tools", () => ({
   MessageActions: () => null,

@@ -122,7 +122,7 @@ function useNavBadges(): Record<string, string | null> {
   const { id, revision } = useSocialIdentity();
   const load = useServerFn(getNotificationState);
   const social = useQuery({
-    queryKey: ["social", id, revision, "notification-state", "nav"],
+    queryKey: ["social", id, revision, "notification-state"],
     queryFn: () => load(),
     enabled: !!id,
     retry: false,
@@ -762,10 +762,12 @@ function EmptyChat({
 }
 
 export function YaarzoChat({
+  initialRecipient,
   initialAccount,
   initialSection,
   entryId,
 }: {
+  initialRecipient?: string | undefined;
   initialSection?: string | undefined;
   entryId?: string | undefined;
   initialAccount?: "signin" | "signup" | undefined;
@@ -773,6 +775,7 @@ export function YaarzoChat({
   return (
     <ChatProvider>
       <YaarzoChatScreen
+        initialRecipient={initialRecipient}
         initialSection={initialSection}
         entryId={entryId}
         initialAccount={initialAccount}
@@ -782,10 +785,12 @@ export function YaarzoChat({
 }
 
 function YaarzoChatScreen({
+  initialRecipient,
   initialAccount,
   initialSection,
   entryId,
 }: {
+  initialRecipient?: string | undefined;
   initialSection?: string | undefined;
   entryId?: string | undefined;
   initialAccount?: "signin" | "signup" | undefined;
@@ -1016,6 +1021,18 @@ function YaarzoChatScreen({
       if (current()) setOpeningDm(false);
     }
   };
+
+  const recipientAttempt = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialRecipient || chat.me.kind !== "user") return;
+    const attempt = `${chat.me.id}:${initialRecipient}`;
+    if (recipientAttempt.current === attempt) return;
+    recipientAttempt.current = attempt;
+    if (initialRecipient === chat.me.id) { chat.setError("Choose another member to message."); return; }
+    void openDm(initialRecipient, "Direct message");
+    // The URL requests a target; the existing server action verifies the actual caller and permissions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialRecipient, chat.me]);
 
   // Jump the main section to the DM lobby (used by unread-DM chips in the room bar).
   const openDmLobby = () => {

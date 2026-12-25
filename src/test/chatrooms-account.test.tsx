@@ -27,6 +27,7 @@ vi.mock("@/components/chat/chat-theme-context", () => ({
 }));
 vi.mock("@/components/branding/brand-logo", () => ({ BrandLogo: () => <span>Yaarzo</span> }));
 vi.mock("@/components/social/member-xp", () => ({ MemberXp: () => null, useMemberXp: () => ({ data: undefined }) }));
+vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(), signInUsername: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/social-login.functions", () => ({
   getSocialLoginAvailability: vi.fn(async () => ({
@@ -59,7 +60,7 @@ describe("existing account form presentations", () => {
     render(<ProfileAccount initialMode="signup" />);
     expect(screen.getByRole("status")).toHaveTextContent("Checking account");
     expect(screen.queryByLabelText("Email")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Create account" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Create Account" })).toBeNull();
   });
   it("keeps guest joining without any sign-in or duplicate signup action", async () => {
     render(<ProfileAccount />);
@@ -72,15 +73,17 @@ describe("existing account form presentations", () => {
     state.me = { kind: "guest", name: "Visitor" };
     render(<ProfileAccount initialMode="signup" />);
     expect(screen.queryByRole("button", { name: /sign in|sign up/i })).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Create account" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Create Account" })).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "Visitor" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "visitor@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    fireEvent.change(screen.getByLabelText("Confirm Password"), { target: { value: "test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
     await waitFor(() =>
       expect(state.signup).toHaveBeenCalledWith(
         expect.objectContaining({
           options: expect.objectContaining({
-            emailRedirectTo: `${window.location.origin}/chatroom`,
+            emailRedirectTo: window.location.origin,
           }),
         }),
       ),
@@ -90,9 +93,9 @@ describe("existing account form presentations", () => {
   });
   it("keeps login on the public presentation using the existing provider", async () => {
     render(<ProfileAccount initialMode="signin" publicAccount />);
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "visitor@example.com" } });
+    fireEvent.change(screen.getByLabelText("Email or Username"), { target: { value: "visitor@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
-    fireEvent.submit(screen.getByLabelText("Email").closest("form")!);
+    fireEvent.submit(screen.getByLabelText("Email or Username").closest("form")!);
     await waitFor(() =>
       expect(state.signin).toHaveBeenCalledWith({
         email: "visitor@example.com",

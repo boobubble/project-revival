@@ -9,6 +9,8 @@ const state = vi.hoisted(() => ({
   signin: vi.fn(),
   signup: vi.fn(),
 }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(), signInUsername: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (
     <a href={to} {...(props as object)}>
@@ -106,7 +108,7 @@ describe("landing entry popup", () => {
   it("logs in with the existing email sign-in", async () => {
     render(<YaarzoLanding />);
     fireEvent.click(screen.getAllByRole("button", { name: "Login" })[0]!);
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "r@example.com" } });
+    fireEvent.change(screen.getByLabelText("Email or Username"), { target: { value: "r@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret12" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Login" }).at(-1)!);
     await waitFor(() =>

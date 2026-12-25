@@ -6,6 +6,7 @@ import { emptyPage, entrySchema, type CompetitionProgress } from "@/lib/social/c
 const mocks = vi.hoisted(() => ({ load: vi.fn(), change: vi.fn(), progress: vi.fn() }));
 vi.mock("@/components/chat/chat-theme-context", () => ({ useChatTheme: () => ({ theme: "boobubble_default_chat" }) }));
 vi.mock("@/components/chat/chat-tools", () => ({ ProfileSettings: () => null }));
+vi.mock("@/components/notifications/notification-settings", () => ({ NotificationSettings: () => null }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/chat/profile-image.functions", () => ({
   uploadProfileImage: vi.fn(),

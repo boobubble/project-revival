@@ -50,14 +50,14 @@ describe("chatroom member panel", () => {
     const onSelectMember = vi.fn();
     const view = render(<MembersList onOpenDm={vi.fn()} onSelectMember={onSelectMember} />);
 
-    expect(screen.getByText("Online now · 2")).toBeInTheDocument();
-    expect(screen.getByText("Level 5 · 5,250 XP")).toBeInTheDocument();
+    expect(view.container.querySelectorAll("button.chat-member-select")).toHaveLength(2);
+    expect(screen.getByText("Lv 5")).toBeInTheDocument();
     expect(view.container.querySelector("img")).toHaveAttribute("src", "https://example.test/sara.png");
 
     const selectedRow = view.container.querySelector("button.chat-member-select");
     expect(selectedRow).not.toBeNull();
     fireEvent.click(selectedRow!);
-    expect(onSelectMember).toHaveBeenCalledWith(state.presence[0]);
+    expect(onSelectMember).toHaveBeenCalledWith({ ...state.presence[0], xp: 5250, level: 5, tier: "online" });
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search room members" }), {
       target: { value: "Rahul" },
@@ -70,7 +70,8 @@ describe("chatroom member panel", () => {
     const onOpenDm = vi.fn();
     render(<MembersList onOpenDm={onOpenDm} />);
 
-    expect(screen.getByText("Online · 2")).toBeInTheDocument();
+    expect(screen.getByText("Sara")).toBeInTheDocument();
+    expect(screen.getByText("Rahul")).toBeInTheDocument();
     expect(document.querySelector("button.chat-member-select")).toBeNull();
     expect(screen.getByRole("button", { name: "Message Sara" })).toBeInTheDocument();
   });

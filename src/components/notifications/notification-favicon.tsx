@@ -1,4 +1,8 @@
-import { useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { subscribePersonalUnread } from "@/lib/chat/personal-notifications";
+import { NotificationArrivalTracker, closeNotificationAudio, playNotificationSound, unlockNotificationAudio } from "@/lib/notifications/sound";
+import { showNotification } from "@/lib/chat/notifications";
+import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -28,10 +32,40 @@ export function NotificationFavicon({ href }: { href: string }) {
     enabled: !!id,
     retry: false,
     refetchOnWindowFocus: true,
-    // Stored notifications have no live channel yet, so a visible tab rechecks once a minute.
+    // Recovery polling covers disconnected realtime; live events normally refresh immediately.
     refetchInterval: 60_000,
   });
   const { refetch } = query;
+  const tracker = useRef(new NotificationArrivalTracker());
+  useEffect(() => {
+    tracker.current.update(id ?? null, undefined);
+    closeNotificationAudio();
+    return closeNotificationAudio;
+  }, [id]);
+  useEffect(() => {
+    if (!id || !query.data?.preferences["sound_notifications"]) return;
+    const unlock = () => { void unlockNotificationAudio(); };
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => { window.removeEventListener("pointerdown", unlock); window.removeEventListener("keydown", unlock); };
+  }, [id, query.data?.preferences["sound_notifications"]]);
+  useEffect(() => {
+    if (!tracker.current.update(id ?? null, query.data)) return;
+    if (query.data?.preferences["sound_notifications"]) playNotificationSound();
+    if (query.data?.preferences["desktop_notifications"] && document.visibilityState !== "visible")
+      showNotification("New Yaarzo notification", { body: "You have new messages or community activity.", tag: "yaarzo-unread" });
+  }, [id, query.data]);
+  useEffect(() => {
+    if (!id) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => { if (!timer) timer = setTimeout(() => { timer = undefined; void refetch(); }, 150); };
+    const stopPersonal = subscribePersonalUnread(id, refresh);
+    const channel = supabase.channel(`notifications-${id}-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "social_notifications", filter: `user_id=eq.${id}` }, refresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "social_notifications", filter: `user_id=eq.${id}` }, refresh)
+      .subscribe();
+    return () => { clearTimeout(timer); stopPersonal(); void supabase.removeChannel(channel); };
+  }, [id, refetch]);
   useEffect(() => {
     if (!id) return;
     const refresh = () => void refetch();

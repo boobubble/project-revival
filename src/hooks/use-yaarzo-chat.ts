@@ -1,3 +1,4 @@
+import { subscribePersonalUnread } from "@/lib/chat/personal-notifications";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { NOTIFICATIONS_CHANGED } from "@/lib/notifications/notification-state";
@@ -812,7 +813,6 @@ export function useYaarzoChat() {
     const request = identityRequest.current;
     let cancelled = false;
     let inFlight = false;
-    let personal: RealtimeChannel | null = null;
     let eventTimer: ReturnType<typeof setTimeout> | undefined;
     const run = () => {
       if (cancelled || inFlight || document.visibilityState !== "visible") return;
@@ -826,26 +826,12 @@ export function useYaarzoChat() {
           inFlight = false;
         });
     };
-    // The personal channel follows identity, not the selected room/DM.
-    void supabase.auth
-      .getSession()
-      .then(async ({ data }) => {
-        if (cancelled || request !== identityRequest.current || data.session?.user.id !== userId)
-          return;
-        await supabase.realtime.setAuth(data.session.access_token);
-        if (cancelled || request !== identityRequest.current) return;
-        personal = supabase.channel(`user:${userId}`, { config: { private: true } });
-        personal
-          .on("broadcast", { event: "dm_unread" }, ({ payload }) => {
-            if (!cancelled && isChatDoorbell("dm_unread", payload) && !eventTimer)
-              eventTimer = setTimeout(() => {
-                eventTimer = undefined;
-                run();
-              }, CHAT_EVENT_BATCH_MS);
-          })
-          .subscribe();
-      })
-      .catch(() => undefined);
+    const stopPersonal = subscribePersonalUnread(userId, () => {
+      if (!cancelled && !eventTimer) eventTimer = setTimeout(() => {
+        eventTimer = undefined;
+        run();
+      }, CHAT_EVENT_BATCH_MS);
+    });
     const id = setInterval(run, 15000);
     window.addEventListener("online", run);
     return () => {
@@ -853,7 +839,7 @@ export function useYaarzoChat() {
       clearInterval(id);
       clearTimeout(eventTimer);
       window.removeEventListener("online", run);
-      if (personal) void supabase.removeChannel(personal);
+      stopPersonal();
     };
   }, [userId, revision, fetchConvs]);
 

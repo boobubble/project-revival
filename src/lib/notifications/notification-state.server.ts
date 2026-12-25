@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { countByCategory, emptyCounts, type NotificationState } from "./notification-state";
+import { countByCategory, type NotificationState } from "./notification-state";
 
 /** Reads the verified caller's own unread notifications, unread direct messages and switches. */
 export async function loadNotificationState(
@@ -22,15 +22,17 @@ export async function loadNotificationState(
       .eq("user_id", userId)
       .is("hidden_at", null),
   ]);
-  const counts = rows.error ? emptyCounts() : countByCategory(rows.data ?? []);
-  const ids = memberships.error ? [] : (memberships.data ?? []).map((m) => m.conversation_id);
+  if (rows.error || settings.error || memberships.error) throw new Error("Notification state could not be loaded. Please retry.");
+  const counts = countByCategory(rows.data ?? []);
+  const ids = (memberships.data ?? []).map((m) => m.conversation_id);
   if (ids.length) {
     const pointers = await supabaseAdmin
       .from("chat_read_pointers")
       .select("conversation_id,last_read_seq")
       .eq("user_id", userId)
       .in("conversation_id", ids);
-    if (!pointers.error) {
+    if (pointers.error) throw new Error("Unread messages could not be loaded. Please retry.");
+    {
       const read = new Map((pointers.data ?? []).map((p) => [p.conversation_id, p.last_read_seq]));
       const unread = await Promise.all(
         ids.map(async (id) => {
@@ -41,7 +43,8 @@ export async function loadNotificationState(
             .neq("sender_user_id", userId)
             .gt("seq", read.get(id) ?? 0)
             .is("deleted_at", null);
-          return error ? 0 : (count ?? 0);
+          if (error) throw new Error("Unread messages could not be loaded. Please retry.");
+          return count ?? 0;
         }),
       );
       counts.messages = unread.reduce((total, value) => total + value, 0);

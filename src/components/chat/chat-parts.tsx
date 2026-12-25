@@ -1,3 +1,5 @@
+import { RegistrationForm } from "./registration-form";
+import { signInUsername } from "@/lib/auth/identity.functions";
 import { BrandLogo } from "@/components/branding/brand-logo";
 import { MemberXp, useMemberXp } from "@/components/social/member-xp";
 import { XpSummary } from "@/components/social/xp-summary";
@@ -27,7 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { registerWithEmail, sendPasswordReset, signInWithEmail } from "@/lib/auth/account-actions";
+import { sendPasswordReset, signInWithIdentifier } from "@/lib/auth/account-actions";
 import type { UiMessage, YaarzoChatState } from "@/hooks/use-yaarzo-chat";
 import type { ChatPresence } from "@/lib/chat/chat.functions";
 import { useChat } from "./chat-context";
@@ -143,13 +145,13 @@ export function ProfileAccount({
   initialMode = "guest",
   publicAccount = false,
 }: { initialMode?: "guest" | "signin" | "signup" | undefined; publicAccount?: boolean } = {}) {
+  const usernameLogin = useServerFn(signInUsername);
   const { me, meLoaded, joinAsGuest, signOut } = useChat();
   const [mode, setMode] = useState<"guest" | "signin" | "signup" | "forgot">(initialMode);
   const [nickname, setNickname] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "other">("other");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -178,6 +180,12 @@ export function ProfileAccount({
     );
   }
 
+  if (mode === "signup") return <div className="space-y-3">
+    <h2 className="text-center text-sm font-extrabold">Create your account</h2>
+    <RegistrationForm />
+    <Button type="button" variant="link" onClick={() => { setMode("signin"); setNote(null); }}>Back to Login</Button>
+  </div>;
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -189,10 +197,7 @@ export function ProfileAccount({
       } else if (mode === "forgot") {
         setNote(await sendPasswordReset(email));
       } else if (mode === "signin") {
-        const err = await signInWithEmail(email, password);
-        if (err) setNote(err);
-      } else {
-        const err = await registerWithEmail(email, password, displayName);
+        const err = await signInWithIdentifier(email, password, usernameLogin);
         if (err) setNote(err);
       }
     } catch {
@@ -254,20 +259,12 @@ export function ProfileAccount({
           </>
         ) : (
           <>
-            {mode === "signup" ? (
-              <Input
-                aria-label="Display name"
-                placeholder="Display name"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                className={field}
-                maxLength={40}
-              />
-            ) : null}
             <Input
-              aria-label="Email"
-              type="email"
-              placeholder="Email"
+              aria-label={mode === "forgot" ? "Email" : "Email or Username"}
+              type={mode === "forgot" ? "email" : "text"}
+              autoComplete={mode === "forgot" ? "email" : "username"}
+              maxLength={254}
+              placeholder={mode === "forgot" ? "Email" : "Email or Username"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={field}
@@ -302,7 +299,7 @@ export function ProfileAccount({
               ? "Send reset link"
               : "Create account"}
       </Button>
-      {mode === "signin" || mode === "signup" ? <SocialLoginButtons /> : null}
+      {mode === "signin" ? <SocialLoginButtons /> : null}
       {mode === "signin" ? (
         <Button
           type="button"

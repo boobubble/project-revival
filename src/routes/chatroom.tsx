@@ -6,11 +6,12 @@ import { SEO_CANONICAL_ORIGIN, SEO_OG_IMAGE_URL } from "@/lib/seo/seo.constants"
 export const Route = createFileRoute("/chatroom")({
   validateSearch: (
     value: Record<string, unknown>,
-  ): { account?: "signin" | "signup"; view?: string } => ({
+  ): { account?: "signin" | "signup"; view?: string; recipient?: string } => ({
     ...(value["account"] === "signin" || value["account"] === "signup"
       ? { account: value["account"] }
       : {}),
     ...(typeof value["view"] === "string" ? { view: value["view"] } : {}),
+    ...(typeof value["recipient"] === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value["recipient"]) ? { recipient: value["recipient"] } : {}),
   }),
   beforeLoad: ({ search }) => {
     if (search.account === "signin")
@@ -40,9 +41,10 @@ export const Route = createFileRoute("/chatroom")({
 });
 
 function ChatroomPage() {
-  const { account, view } = Route.useSearch();
+  const { account, view, recipient } = Route.useSearch();
   return (
     <YaarzoChat
+      initialRecipient={recipient}
       initialAccount={account}
       initialSection={view === "messages" ? "Direct Messages" : undefined}
     />

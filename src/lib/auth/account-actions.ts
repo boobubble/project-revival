@@ -1,25 +1,52 @@
 import { supabase } from "@/integrations/supabase/client";
+import { loginSchema, registrationSchema } from "./identity";
 
 /** Shared email account actions; each returns a message to show, or null on success. */
 export async function signInWithEmail(email: string, password: string): Promise<string | null> {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const checked = loginSchema.safeParse({ identifier: email, password });
+  if (!checked.success) return checked.error.issues[0]?.message ?? "Check your sign-in details.";
+  const { error } = await supabase.auth.signInWithPassword({ email: checked.data.identifier, password });
   if (!error) return null;
   return error.message === "Invalid login credentials"
     ? "Email or password is incorrect."
     : error.message;
 }
 
+type UsernameLoginResult = { ok: false; message: string } | { ok: true; access_token: string; refresh_token: string };
+export async function signInWithIdentifier(
+  identifier: string,
+  password: string,
+  usernameLogin: (input: { data: { identifier: string; password: string } }) => Promise<UsernameLoginResult>,
+): Promise<string | null> {
+  const checked = loginSchema.safeParse({ identifier, password });
+  if (!checked.success) return checked.error.issues[0]?.message ?? "Check your sign-in details.";
+  if (checked.data.identifier.includes("@")) return signInWithEmail(checked.data.identifier, password);
+  const result = await usernameLogin({ data: checked.data });
+  if (!result.ok) return result.message;
+  const { error } = await supabase.auth.setSession({ access_token: result.access_token, refresh_token: result.refresh_token });
+  return error ? "Your session could not be started. Please retry." : null;
+}
+
 export async function registerWithEmail(
   email: string,
   password: string,
   displayName: string,
+  username?: string,
+  gender?: "male" | "female" | "other",
 ): Promise<string | null> {
+  const checked = registrationSchema.safeParse({ email, password, displayName,
+    ...(username ? { username } : {}), ...(gender ? { gender } : {}),
+  });
+  if (!checked.success) return checked.error.issues[0]?.message ?? "Check your registration details.";
   const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
+    email: checked.data.email,
+    password: checked.data.password,
     options: {
-      data: { display_name: displayName || email.split("@")[0] },
-      emailRedirectTo: `${window.location.origin}/chatroom`,
+      data: { display_name: checked.data.displayName,
+        ...(checked.data.username ? { username: checked.data.username } : {}),
+        ...(checked.data.gender ? { gender: checked.data.gender } : {}),
+      },
+      emailRedirectTo: window.location.origin,
     },
   });
   if (error) return error.message;

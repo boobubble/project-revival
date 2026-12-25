@@ -1,3 +1,5 @@
+import { NotificationSettings } from "@/components/notifications/notification-settings";
+import { usernameSchema } from "@/lib/auth/identity";
 import {
   Component,
   Suspense,
@@ -904,7 +906,8 @@ function ProfileRow({
         ) : null}
       </div>
       {!current && !rank ? (
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
+          {available ? <Button asChild variant="outline"><Link to="/chatroom" search={{ view: "messages", recipient: p.id }}><MessageCircle /> Message</Link></Button> : null}
           {p.friendship === "incoming" ? (
             <>
               <Button
@@ -1762,9 +1765,11 @@ function ProfileEditor({
         const form = new FormData(e.currentTarget);
         const displayName = String(form.get("name") ?? "").trim();
         const username = String(form.get("username") ?? "").trim();
-        if (!displayName || (username && !/^[A-Za-z0-9_]{3,20}$/.test(username))) {
+        if (!displayName || (username && !usernameSchema.safeParse(username).success)) {
           setError(
-            "Enter a display name and a valid username (3–20 letters, numbers or underscores).",
+            username && !usernameSchema.safeParse(username).success
+              ? "Use an available, non-reserved username (3–20 letters, numbers or underscores)."
+              : "Enter a display name.",
           );
           setSaved(false);
           return;
@@ -2031,6 +2036,7 @@ function NotificationPreferences({
   return (
     <div className="space-y-3 border-t border-border pt-5">
       <h2 className="font-semibold">Notification preferences</h2>
+      <NotificationSettings />
       {["friend_requests", "messages", "feed", "competitions", "announcements"].map((key) => (
         <div key={key} className="flex items-center justify-between gap-3">
           <Label htmlFor={`pref-${key}`} className="capitalize">
@@ -2041,7 +2047,7 @@ function NotificationPreferences({
             checked={data.preferences[key] ?? true}
             disabled={!data.ready || busy}
             onCheckedChange={(v) =>
-              run({ action: "preferences", preferences: { ...data.preferences, [key]: v } })
+              run({ action: "preferences", preferences: { [key]: v } })
             }
           />
         </div>

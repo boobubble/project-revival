@@ -1,3 +1,6 @@
+import { useServerFn } from "@tanstack/react-start";
+import { signInUsername } from "@/lib/auth/identity.functions";
+import { signInWithIdentifier } from "@/lib/auth/account-actions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +30,7 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   component: Consent,
 });
 function Consent() {
+  const usernameLogin = useServerFn(signInUsername);
   const { authorization_id } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,7 +61,7 @@ function Consent() {
     setBusy(true);
     setError("");
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const error = await signInWithIdentifier(email, password, usernameLogin);
       if (error) throw new Error("Email or password is incorrect, or sign-in is unavailable.");
       setPassword("");
       await query.refetch();
@@ -100,10 +104,11 @@ function Consent() {
             Sign in with your existing administrator account. This authorization request stays on
             this page.
           </p>
-          <Label htmlFor="consent-email">Email</Label>
+          <Label htmlFor="consent-email">Email or Username</Label>
           <Input
             id="consent-email"
-            type="email"
+            type="text"
+            maxLength={254}
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

@@ -11,6 +11,8 @@ vi.mock("@/lib/notifications/notification.functions", () => ({ getNotificationSt
 vi.mock("@/lib/notifications/favicon-tint", () => ({
   alertFaviconUrl: (href: string, label: string) => Promise.resolve(`red:${href}#${label}`),
 }));
+vi.mock("@/lib/chat/personal-notifications", () => ({ subscribePersonalUnread: () => () => undefined }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { channel: () => { const channel = { on: () => channel, subscribe: () => channel }; return channel; }, removeChannel: vi.fn() } }));
 import { NotificationFavicon } from "@/components/notifications/notification-favicon";
 import {
   NOTIFICATIONS_CHANGED,

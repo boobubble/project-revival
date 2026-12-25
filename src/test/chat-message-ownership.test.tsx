@@ -6,6 +6,7 @@ vi.mock("@/components/chat/chat-context", () => ({ useChat: () => ({ ...state, m
 vi.mock("@/components/chat/chat-theme-context", () => ({ useChatTheme: () => ({ theme: "boobubble_default_chat" }) }));
 vi.mock("@/components/chat/chat-tools", () => ({ MessageActions: () => <button>Message actions</button>, ProfileSettings: () => null }));
 vi.mock("@/components/social/member-xp", () => ({ MemberXp: () => null, useMemberXp: () => ({}) }));
+vi.mock("@/lib/auth/identity.functions", () => ({ checkUsername: vi.fn(), signInUsername: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/chat/chat.functions", () => ({ discardChatAttachment: vi.fn(), getChatAttachmentAvailability: vi.fn(), uploadChatAttachment: vi.fn() }));
 vi.mock("@/components/chat/social-login-buttons", () => ({ SocialLoginButtons: () => null }));

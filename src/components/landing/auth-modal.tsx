@@ -1,4 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { signInUsername } from "@/lib/auth/identity.functions";
+import { RegistrationForm } from "@/components/chat/registration-form";
 import { useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, RefreshCw } from "lucide-react";
 
@@ -11,9 +14,8 @@ import { SocialLoginButtons } from "@/components/chat/social-login-buttons";
 import {
   guestNickname,
   newGuestTag,
-  registerWithEmail,
   sendPasswordReset,
-  signInWithEmail,
+  signInWithIdentifier,
 } from "@/lib/auth/account-actions";
 
 export type AuthView = "login" | "guest" | "register";
@@ -68,6 +70,7 @@ function PasswordInput({
 }
 
 function LoginForm({ onForgot }: { onForgot: () => void }) {
+  const usernameLogin = useServerFn(signInUsername);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -79,7 +82,7 @@ function LoginForm({ onForgot }: { onForgot: () => void }) {
     setNote(null);
     try {
       // A confirmed session is picked up by the public entry check, which opens Chatrooms.
-      const error = await signInWithEmail(email, password);
+      const error = await signInWithIdentifier(email, password, usernameLogin);
       if (error) setNote(error);
     } catch {
       setNote("Unable to connect. Please try again.");
@@ -91,12 +94,13 @@ function LoginForm({ onForgot }: { onForgot: () => void }) {
     <form onSubmit={submit} className="space-y-3">
       <div>
         <label htmlFor="auth-login-email" className={label}>
-          Email
+          Email or Username
         </label>
         <Input
           id="auth-login-email"
-          type="email"
-          autoComplete="email"
+          type="text"
+          autoComplete="username"
+          maxLength={254}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className={field}
@@ -271,91 +275,6 @@ function GuestForm() {
   );
 }
 
-function RegisterForm() {
-  const [displayName, setDisplayName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    if (password !== confirm) {
-      setNote("Passwords do not match.");
-      return;
-    }
-    setBusy(true);
-    setNote(null);
-    try {
-      const message = await registerWithEmail(email, password, displayName.trim());
-      if (message) setNote(message);
-    } catch {
-      setNote("Unable to connect. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <form onSubmit={submit} className="space-y-3">
-      <div>
-        <label htmlFor="auth-register-name" className={label}>
-          Display Name
-        </label>
-        <Input
-          id="auth-register-name"
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          autoComplete="nickname"
-          className={field}
-          required
-          maxLength={40}
-        />
-      </div>
-      <div>
-        <label htmlFor="auth-register-email" className={label}>
-          Email
-        </label>
-        <Input
-          id="auth-register-email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={field}
-          required
-        />
-      </div>
-      <div>
-        <label htmlFor="auth-register-password" className={label}>
-          Password
-        </label>
-        <PasswordInput
-          id="auth-register-password"
-          value={password}
-          onChange={setPassword}
-          autoComplete="new-password"
-        />
-      </div>
-      <div>
-        <label htmlFor="auth-register-confirm" className={label}>
-          Confirm Password
-        </label>
-        <PasswordInput
-          id="auth-register-confirm"
-          value={confirm}
-          onChange={setConfirm}
-          autoComplete="new-password"
-        />
-      </div>
-      {note ? <Note>{note}</Note> : null}
-      <Button type="submit" disabled={busy} className="accent-button h-10 w-full text-sm">
-        {busy ? "Creating account…" : "Create Account"}
-      </Button>
-      <SocialLoginButtons />
-    </form>
-  );
-}
 
 const titles: Record<View, string> = {
   login: "Welcome to Yaarzo",
@@ -381,7 +300,7 @@ export function AuthModal({
   return (
     <Dialog open={view !== null} onOpenChange={(open) => (open ? undefined : change(null))}>
       {shown ? (
-        <DialogContent className="max-h-[calc(100dvh-1.5rem)] max-w-md gap-4 p-5 sm:p-6">
+        <DialogContent className="max-h-[calc(100dvh-1.5rem)] max-w-md overflow-y-auto gap-4 p-5 sm:p-6">
           <div className="flex justify-center">
             <BrandLogo />
           </div>
@@ -418,7 +337,7 @@ export function AuthModal({
               <GuestForm />
             </ChatProvider>
           ) : null}
-          {shown === "register" ? <RegisterForm /> : null}
+          {shown === "register" ? <RegistrationForm /> : null}
           <p className="border-t border-border pt-3 text-center text-xs text-muted-foreground">
             {shown === "register" ? "Already have an account? " : "New to Yaarzo? "}
             <Button

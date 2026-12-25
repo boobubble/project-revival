@@ -1,3 +1,5 @@
+import { NotificationSettings } from "@/components/notifications/notification-settings";
+import { usernameSchema } from "@/lib/auth/identity";
 import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -375,6 +377,10 @@ export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigge
   if (me.kind !== "user") return null;
   const save = async (e: FormEvent) => {
     e.preventDefault();
+    if (username) {
+      const checked = usernameSchema.safeParse(username);
+      if (!checked.success) { setError(checked.error.issues[0]?.message ?? "Check your username."); return; }
+    }
     setBusy(true);
     setError(null);
     const current = fence.capture();
@@ -514,6 +520,7 @@ export function ProfileSettings({ open: controlledOpen, onOpenChange, hideTrigge
               </Button>
             </form>
           )}
+          <NotificationSettings />
         </DialogContent>
       </Dialog>
     </>

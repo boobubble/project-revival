@@ -1,3 +1,4 @@
+import { usernameSchema } from "@/lib/auth/identity";
 import { createServerFn } from "@tanstack/react-start";
 import { deleteCookie, setCookie, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -896,10 +897,7 @@ export const saveChatProfile = createServerFn({ method: "POST" })
     z
       .object({
         displayName: z.string().trim().min(1).max(40),
-        username: z
-          .string()
-          .regex(/^[A-Za-z0-9_]{3,20}$/)
-          .nullable(),
+        username: usernameSchema.nullable(),
         bio: z.string().max(280),
         gender: z.enum(["male", "female", "other"]).nullable(),
       })
