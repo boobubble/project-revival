@@ -3707,6 +3707,10 @@ export type Database = {
         Returns: number
       }
       chat_cleanup: { Args: Record<PropertyKey, never>; Returns: undefined }
+      chat_convert_guest_account: {
+        Args: { _token_hash: string; _user_id: string }
+        Returns: Json
+      }
       chat_create_guest_session: {
         Args: {
           _gender: string
