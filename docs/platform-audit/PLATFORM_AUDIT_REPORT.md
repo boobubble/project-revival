@@ -46,7 +46,7 @@ Date: 2026-12-25 UTC. Start point: requested `28265ac`; current workspace alread
 
 ### Exact changed files and commit evidence
 
-The source change list for this request is recorded in `docs/platform-audit/CURRENT_CHANGED_FILES.txt`, including generated types/routes and tool-created migrations separately. Existing automatic workspace commits `45cfc6c`, `f419cf2`, and `f43ec04` occur after requested base `28265ac`; their generic messages do not prove the app-written `navItems` diagnostic. Actual `src/lib/utils.ts` only defines `cn(...inputs)` via clsx/twMerge; no `navItems` JSX use exists. Final intentional request commit is recorded after verification.
+The source change list for this request is recorded in `docs/platform-audit/CURRENT_CHANGED_FILES.txt`, including generated types/routes and tool-created migrations separately. Existing automatic workspace commits `45cfc6c`, `f419cf2`, and `f43ec04` occur after requested base `28265ac`; their generic messages do not prove the app-written `navItems` diagnostic. Actual `src/lib/utils.ts` only defines `cn(...inputs)` via clsx/twMerge; no `navItems` JSX use exists. Verified implementation commit: `fb4687a` — Complete verified messaging permissions, guest conversion and platform safeguards. The following evidence-only commit records that identity and normalizes CSV line endings.
 
 **Nothing was published or deployed; no VPS/Nginx/firewall/ports, production services, account confirmations, paid activation, SEO research or content publication were changed.**
 
