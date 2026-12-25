@@ -1,5 +1,59 @@
 # Yaarzo platform audit and implementation report
 
+## Current in-scope completion — prompt1361.txt
+
+Date: 2026-12-25 UTC. Start point: requested `28265ac`; current workspace already contained subsequent automatic commits. **Partial platform completion; no production-readiness claim.** Radio playback/stations, production backup hosting/storage/transfers, and payment/subscription/billing workflows are explicitly deferred, unchanged, and not current blockers.
+
+### Completed and verified
+
+1. **Admin → User Management → Messaging Permissions.** Added `/admin/messaging-permissions`, a Users-screen link and navigation entry. Members and guests have independent Lobby/Direct Messaging switches, selection-based Restrict All/Allow All (up to 30 visible identities), username/guest/ID search, type filters, pagination, reason entry, and paginated audit history. All reads/writes use existing signed-in administrator-checked SQL contracts, exact expected versions and transactional changes; failed or stale saves never claim success. No account suspension or history deletion occurs. SQL tests cover all eight member/guest permission combinations, stale/duplicate/bulk atomicity, administrator denial and audit old/new values. Browser UI fixtures pass at 1280×1800, 390×844 and 770×585; **these do not certify a real live admin save**.
+2. **Guest conversion.** Added cookie-proven conversion after a verified account session. Only the server obtains the guest bearer and account identity; browser calls cannot supply an owner ID. The valid guest's conversation membership transfers, messages and conversation IDs remain unchanged, existing read markers/claim records/dashboard choices are retained, and restrictive lobby/DM permissions carry forward. Expired/revoked/already-owned/moderated guests cannot be taken over. The old guest is revoked; the legacy claim function delegates to the same gate instead of rewriting message identities or merging history across targets. Private ownership rows have RLS, no browser grants and a server-role policy. Embedded PostgreSQL tests verify these boundaries; zero live conversions were performed.
+3. **WebSocket revalidation.** Registered sockets revalidate the Auth identity on every command, in addition to the existing expiry timer/heartbeat. A revoked or changed account closes before persistence. Real local socket tests now cover Guest→Guest, Guest→Member, Member→Guest, Member→Member DM notification/persistence; same-ID duplicate prevention; active-session independent permissions; guest ticket tampering/expiry/replay across restart; receipt aggregation; reconnect history and independent target leases. **41 gateway tests pass**, using embedded PostgreSQL and loopback WebSockets, not a hosted gateway.
+4. **Original encryption key compatibility.** Exact diagnosis: the existing hosting value is canonical Base64 of 32 bytes; the previous implementation accepted only 64-character hexadecimal. Added strict, lossless support for both encodings of the same AES-GCM key. The actual configured key passes an in-memory encrypt/decrypt round-trip; hex/Base64 cross-encoding tests pass. No secret value was displayed, changed, generated, rotated, or persisted. Ciphertext authentication and per-secret associated data remain unchanged. Zero encrypted database rows existed at verification.
+5. **Dashboard choices.** Connected existing durable dashboard visibility contracts to member switches for Friends, Live arena, Highlights and Communities. Switches persist independently and hide their matching widgets; failed saves report failure. Guests can view permitted dashboard content but do not receive customization controls. The excluded radio preference and implementation are untouched. Database tests and three-size browser fixtures pass, including reload retention and guest read-only rendering.
+6. **Independent installer safety.** Removed 144 inherited browser TRUNCATE/TRIGGER/REFERENCES/MAINTAIN grants in the draft installer; refreshed its checksum. A disposable PostgreSQL test builds all 54 draft tables, verifies every table's RLS and confirms no dangerous browser DDL privileges. Existing checksum/dependency/lock/conflict/rollback/retry/initial-owner tests pass. **The full installer is not execution-ready**, for the dependency below; no customer or production database was overwritten or adopted.
+7. **Existing SEO verification.** Confirmed homepage SSR H1/content/links, title/description/canonical, valid Organization/WebSite JSON-LD, robots sitemap origin, valid sitemap XML with one current public URL, empty-blog guest access, admin/chat noindex, and public internal destinations. Added missing noindex directives to account and session-driven social app screens. No research, strategy change, new SEO entity pages or content publication. Public profile/community views currently remain application sections, not dedicated shareable per-entity SEO URLs; this is a known implementation boundary, not fabricated entity metadata.
+8. **Regression.** The complete existing app suite passed **130 files / 924 tests** with two workers before the final formatting/package refresh. A final in-scope suite excludes the three deferred radio test files; its result is recorded in the final verification addendum. New messaging/encryption/dashboard/installer modules pass targeted ESLint with zero diagnostics. The platform compilation entry after changes is `build OK`. Initial regression mock failures were repaired; an accidental uncapped root test invocation hit resource timeouts, while capped reruns passed. No failures were hidden.
+9. **Admin coverage.** Browser checks render 50 in-scope admin destinations and verify mobile navigation. Five real anonymous SQL/API attempts (permission list/write/history, conversion and legacy claim) were denied. A catalogue/role/security screen rendering does **not** establish live privileged action acceptance. Existing versioned admin catalogs remain partial where they do not actually enforce filters, execute bots, register stickers, or issue rewards; no missing business rule was invented.
+
+### Implemented but awaiting external verification
+
+- Genuine member/admin/inbox acceptance for signup verification, password recovery, profile/username saves, two-member chat, preferences and administrator writes: the environment explicitly refused a real session for this user-managed Supabase. Isolated fixtures are identified as fixtures, not accepted production identities.
+- Hosted gateway, TLS/origins, mixed fallback deployment/load and genuine notification/device acceptance: no authorized host deployment or production activation was performed. Database device switch remains **false**, and the app/gateway activation gates were not changed.
+- SEO CMS authenticated approval/upload/MCP acceptance still needs its real supported administrator/OAuth session and hosted endpoint; no run or publication was started.
+
+### Blocked by a specific dependency
+
+- **Full independent installation/upgrade certification:** the historical package contains only 118 of 120 discovered functions; `social_execute` and `social_flag` remain tool-redacted, and current admin/CMS extensions are not all packaged. A fresh isolated Supabase project with Auth/storage/realtime prerequisites and management access is also unavailable. Retained `ready=false` rather than fabricate definitions, use LIVE, or certify a 54-table structural rehearsal as a complete app install. Current-data upgrade remains guarded by exact trusted ledger checks and refuses untracked adoption.
+- **Complete runtime behavior for every catalog:** current saved filters/bots/stickers/achievement/reward catalogs do not define every enforcement/execution rule. They remain labeled partial. No success or entitlement is fabricated.
+- **Repository-wide style/security debt:** the earlier full lint run recorded 2,690 formatting errors / 29 warnings; current full lint is recorded separately below, not assumed clean. The database linter still identifies **78 pre-existing notices**; the newly introduced RLS policy notice was resolved immediately. No unrelated security finding was ignored or marked fixed.
+
+### Applied migrations and security
+
+- `20261225125002_19a4019b-f244-4a30-b3f6-44a6ee9d8346.sql`: private guest ownership table and server-only conversion.
+- `20261225125046_cd3f364d-2f12-45bf-b13b-b3b6ed16dbac.sql`: explicit service-role ownership policy; no browser access.
+- `20261225125709_856b5f71-e823-4e94-b762-8d3f7db251e4.sql`: read-pointer/claim/dashboard compatibility trigger and legacy claim delegation.
+- Live verification: ownership RLS true, anon/member read false; conversion anon/member execute false, server execute true; converted guests zero, encrypted rows zero, device gate false. Permission SQL remains administrator-checked on authenticated execution.
+- Installer edits affect a private draft artifact only; not applied to LIVE. No RLS disabled, no unrelated schema deleted, no account/message backfill or historical body rewrite, no production chat activation.
+
+### Final verification addendum
+
+- Final in-scope app regression: **127 files / 917 tests passed**, maxWorkers=2; excludes only the three explicitly deferred radio test files. Earlier complete suite: 130 files / 924 passed.
+- Exact extracted portable gateway archive: **41 tests passed**, test-concurrency=2, all **38 SHA256SUMS entries verified**. Dependencies reused from project node_modules; not a clean npm installation or hosted acceptance. Archive SHA-256: `baee42c9caf81bc0151eb055a7595df6f70f340fa44d89775b2c44bc869923bf`.
+- Final full repository lint: **2,685 formatting errors / 29 existing warnings**, exit 1. New messaging/encryption/dashboard/installer modules: targeted lint exit 0. No wholesale formatting or unrelated functionality changes.
+- Current platform compilation: newest entry `build OK`; no independent production bundling run was claimed for this request.
+- Browser: 50 in-scope admin destinations/mobile navigation; permission and dashboard fixtures at desktop/mobile/current-preview sizes; real signed-out permissions gate and guest feed; actual SSR/crawl/noindex/public-blog checks. Fixture screenshots are not real-member acceptance.
+
+### Exact changed files and commit evidence
+
+The source change list for this request is recorded in `docs/platform-audit/CURRENT_CHANGED_FILES.txt`, including generated types/routes and tool-created migrations separately. Existing automatic workspace commits `45cfc6c`, `f419cf2`, and `f43ec04` occur after requested base `28265ac`; their generic messages do not prove the app-written `navItems` diagnostic. Actual `src/lib/utils.ts` only defines `cn(...inputs)` via clsx/twMerge; no `navItems` JSX use exists. Final intentional request commit is recorded after verification.
+
+**Nothing was published or deployed; no VPS/Nginx/firewall/ports, production services, account confirmations, paid activation, SEO research or content publication were changed.**
+
+## Archived earlier audit evidence
+
+The sections below describe earlier requests and are not the current pending-task list. The current in-scope report above supersedes their encryption, scope, and test status.
+
 Date: 2026-12-25 UTC. Scope: the two identical full-platform attachments and the authorized continuation in prompt3198.txt. **Partial completion, not a claim that the complete platform is production-ready.**
 
 ## A. Actual discovery and coverage

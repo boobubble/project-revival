@@ -9,6 +9,7 @@ import { createChatGateway } from "./server-secure.js";
 const A = "11111111-1111-4111-8111-111111111111",
   B = "22222222-2222-4222-8222-222222222222",
   U = "33333333-3333-4333-8333-333333333333",
+  V = "66666666-6666-4666-8666-666666666666",
   R = "44444444-4444-4444-8444-444444444444",
   D = "55555555-5555-4555-8555-555555555555";
 const secret = "isolated-test-guest-ticket-secret-32",
@@ -37,6 +38,8 @@ async function fixture() {
  CREATE FUNCTION chat_device_enabled() RETURNS boolean LANGUAGE sql AS $$SELECT enabled FROM chat_device_settings$$;
  CREATE TABLE chat_guest_sessions(id uuid PRIMARY KEY,expires_at timestamptz,revoked_at timestamptz);
  CREATE TABLE chat_rooms(id uuid PRIMARY KEY);INSERT INTO chat_rooms VALUES('${R}');
+ CREATE TABLE chat_conversation_members(conversation_id uuid,user_id uuid);INSERT INTO chat_conversation_members VALUES('${D}','${U}');
+ CREATE TABLE chat_messaging_permissions(target_type text,target_id uuid,lobby_allowed boolean,dm_allowed boolean,PRIMARY KEY(target_type,target_id));
  CREATE TABLE chat_guest_conversation_members(conversation_id uuid,guest_session_id uuid,last_read_seq bigint DEFAULT 0);
  INSERT INTO chat_guest_sessions VALUES('${A}',now()+interval '1 hour',NULL),('${B}',now()+interval '1 hour',NULL);
  INSERT INTO chat_guest_conversation_members VALUES('${D}','${A}',0),('${D}','${B}',0);
@@ -45,12 +48,18 @@ async function fixture() {
  CREATE FUNCTION chat_private.guest_can_read_room(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT $1='${R}' AND EXISTS(SELECT 1 FROM chat_guest_sessions WHERE id=$2 AND revoked_at IS NULL AND expires_at>now())$$;
  CREATE FUNCTION chat_private.guest_is_conversation_member(uuid,uuid) RETURNS boolean LANGUAGE sql AS $$SELECT EXISTS(SELECT 1 FROM chat_guest_conversation_members WHERE conversation_id=$1 AND guest_session_id=$2)$$;
  CREATE FUNCTION chat_list_messages(_room_id uuid,_conversation_id uuid,_user_id uuid,_guest_id uuid,_before_seq bigint,_after_seq bigint,_limit integer) RETURNS SETOF chat_messages LANGUAGE plpgsql AS $$BEGIN
- IF (_user_id IS NOT NULL AND _user_id<>'${U}') OR (_guest_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM chat_guest_sessions WHERE id=_guest_id AND revoked_at IS NULL AND expires_at>now())) OR (_room_id IS NOT NULL AND _room_id<>'${R}') OR (_conversation_id IS NOT NULL AND _conversation_id<>'${D}') THEN RAISE EXCEPTION 'forbidden';END IF;
+ IF (_user_id IS NOT NULL AND _user_id NOT IN ('${U}','${V}')) OR (_guest_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM chat_guest_sessions WHERE id=_guest_id AND revoked_at IS NULL AND expires_at>now())) OR (_room_id IS NOT NULL AND _room_id<>'${R}') OR (_conversation_id IS NOT NULL AND _conversation_id<>'${D}') OR (_conversation_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM chat_conversation_members WHERE conversation_id=_conversation_id AND user_id=_user_id) AND NOT EXISTS(SELECT 1 FROM chat_guest_conversation_members WHERE conversation_id=_conversation_id AND guest_session_id=_guest_id)) THEN RAISE EXCEPTION 'forbidden';END IF;
  RETURN QUERY SELECT * FROM chat_messages m WHERE m.room_id IS NOT DISTINCT FROM _room_id AND m.conversation_id IS NOT DISTINCT FROM _conversation_id AND (_after_seq IS NULL OR m.seq>_after_seq) ORDER BY seq LIMIT _limit; END$$;
  CREATE FUNCTION chat_send_message(_room_id uuid,_conversation_id uuid,_user_id uuid,_guest_id uuid,_client_message_id uuid,_body text,_reply_to_id uuid,_attachments jsonb) RETURNS chat_messages LANGUAGE plpgsql AS $$DECLARE m chat_messages; BEGIN
  PERFORM chat_list_messages(_room_id,_conversation_id,_user_id,_guest_id,NULL,NULL,1);
+ PERFORM chat_assert_messaging_permission(CASE WHEN _user_id IS NOT NULL THEN 'user' ELSE 'guest' END,coalesce(_user_id,_guest_id),_conversation_id IS NOT NULL);
  INSERT INTO chat_messages(room_id,conversation_id,sender_user_id,sender_guest_id,client_message_id,body) VALUES(_room_id,_conversation_id,_user_id,_guest_id,_client_message_id,_body) ON CONFLICT(client_message_id) DO NOTHING;
  SELECT * INTO m FROM chat_messages WHERE client_message_id=_client_message_id;RETURN m; END$$;`);
+  const source = await readFile(
+    new URL("../../docs/platform-audit/messaging-permission-contract.sql", import.meta.url),
+    "utf8",
+  );
+  await db.exec(source);
   await db.exec(
     await readFile(new URL("../../docs/platform-audit/guest-gateway.sql", import.meta.url), "utf8"),
   );
@@ -100,7 +109,7 @@ async function fixture() {
               table === "chat_guest_conversation_members"
                 ? [{ guest_session_id: A }, { guest_session_id: B }]
                 : table === "chat_conversation_members"
-                  ? [{ user_id: U }]
+                  ? (await db.query("SELECT user_id FROM chat_conversation_members")).rows
                   : table === "chat_messages"
                     ? (await db.query("SELECT * FROM chat_messages WHERE id=ANY($1)", [ids])).rows
                     : [],
@@ -112,7 +121,10 @@ async function fixture() {
   };
   const options = {
     admin,
-    verifyAccount: async () => ({ userId: U, expiresAt: Math.floor(Date.now() / 1000) + 300 }),
+    verifyAccount: async (token) => ({
+      userId: token === "fixture-second" ? V : U,
+      expiresAt: Math.floor(Date.now() / 1000) + 300,
+    }),
     makeUserClient: () => ({ rpc: async () => ({ data: true, error: null }) }),
     env: {
       PORT: "0",
@@ -155,8 +167,8 @@ async function peer(port, identity, authTicket) {
   const auth = next((f) => f.type === "authenticated" || f.type === "auth_error");
   socket.send(
     JSON.stringify(
-      identity === "user"
-        ? { type: "authenticate", token: "fixture" }
+      identity === "user" || identity === "user2"
+        ? { type: "authenticate", token: identity === "user2" ? "fixture-second" : "fixture" }
         : { type: "authenticate_guest", ticket: authTicket ?? ticket(identity), guestId: B },
     ),
   );
@@ -355,6 +367,144 @@ test("guest auth rejects tampering, expiry, replay across restart, revoked sessi
   } finally {
     for (const p of peers) p.socket.close();
     await active.close();
+    await db.close();
+  }
+});
+
+test("four directional DM pairs persist exactly once; active-session lobby/DM permissions remain independent", async () => {
+  const { db, gateway } = await fixture();
+  const { port } = await gateway.listen();
+  const peers = [];
+  try {
+    const a = await peer(port, A),
+      b = await peer(port, B),
+      u = await peer(port, "user"),
+      v = await peer(port, "user2");
+    peers.push(a, b, u, v);
+    const dm = { roomId: null, conversationId: D };
+    for (const [sender, recipient, senderId, recipientId, senderType, recipientType] of [
+      [a, b, A, B, "guest", "guest"],
+      [a, u, A, U, "guest", "user"],
+      [u, a, U, A, "user", "guest"],
+      [u, v, U, V, "user", "user"],
+    ]) {
+      await db.exec(
+        "DELETE FROM chat_conversation_members; DELETE FROM chat_guest_conversation_members;",
+      );
+      for (const [id, type] of [
+        [senderId, senderType],
+        [recipientId, recipientType],
+      ])
+        await db.query(
+          type === "user"
+            ? "INSERT INTO chat_conversation_members VALUES($1,$2)"
+            : "INSERT INTO chat_guest_conversation_members VALUES($1,$2,0)",
+          [D, id],
+        );
+      for (const p of [sender, recipient])
+        assert.equal(
+          (await p.send({ type: "join", requestId: randomUUID(), target: dm })).ok,
+          true,
+        );
+      const id = randomUUID();
+      const fanout = recipient.next(
+        (f) => f.type === "message" && !f.replay && f.target.conversationId === D,
+      );
+      const message = {
+        type: "send_message",
+        requestId: randomUUID(),
+        target: dm,
+        body: `${senderType} to ${recipientType}`,
+        clientMessageId: id,
+        senderUserId: V,
+        senderGuestId: B,
+      };
+      const ack = await sender.send(message);
+      assert.equal(ack.ok, true);
+      assert.equal((await fanout).messageId, ack.message.id);
+      assert.equal(
+        senderType === "user" ? ack.message.senderUserId : ack.message.senderGuestId,
+        senderId,
+      );
+      const duplicate = await sender.send({ ...message, requestId: randomUUID() });
+      assert.equal(duplicate.message.id, ack.message.id);
+    }
+    assert.equal(Number((await db.query("SELECT count(*) n FROM chat_messages")).rows[0].n), 4);
+    await db.query("INSERT INTO chat_messaging_permissions VALUES('user',$1,false,true)", [U]);
+    assert.equal(
+      (await u.send({ type: "join", requestId: randomUUID(), target, retainTargets: true })).ok,
+      true,
+    );
+    assert.equal(
+      (
+        await u.send({
+          type: "send_message",
+          requestId: randomUUID(),
+          target,
+          body: "Denied lobby",
+          clientMessageId: randomUUID(),
+        })
+      ).ok,
+      false,
+    );
+    assert.equal(
+      (
+        await u.send({
+          type: "send_message",
+          requestId: randomUUID(),
+          target: dm,
+          body: "Allowed DM",
+          clientMessageId: randomUUID(),
+        })
+      ).ok,
+      true,
+    );
+    await db.query(
+      "UPDATE chat_messaging_permissions SET lobby_allowed=true,dm_allowed=false WHERE target_id=$1",
+      [U],
+    );
+    assert.equal(
+      (
+        await u.send({
+          type: "send_message",
+          requestId: randomUUID(),
+          target: dm,
+          body: "Denied DM",
+          clientMessageId: randomUUID(),
+        })
+      ).ok,
+      false,
+    );
+    assert.equal(
+      (
+        await u.send({
+          type: "send_message",
+          requestId: randomUUID(),
+          target,
+          body: "Allowed lobby",
+          clientMessageId: randomUUID(),
+        })
+      ).ok,
+      true,
+    );
+    await db.query("INSERT INTO chat_messaging_permissions VALUES('guest',$1,false,false)", [A]);
+    assert.equal((await a.send({ type: "join", requestId: randomUUID(), target })).ok, true);
+    assert.equal(
+      (
+        await a.send({
+          type: "send_message",
+          requestId: randomUUID(),
+          target,
+          body: "Denied guest",
+          clientMessageId: randomUUID(),
+        })
+      ).ok,
+      false,
+    );
+    assert.equal(Number((await db.query("SELECT count(*) n FROM chat_messages")).rows[0].n), 6);
+  } finally {
+    for (const p of peers) p.socket.terminate();
+    await gateway.close();
     await db.close();
   }
 });

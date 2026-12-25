@@ -6,8 +6,8 @@ Current verdict: **SOURCE READY FOR CONTROLLED VPS TESTING**, single instance an
 ## Release identity
 
 - Package: `portable-chat-gateway.zip` (served by the app at `/downloads/portable-chat-gateway.zip`).
-- Package SHA-256: `49fc9a383881c8741700e82880bf8234d92138b7478bec7f7de57f8aab394cdd`.
-- The package's own `SHA256SUMS` lists 37 entries. On regeneration every entry was checked three ways: archived bytes, the `SHA256SUMS` line, and the same file in the source tree. All 37 agree.
+- Package SHA-256: `baee42c9caf81bc0151eb055a7595df6f70f340fa44d89775b2c44bc869923bf`.
+- The package's own `SHA256SUMS` lists 38 entries. On regeneration every entry was checked three ways: archived bytes, the `SHA256SUMS` line, and the same file in the source tree. All 38 agree.
 - The source is identified by these content hashes. The earlier baseline revision `6d2b1e5095780b06ae4febcd737b092843478b37` belongs to `VPS_SOURCE_RECONCILIATION.md` (historical part) and does not identify this package.
 
 ## Exact package file set (SHA-256 over the archived file bytes)
@@ -16,7 +16,7 @@ Paths are relative to `services/chat-gateway/` inside the package. Future Yaarzo
 
 | Relative file | Requirement | SHA-256 |
 |---|---|---|
-| `server-secure.js` | Runtime entrypoint | `29c96d08a4b88352e80be3fc879ca56b74508be911a1a739d1a7316367d828a3` |
+| `server-secure.js` | Runtime entrypoint | `826e0a6fd60f2770434382596675d99022a831df0f5c33683304b926eedd550d` |
 | `configuration.js` | Runtime environment-only configuration | `7ddbee016841558ebad2597f993a93d879c33b88593c09a2fd525bcd71811fdd` |
 | `authentication.js` | Runtime JWT/account verifier (`jwks` or `auth-server` mode) | `5af0bbe71fd5e6ff4e96f16ec8e7b554710d7bed7c1b179ec498783e8209a577` |
 | `protocol.js` | Runtime authorization/persistence adapter | `0b6bf550988291afbf7eb6aeed759c8188e92f020485a96ad08d1057d7b4c0af` |
@@ -44,7 +44,7 @@ Paths are relative to `services/chat-gateway/` inside the package. Future Yaarzo
 | `authentication.test.js` | Local validation only | `4e1a367dde474350e02f5db25234e1370d5a21965f44692a78340f63a6d4b85c` |
 | `configuration.test.js` | Local validation only | `064fc30247921796146c778c06f96ca3b2af70f7990175fee3003ef2a6a36cb9` |
 | `protocol.test.js` | Local validation only | `6385fb68fe4f934d756024e8a7cb165e2bfe5e1b8603e9b0f525ad46ab43fcc0` |
-| `server.test.js` | Local loopback-socket validation only | `dfa22ed6093f13f3303f656a580fcc6164a7307258228e780f6307a9ccd88eb2` |
+| `server.test.js` | Local loopback-socket validation only | `1fa239df9f89d6239ddfbf75ef8d4ec829d03595f76c8b4d00b505d02a5dde93` |
 | `database.test.js` | Disposable embedded PostgreSQL validation; dev dependency only | `4ce3b066babe7db690e0c1aae5320656cc1e6a060d6e61bbe19d6f9be1b7c67b` |
 
 Package entries outside `services/chat-gateway/`:
@@ -53,7 +53,7 @@ Package entries outside `services/chat-gateway/`:
 |---|---|---|
 | `docs/websocket/sql/20261221_delivery_presence.sql` | Prepared additive SQL, revision 2 (hardened, activation OFF by default); NOT applied to LIVE; path kept for the test fixture | `177803c06a4c6a0863cb3e23646dfaed1ab843c9acb0cf043567afd3c6ec3b15` |
 | `docs/websocket/sql/20261221_delivery_presence_rollback.sql` | Prepared destructive rollback for the SQL above; guarded and transactional; NOT run anywhere but disposable tests | `7755cb94d19319fb2aecb04bab6f0ddbca133839ce0613b1da9e660854efce70` |
-| `REPORT.md` | Current isolated gateway audit report | `0a5272db77a94b94d98c34a88e7e235f2c2ca5f97f9db7c86c41c5d91a8584fa` |
+| `REPORT.md` | Current isolated gateway audit report | `cd879db0c4e0d1b11b6c139605bb23f8ce375a7fd8a217cb2a06d56d115cab75` |
 
 Minimum runtime payload: `server-secure.js`, `configuration.js`, `authentication.js`, `protocol.js`, `delivery.js`, `guest-delivery.js`, `package.json` and `package-lock.json`. The package contains no `bun.lock`, no `.env`, no credentials, no repository metadata, no web bundle and no prebuilt `node_modules`; do not add any. Templates are separate operator installation inputs; tests/reference may accompany a controlled release. Verify hashes before and after transfer. No VPS transfer or deployment occurred.
 
@@ -155,3 +155,5 @@ The SQL file remains prepared-only in this release and was not applied by this a
 - `docs/platform-audit/guest-mixed-state.sql` — `8004ece065cb1cbbd34f3dc14ae63df7ffd09bb539de2f294942b7a3949d98ee`
 
 Guest extensions use the existing database activation switch, left OFF. The archive is prepared for separately authorized controlled testing; extracting it does not authorize any production migration or activation.
+
+Current in-scope completion: 41 tests, including four directional DM pairs, active-session permissions and immediate member revalidation. The archive also includes docs/platform-audit/messaging-permission-contract.sql for self-contained isolated tests. No deployment or production activation.

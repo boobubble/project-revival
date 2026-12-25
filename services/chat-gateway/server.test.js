@@ -146,10 +146,12 @@ function fixture({
     verifyAccount: async (token) => {
       if (state?.revoked) throw new Error("Revoked fixture account");
       return createAccountVerifier(
-      "https://fixture.supabase.co",
-      { getUser: async (token) => ({ data: { user: { id: decodeJwt(token).sub } }, error: null }) },
-      publicKey,
-    )(token);
+        "https://fixture.supabase.co",
+        {
+          getUser: async (token) => ({ data: { user: { id: decodeJwt(token).sub } }, error: null }),
+        },
+        publicKey,
+      )(token);
     },
     env: {
       PORT: "0",
@@ -743,19 +745,30 @@ test("malformed join acknowledgments cannot change subscriptions and capacity pr
   }
 });
 
- test("account revocation blocks the next command before heartbeat and prevents persistence", async () => {
+test("account revocation blocks the next command before heartbeat and prevents persistence", async () => {
   const state = { revoked: false };
   const { gateway, rows } = fixture({ state });
   const { port } = await gateway.listen();
   let peer;
   try {
     peer = await connect(port, a);
-    assert.equal((await peer.send({type:"join", requestId:randomUUID(), target})).ok, true);
+    assert.equal((await peer.send({ type: "join", requestId: randomUUID(), target })).ok, true);
     state.revoked = true;
-    const closed = once(peer.socket,"close");
-    peer.socket.send(JSON.stringify({type:"send_message",requestId:randomUUID(), target, body:"Must not persist",clientMessageId:randomUUID()}));
+    const closed = once(peer.socket, "close");
+    peer.socket.send(
+      JSON.stringify({
+        type: "send_message",
+        requestId: randomUUID(),
+        target,
+        body: "Must not persist",
+        clientMessageId: randomUUID(),
+      }),
+    );
     const [code] = await closed;
-    assert.equal(code,1008);
-    assert.equal(rows.size,0);
-  } finally {peer?.socket.terminate();await gateway.close();}
+    assert.equal(code, 1008);
+    assert.equal(rows.size, 0);
+  } finally {
+    peer?.socket.terminate();
+    await gateway.close();
+  }
 });

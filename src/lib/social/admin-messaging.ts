@@ -20,9 +20,14 @@ export const messagingChangeSchema = messagingTargetSchema.extend({
   dm_allowed: z.boolean(),
   reason: z.string().trim().max(500),
 });
-export const messagingChangesSchema = z.array(messagingChangeSchema).min(1).max(30)
-  .refine((rows) => new Set(rows.map((r) => `${r.target_type}:${r.target_id}`)).size === rows.length,
-    "Each identity may appear only once.");
+export const messagingChangesSchema = z
+  .array(messagingChangeSchema)
+  .min(1)
+  .max(30)
+  .refine(
+    (rows) => new Set(rows.map((r) => `${r.target_type}:${r.target_id}`)).size === rows.length,
+    "Each identity may appear only once.",
+  );
 export const messagingRowSchema = messagingChangeSchema.extend({
   name: z.string(),
   username: z.string().nullable(),
@@ -30,9 +35,13 @@ export const messagingRowSchema = messagingChangeSchema.extend({
   expires_at: z.string().nullable(),
 });
 export const messagingAuditSchema = messagingTargetSchema.extend({
-  id: z.string().uuid(), permission: z.enum(["lobby", "dm"]),
-  old_allowed: z.boolean(), new_allowed: z.boolean(),
-  admin_id: z.string().uuid(), reason: z.string(), created_at: z.string(),
+  id: z.string().uuid(),
+  permission: z.enum(["lobby", "dm"]),
+  old_allowed: z.boolean(),
+  new_allowed: z.boolean(),
+  admin_id: z.string().uuid(),
+  reason: z.string(),
+  created_at: z.string(),
 });
 export type MessagingRow = z.infer<typeof messagingRowSchema>;
 export type MessagingChange = z.infer<typeof messagingChangeSchema>;

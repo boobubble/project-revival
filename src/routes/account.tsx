@@ -14,6 +14,8 @@ export const Route = createFileRoute("/account")({
       { property: "og:description", content: "Join your Yaarzo community." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "noindex, follow" },
+      { name: "googlebot", content: "noindex, follow" },
     ],
   }),
   component: AccountPage,

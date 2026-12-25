@@ -82,7 +82,9 @@ describe("authenticated encryption and exposure", () => {
     await expect(encryptSecret("CRON_SECRET", "test", "")).rejects.toThrow("hosting");
   });
   it("accepts lossless canonical Base64 of the existing key without rotation", async () => {
-    const encoded = btoa(String.fromCharCode(...Uint8Array.from(master.match(/.{2}/g) ?? [], (x) => parseInt(x, 16))));
+    const encoded = btoa(
+      String.fromCharCode(...Uint8Array.from(master.match(/.{2}/g) ?? [], (x) => parseInt(x, 16))),
+    );
     expect(encryptionReady(encoded)).toBe(true);
     const record = await encryptSecret("CRON_SECRET", "existing-key-roundtrip", encoded);
     expect(await decryptSecret(record, master)).toBe("existing-key-roundtrip");
@@ -90,9 +92,15 @@ describe("authenticated encryption and exposure", () => {
     expect(await decryptSecret(hexRecord, encoded)).toBe("same-key-reverse");
   });
   it("rejects passwords, whitespace, noncanonical Base64 and wrong key lengths", () => {
-    for (const value of [" "+master, master+" ", btoa("short"), "A".repeat(42)+"B=", "not-a-key"])
+    for (const value of [
+      " " + master,
+      master + " ",
+      btoa("short"),
+      "A".repeat(42) + "B=",
+      "not-a-key",
+    ])
       expect(encryptionReady(value)).toBe(false);
-    expect(encryptionReady("A".repeat(43)+"=")).toBe(true);
+    expect(encryptionReady("A".repeat(43) + "=")).toBe(true);
   });
   it("masks secrets without revealing length or fragments", () =>
     expect(maskSecret()).toBe("•••••••• (saved)"));

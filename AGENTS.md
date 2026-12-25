@@ -59,3 +59,5 @@ use the editor.
 
 - Guest gateway admission and receipts remain separate from member JWT RPCs: service-verified HMAC tickets consume durable nonces and revalidate guest sessions; both application and database activation gates stay required, because reconnects and mixed devices must not authorize posted identities or implicitly activate production.
 - Private database backup tooling lives in services/platform-backup as a Node/PostgreSQL-client host utility, never in web-worker subprocesses; restore creates only fresh local isolated databases and verifies archives/constraints, because production data must never be overwritten for acceptance.
+
+- Guest account conversion stays in src/lib/auth and chat_private.guest_account_links; require a verified account and the HTTP-only guest bearer, retain message/conversation identities and restrictive permissions, and make legacy claim paths delegate to it, because signup must not grant another guest's history or bypass restrictions.

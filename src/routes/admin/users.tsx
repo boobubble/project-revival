@@ -23,5 +23,14 @@ export const Route = createFileRoute("/admin/users")({
   component: AdminPage,
 });
 function AdminPage() {
-  return <div className="space-y-4"><Button asChild variant="outline"><Link to="/admin/messaging-permissions" search={{}}>Messaging Permissions</Link></Button><AdminWorkbench section="users" title="Users" /></div>;
+  return (
+    <div className="space-y-4">
+      <Button asChild variant="outline">
+        <Link to="/admin/messaging-permissions" search={{}}>
+          Messaging Permissions
+        </Link>
+      </Button>
+      <AdminWorkbench section="users" title="Users" />
+    </div>
+  );
 }

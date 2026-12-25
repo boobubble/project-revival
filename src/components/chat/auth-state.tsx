@@ -37,15 +37,19 @@ export function ChatAuthState({ children }: { children: ReactNode }) {
         converting.add(userId);
         const timer = setTimeout(() => {
           timers.delete(timer);
-          void completeConversion().then((result) => {
-            if (!active || identity !== userId) return;
-            setConversionError(null);
-            if (result.linked) setRevision((value) => value + 1);
-          }).catch(() => {
-            if (!active || identity !== userId) return;
-            converting.delete(userId);
-            setConversionError("Your account is signed in, but guest conversations could not be transferred. Existing messages are retained.");
-          });
+          void completeConversion()
+            .then((result) => {
+              if (!active || identity !== userId) return;
+              setConversionError(null);
+              if (result.linked) setRevision((value) => value + 1);
+            })
+            .catch(() => {
+              if (!active || identity !== userId) return;
+              converting.delete(userId);
+              setConversionError(
+                "Your account is signed in, but guest conversations could not be transferred. Existing messages are retained.",
+              );
+            });
         }, 0);
         timers.add(timer);
       }
@@ -54,19 +58,30 @@ export function ChatAuthState({ children }: { children: ReactNode }) {
         const userId = session.user.id;
         const timer = setTimeout(() => {
           timers.delete(timer);
-          void completePicture().then(() => { if (!active || identity !== userId) return; setPictureError(null); setRevision((value) => value + 1); }).catch(() => {
-            if (!active || identity !== userId) return;
-            completing.delete(userId);
-            setPictureError("Your account is verified, but the picture could not be saved. Try again in profile settings.");
-          });
+          void completePicture()
+            .then(() => {
+              if (!active || identity !== userId) return;
+              setPictureError(null);
+              setRevision((value) => value + 1);
+            })
+            .catch(() => {
+              if (!active || identity !== userId) return;
+              completing.delete(userId);
+              setPictureError(
+                "Your account is verified, but the picture could not be saved. Try again in profile settings.",
+              );
+            });
         }, 0);
         timers.add(timer);
       }
       // Only a provider-processed recovery event authorizes this page; a URL
       // fragment is user-controlled and never establishes recovery ownership.
       if (event === "PASSWORD_RECOVERY") setRecoveryUserId(session?.user.id ?? null);
-      else if (event === "SIGNED_OUT") { setRecoveryUserId(null); setPictureError(null); setConversionError(null); }
-      else setRecoveryUserId((current) => (current === session?.user.id ? current : null));
+      else if (event === "SIGNED_OUT") {
+        setRecoveryUserId(null);
+        setPictureError(null);
+        setConversionError(null);
+      } else setRecoveryUserId((current) => (current === session?.user.id ? current : null));
       if (
         (["SIGNED_IN", "SIGNED_OUT"].includes(event) && changedIdentity) ||
         ["USER_UPDATED", "PASSWORD_RECOVERY"].includes(event)
@@ -90,8 +105,16 @@ export function ChatAuthState({ children }: { children: ReactNode }) {
     <AuthState.Provider
       value={{ revision, recovery: recoveryUserId !== null, recoveryUserId, callbackError }}
     >
-      {pictureError ? <p role="alert" className="px-4 py-3 text-sm text-alert">{pictureError}</p> : null}
-      {conversionError ? <p role="alert" className="px-4 py-3 text-sm text-alert">{conversionError}</p> : null}
+      {pictureError ? (
+        <p role="alert" className="px-4 py-3 text-sm text-alert">
+          {pictureError}
+        </p>
+      ) : null}
+      {conversionError ? (
+        <p role="alert" className="px-4 py-3 text-sm text-alert">
+          {conversionError}
+        </p>
+      ) : null}
       {callbackError ? (
         <p
           role="alert"

@@ -4,7 +4,13 @@ import { YaarzoChat } from "@/components/chat/yaarzo-screen";
 import { sections, sectionLabels, type SocialSection } from "@/lib/social/contracts";
 export const Route = createFileRoute("/social/$section")({
   validateSearch: (value: unknown) =>
-    z.object({ entry: z.string().uuid().optional(), tab: z.string().optional(), compose: z.string().optional() }).parse(value),
+    z
+      .object({
+        entry: z.string().uuid().optional(),
+        tab: z.string().optional(),
+        compose: z.string().optional(),
+      })
+      .parse(value),
   beforeLoad: ({ params }) => {
     if (!sections.some((s) => s === params.section)) throw notFound();
   },
@@ -19,6 +25,9 @@ export const Route = createFileRoute("/social/$section")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
+        // These are session-driven application screens, not public entity pages.
+        { name: "robots", content: "noindex, follow" },
+        { name: "googlebot", content: "noindex, follow" },
       ],
     };
   },
