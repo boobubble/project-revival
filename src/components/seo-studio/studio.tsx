@@ -1,3 +1,4 @@
+import { SkillLibrary } from "./skill-library";
 import { StudioConnection } from "./connection";
 import { StudioCmsStatus } from "./cms-status";
 import { useState, type ReactNode } from "react";
@@ -60,6 +61,7 @@ const sections = [
   "Site Kit",
   "Shared Registers",
   "Department Settings",
+  "Skill Library",
 ];
 const route = getRouteApi("/admin/$section");
 type Command = z.infer<typeof commandInput>;
@@ -366,14 +368,16 @@ function StudioWorkspace({
           </Panel>
         </>
       )}
+      {tab === "Skill Library" && <SkillLibrary identity={identity} />}
       {tab === "Department Settings" && <SettingsForm data={data} busy={busy} submit={submit} />}
-      {!campaign && !["Dashboard", "Campaigns", "Department Settings"].includes(tab) && (
-        <Panel title="Choose a campaign">
-          <p className="text-sm text-muted-foreground">
-            Create or select a campaign to manage assignments and shared evidence.
-          </p>
-        </Panel>
-      )}
+      {!campaign &&
+        !["Dashboard", "Campaigns", "Department Settings", "Skill Library"].includes(tab) && (
+          <Panel title="Choose a campaign">
+            <p className="text-sm text-muted-foreground">
+              Create or select a campaign to manage assignments and shared evidence.
+            </p>
+          </Panel>
+        )}
       {campaign && ["Agent Runs", "Content Writer", "Approval and Reviews"].includes(tab) && (
         <>
           <TaskForm campaign={campaign} tasks={data.tasks} busy={busy} submit={submit} />

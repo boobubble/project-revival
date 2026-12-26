@@ -1,0 +1,207 @@
+[
+  {
+    "slug": "yaarzo-seo-aeo",
+    "name": "SEO & AEO",
+    "version": 1,
+    "enabled": true,
+    "agents": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "instructions": "---\nname: yaarzo-seo-aeo\ndescription: Plan, audit and improve Yaarzo's technical SEO, programmatic SEO, entity visibility and AI-answer discoverability.\n---\n\n# Yaarzo SEO & AEO Skill\n\n## Mission\nImprove qualified organic discovery for Yaarzo across traditional search and AI answer engines without creating thin, duplicated or misleading pages.\n\n## Context\nYaarzo is a social/community platform targeting India and Pakistan initially, with potential audiences in the US, UK, Canada and Australia. It includes chatrooms, friendships, profiles, posts, games and interest-based communities. The SEO programme may cover 1,500\u20132,000 planned landing pages, but every indexable page must offer distinct user value.\n\n## Required workflow\n1. Establish the current state from the actual repository, deployed pages, sitemap, robots directives, canonical tags, metadata, structured data and Search Console evidence where available.\n2. Build a URL/page inventory. Classify pages as index, noindex, canonicalized, redirected, blocked or orphaned.\n3. Map each page to one primary search intent, audience, geography, language and conversion/action.\n4. Group pages into templates and topic clusters. Identify duplication, cannibalization, doorway-page risk and thin content.\n5. Audit technical SEO: crawlability, rendering/SSR, status codes, canonicals, hreflang where justified, pagination, internal links, mobile usability, Core Web Vitals and sitemap accuracy.\n6. Audit on-page quality: title, H1, description, headings, helpful content, entity clarity, FAQs where useful, images/alt text and clear calls to action.\n7. Audit structured data only where eligible and truthful. Validate schema against visible page content; never add fabricated ratings, reviews, organization details or FAQ markup.\n8. Improve AI answer readiness: concise factual explanations, clear entity definitions, original evidence, transparent authorship, crawlable HTML and useful citations/references. Do not promise inclusion in ChatGPT, Perplexity or Google AI Overviews.\n9. Prioritize findings by impact, confidence, effort and risk. Provide page examples and acceptance criteria.\n10. Re-crawl or re-test after changes and report before/after evidence.\n\n## Programmatic SEO rules\n- A page must answer a distinct intent, not merely swap city or country names.\n- Require a unique local/community angle, useful information, real availability or genuinely differentiated content before indexing a location page.\n- Do not generate fake member counts, online-user counts, reviews, activity, testimonials or location claims.\n- Use templates with explicit required data fields and quality gates.\n- Noindex empty, near-duplicate, thin, internal-search or low-value combinations until they meet quality thresholds.\n- Avoid mass publishing before sampling and manually reviewing representative pages.\n\n## Yaarzo page quality checklist\n- Clear intent and accurate page promise.\n- Unique, useful body content.\n- Correct country/city/language context.\n- Working links and functional CTA.\n- Correct canonical and indexability.\n- No private member data exposed.\n- No false claims about live users or chatroom availability.\n- Accessible, mobile-friendly rendering.\n- Appropriate internal links to related rooms, communities or guides.\n\n## Output format\nA. Executive summary\nB. Scope and evidence inspected\nC. Critical / High / Medium / Low findings\nD. URL and template examples\nE. Recommended changes with file/route references\nF. Content and internal-link plan\nG. Validation steps and measurable KPIs\nH. Unverified items and dependencies\n\n## Guardrails\nDo not change production, DNS, robots, sitemap, metadata, database or deployment settings without explicit authorization. Never fabricate search metrics or claim indexing/ranking improvements without evidence.\n",
+    "original_sha256": "1f57956fea32c0e182c01054d94279b7f389ccd49f40c5ed56a007f8de8f0587",
+    "sections": [
+      "Executive summary",
+      "Scope and evidence inspected",
+      "Severity findings",
+      "URL and template examples",
+      "Recommended changes",
+      "Content and internal-link plan",
+      "Validation and KPIs",
+      "Unverified items and dependencies"
+    ],
+    "criteria": [
+      "Required output sections are complete",
+      "Claims have evidence or are explicitly unavailable",
+      "Scope and privacy guardrails are preserved"
+    ]
+  },
+  {
+    "slug": "yaarzo-content-writing",
+    "name": "Content Writing",
+    "version": 1,
+    "enabled": true,
+    "agents": [
+      1,
+      5,
+      7
+    ],
+    "instructions": "---\nname: yaarzo-content-writing\ndescription: Research, plan, write, edit and quality-check Yaarzo blog posts, landing pages, guides and community content.\n---\n\n# Yaarzo Content Writing Skill\n\n## Mission\nCreate genuinely helpful, original and readable content that supports Yaarzo's audience, community trust, search intent and product discovery.\n\n## Audience and voice\nWrite for people discovering online friendships, chatrooms, interest-based communities and safe ways to participate online. Use the language and cultural context appropriate to the target market (India, Pakistan or another specified market). Do not stereotype users or assume gender, religion, language or intent.\n\n## Workflow\n1. Identify format, audience, geography, language, funnel stage and primary reader question.\n2. Research the topic. Separate verified facts, first-party Yaarzo product facts, expert interpretation and assumptions.\n3. Define a useful angle and outline before drafting.\n4. Lead with a direct answer or strong reader benefit.\n5. Use descriptive headings, short paragraphs, examples and actionable steps.\n6. Explain product features accurately. Never invent features, pricing, member counts, guarantees or safety claims.\n7. Include natural internal-link opportunities only when the destination exists and is relevant.\n8. Add FAQs only when they answer real follow-up questions.\n9. Edit for clarity, factual accuracy, warmth, originality and scannability.\n10. Run a final SEO, accessibility, policy and brand consistency check.\n\n## Content quality standards\n- Answer the reader's real question; do not pad to reach a word count.\n- Avoid keyword stuffing, repetitive introductions and generic AI phrasing.\n- Do not fabricate personal stories, quotes, statistics, studies or testimonials.\n- Attribute external facts and cite reliable sources when research is used.\n- Use examples that are clearly illustrative, not presented as real Yaarzo user experiences.\n- Keep calls to action specific, honest and proportionate.\n- Do not promise guaranteed friendships, safety, anonymity or moderation outcomes.\n\n## Deliverable template\n- Recommended headline\n- Search intent and target audience\n- Primary topic and related concepts\n- Outline\n- Full draft\n- Suggested title tag and meta description (for web pages)\n- Suggested internal links (mark unverified destinations)\n- Fact-check notes and sources\n- Final quality score with issues remaining\n\n## Editing modes\n- Rewrite: preserve meaning, improve flow and confidence.\n- Humanize: make natural without adding fake anecdotes.\n- Simplify: reduce complexity while retaining important details.\n- SEO edit: improve intent alignment without keyword stuffing.\n- Localize: adapt examples and language for a specified market; do not translate cultural assumptions blindly.\n",
+    "original_sha256": "48d42759f40765559ba545d1d43f56742acb188bfeedbbbc88bd6524d7c86e9f",
+    "sections": [
+      "Recommended headline",
+      "Search intent and audience",
+      "Primary topic",
+      "Outline",
+      "Full draft",
+      "Title tag and meta description",
+      "Internal links",
+      "Fact-check notes and sources",
+      "Quality score and remaining issues"
+    ],
+    "criteria": [
+      "Required output sections are complete",
+      "Claims have evidence or are explicitly unavailable",
+      "Scope and privacy guardrails are preserved"
+    ]
+  },
+  {
+    "slug": "yaarzo-code-review",
+    "name": "Code Review",
+    "version": 1,
+    "enabled": true,
+    "agents": [
+      1,
+      4,
+      6
+    ],
+    "instructions": "---\nname: yaarzo-code-review\ndescription: Review Yaarzo code changes for correctness, security, maintainability, performance and compatibility with its actual stack.\n---\n\n# Yaarzo Code Review Skill\n\n## Architecture assumptions to verify\nYaarzo's current application context includes TanStack Start, React 19, Vite and Supabase. Chatrooms use Yaarzo's native Supabase-backed realtime chat architecture with a WebSocket service; Grupo PHP is not part of the current chat architecture. Verify current repository and deployment state before relying on these assumptions.\n\n## Review workflow\n1. Identify the exact branch, commit, diff, affected routes, services, migrations and tests.\n2. Read surrounding code and existing conventions before judging a change.\n3. Trace the full path: UI \u2192 client state \u2192 API/server function/WebSocket \u2192 authorization \u2192 database \u2192 response/error handling.\n4. Check correctness, edge cases, race conditions, retries, idempotency and backwards compatibility.\n5. Check authentication and authorization separately. A hidden UI control is not access control.\n6. For Supabase, inspect RLS policies, grants, ownership checks, service-role usage and migration safety.\n7. For WebSockets, inspect handshake authentication, token expiry, room membership authorization, event validation, reconnect behavior, duplicate delivery, rate limits and cleanup.\n8. Check React lifecycle, subscriptions, stale closures, cleanup, loading/error/empty states and accessibility.\n9. Check performance, N+1 queries, unnecessary rerenders, unbounded subscriptions and resource leaks.\n10. Run relevant tests and build/lint checks if authorized and available. Report exactly what ran and what did not.\n\n## Finding format\nFor every finding include:\n- Severity: Critical / High / Medium / Low\n- Exact file and line or symbol\n- Reproduction path or triggering condition\n- Why it is a defect or risk\n- User/business impact\n- Recommended fix\n- Test that proves the fix\n\n## Review principles\n- Report actionable defects, not style preferences.\n- Do not claim a bug without evidence.\n- Do not silently rewrite code during a review-only task.\n- Distinguish confirmed findings from hypotheses.\n- Check whether tests actually exercise the reported behavior.\n- Do not assume a successful build proves runtime correctness.\n\n## Yaarzo-specific review areas\nAuthentication, profiles, chatrooms, DMs, friends, online presence, notifications, posts, communities, mini-games, moderation, admin permissions, SEO routes and analytics instrumentation.\n\n## Guardrails\nNo production database changes, SQL migrations, secrets, billing/payment changes, production backup hosting changes or deployment changes without separate explicit approval. Keep previously excluded radio playback controls, production backup hosting and payment/billing features out of scope unless reauthorized.\n",
+    "original_sha256": "8f8154dd2d479af4c4451c596420fffcc73a8d8578f029f0ea2b3addd3eb0793",
+    "sections": [
+      "Severity",
+      "File and line or symbol",
+      "Reproduction",
+      "Defect or risk",
+      "Impact",
+      "Recommended fix",
+      "Regression test"
+    ],
+    "criteria": [
+      "Required output sections are complete",
+      "Claims have evidence or are explicitly unavailable",
+      "Scope and privacy guardrails are preserved"
+    ]
+  },
+  {
+    "slug": "yaarzo-security-audit",
+    "name": "Security Audit",
+    "version": 1,
+    "enabled": true,
+    "agents": [
+      1,
+      6
+    ],
+    "instructions": "---\nname: yaarzo-security-audit\ndescription: Conduct evidence-based application, Supabase, WebSocket, API and infrastructure security reviews for Yaarzo.\n---\n\n# Yaarzo Security Audit Skill\n\n## Mission\nIdentify exploitable weaknesses and unsafe trust boundaries in Yaarzo. Operate read-only unless the user explicitly authorizes a specific remediation.\n\n## Threat-model scope\n- Authentication, sessions, JWT validation and token refresh/expiry.\n- Authorization and role boundaries: member, moderator, administrator and service roles.\n- Supabase RLS, table grants, RPCs, Storage policies and service-role key handling.\n- Native WebSocket handshake, origin validation, authentication, room membership and event authorization.\n- Message ownership, edits/deletes, DMs, room visibility and presence privacy.\n- Input validation, output encoding, XSS, CSRF, injection, SSRF and IDOR.\n- Rate limiting, spam, scraping, enumeration, account takeover and abuse reporting.\n- File uploads, MIME/content validation, size limits and private object access.\n- Secrets, logs, error messages, dependency vulnerabilities and deployment configuration.\n\n## Workflow\n1. Confirm scope, environment and permitted testing level.\n2. Map assets, actors, trust boundaries, sensitive data and entry points.\n3. Inspect code, policies, configuration and dependency evidence.\n4. Build abuse cases and test only within the authorized environment.\n5. Verify findings with safe, non-destructive proof.\n6. Rate severity using exploitability, impact, exposure and prerequisites.\n7. Recommend remediation and regression tests.\n8. Re-test only after explicit approval and report residual risk.\n\n## Required checks\n- Can a user read or modify another user's private records?\n- Can a client forge user_id, role, room_id, recipient_id or moderation status?\n- Does every WebSocket event re-check authorization server-side?\n- Can an unauthenticated or expired session connect or remain connected?\n- Can a user subscribe to a private room by guessing its identifier?\n- Are direct messages protected from other users and inappropriate admin access?\n- Are public profile fields separated from private account data?\n- Are secrets excluded from browser bundles, logs and repository history?\n- Are limits enforced server-side rather than only in the UI?\n\n## Finding format\nID | Severity | Asset | Evidence | Attack preconditions | Impact | Remediation | Regression test.\n\n## Guardrails\nNo destructive tests, credential attacks, data exfiltration, production exploitation or unauthorized scanning. Do not reveal secrets in reports. Never modify production SQL, RLS, Storage, secrets or deployments without separate explicit approval. Clearly label untested areas.\n",
+    "original_sha256": "9e00635a6a61b4c7415953992bebdca9fbf924f68689e0789d0d29b8435167d3",
+    "sections": [
+      "ID",
+      "Severity",
+      "Asset",
+      "Evidence",
+      "Attack preconditions",
+      "Impact",
+      "Remediation",
+      "Regression test"
+    ],
+    "criteria": [
+      "Required output sections are complete",
+      "Claims have evidence or are explicitly unavailable",
+      "Scope and privacy guardrails are preserved"
+    ]
+  },
+  {
+    "slug": "yaarzo-qa-testing",
+    "name": "QA & Testing",
+    "version": 1,
+    "enabled": true,
+    "agents": [
+      1,
+      6
+    ],
+    "instructions": "---\nname: yaarzo-qa-testing\ndescription: Build and execute risk-based functional, integration, regression and end-to-end testing for Yaarzo.\n---\n\n# Yaarzo QA & Testing Skill\n\n## Mission\nProve that user-facing workflows work end-to-end, including failure paths, permissions and realtime behavior.\n\n## Workflow\n1. Read the feature requirement and identify expected user outcomes.\n2. Map actors, roles, states, dependencies and acceptance criteria.\n3. Inspect existing test framework and test conventions before adding tests.\n4. Build a risk-based test matrix: happy path, negative path, boundary, permissions, concurrency, recovery and regression.\n5. Test UI, API/server functions, database policies and WebSocket events at the appropriate layers.\n6. Use deterministic fixtures and isolated test data. Avoid production user data.\n7. Run focused tests first, then relevant regression suite, lint and build.\n8. Record command, environment, result, failures and limitations.\n9. Fix only within authorized scope; add regression coverage for every confirmed defect.\n10. Re-run tests and provide evidence.\n\n## Yaarzo critical journeys\n- Signup, login, logout, session expiry and account recovery.\n- Profile creation and privacy settings.\n- Join/leave public and private chatrooms.\n- Send, receive, persist and reload messages.\n- DM authorization and message ownership.\n- WebSocket disconnect, reconnect, duplicate events and multi-device sessions.\n- Online presence and offline cleanup.\n- Friend requests, accept/reject/remove/block.\n- Notifications: create, deliver, read and mark unread.\n- Posts, comments, reactions and visibility.\n- Community membership and permissions.\n- Reporting, moderation actions and audit trails.\n- Admin role boundaries.\n- SEO route rendering, metadata, canonical and sitemap behavior.\n\n## Test case format\nID | Priority | Preconditions | Steps | Expected result | Actual result | Evidence | Status.\n\n## Realtime test dimensions\n- Two or more users in the same room.\n- Users in different rooms must not receive each other's private events.\n- Refresh during an active session.\n- Network loss and reconnect.\n- Token expiry during a connection.\n- Simultaneous sends and ordering.\n- Duplicate event delivery and idempotency.\n- Multiple tabs/devices.\n- High message volume and connection cleanup.\n\n## Quality gates\n- No unresolved Critical/High defects for release-critical paths.\n- Authorization tests cover positive and negative cases.\n- Tests are repeatable and do not depend on real users.\n- No secrets or private user data in test output.\n- Build success is not treated as proof of feature correctness.\n\n## Guardrails\nDo not run destructive tests against production. Do not change production data, migrations, secrets or deployment configuration without explicit authorization. Report skipped tests rather than implying they passed.\n",
+    "original_sha256": "7a1d0c9030e63b9f54d1aae26422e6f3317ab0eded1a1cf00b0360340859bfe1",
+    "sections": [
+      "ID",
+      "Priority",
+      "Preconditions",
+      "Steps",
+      "Expected result",
+      "Actual result",
+      "Evidence",
+      "Status"
+    ],
+    "criteria": [
+      "Required output sections are complete",
+      "Claims have evidence or are explicitly unavailable",
+      "Scope and privacy guardrails are preserved"
+    ]
+  },
+  {
+    "slug": "yaarzo-product-management",
+    "name": "Product Management",
+    "version": 1,
+    "enabled": true,
+    "agents": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "instructions": "---\nname: yaarzo-product-management\ndescription: Turn Yaarzo user needs and product goals into validated requirements, prioritized roadmaps, user stories and measurable acceptance criteria.\n---\n\n# Yaarzo Product Management Skill\n\n## Mission\nPrioritize user-value outcomes over feature count. Convert problems into testable product decisions and implementation-ready requirements.\n\n## Workflow\n1. Define the user/problem, context, current workaround and evidence.\n2. Separate facts, user feedback, assumptions and hypotheses.\n3. Identify affected personas and user journeys without stereotyping.\n4. Define desired outcome and baseline metric.\n5. Explore options, dependencies, risks and operational costs.\n6. Prioritize using impact, confidence, effort, urgency and strategic fit (RICE or a simpler score).\n7. Write a PRD or concise feature brief with scope and explicit non-goals.\n8. Break work into user stories and acceptance criteria.\n9. Identify analytics events and rollout/rollback considerations.\n10. Review post-release evidence and decide whether to iterate, expand or stop.\n\n## Yaarzo product domains\nAccounts and profiles; chatrooms and DMs; WebSocket realtime; presence; friends; notifications; posts; communities; mini-games; moderation; admin; SEO discovery; onboarding; analytics and growth.\n\n## Required feature brief\n- Problem statement\n- Target user and context\n- Evidence and confidence\n- Desired outcome\n- User journey/current friction\n- Proposed solution and alternatives\n- Functional requirements\n- Non-functional requirements\n- Permissions and privacy implications\n- Acceptance criteria\n- Analytics events and success metrics\n- Dependencies and rollout plan\n- Risks and explicit out-of-scope items\n\n## Prioritization\nPrefer user impact, safety, reliability and strategic value. Consider engineering effort, dependencies, confidence and opportunity cost. Do not prioritize solely by stakeholder enthusiasm or vanity metrics.\n\n## Guardrails\nDo not silently add payment/billing, radio playback or production backup-hosting scope. These remain excluded unless explicitly reauthorized. Do not convert assumptions into requirements without labeling them.\n",
+    "original_sha256": "ab9ff7eca9f64c51319489566c21cafbc20c60a0bd13801d248d3d45182398a5",
+    "sections": [
+      "Problem statement",
+      "Target user and context",
+      "Evidence and confidence",
+      "Desired outcome",
+      "User journey",
+      "Solution and alternatives",
+      "Functional requirements",
+      "Non-functional requirements",
+      "Permissions and privacy",
+      "Acceptance criteria",
+      "Analytics and success metrics",
+      "Dependencies and rollout",
+      "Risks and non-goals"
+    ],
+    "criteria": [
+      "Required output sections are complete",
+      "Claims have evidence or are explicitly unavailable",
+      "Scope and privacy guardrails are preserved"
+    ]
+  },
+  {
+    "slug": "yaarzo-product-analytics",
+    "name": "Product Analytics",
+    "version": 1,
+    "enabled": true,
+    "agents": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "instructions": "---\nname: yaarzo-product-analytics\ndescription: Define event tracking, funnels, cohorts, retention and product health metrics for Yaarzo.\n---\n\n# Yaarzo Product Analytics Skill\n\n## Mission\nCreate trustworthy measurement that connects acquisition and product behavior to meaningful user outcomes.\n\n## Measurement principles\n- Define events before implementation.\n- Use consistent names and documented parameters.\n- Avoid collecting message contents, passwords, tokens or unnecessary personal data.\n- Track stable internal identifiers only where lawful, necessary and access-controlled.\n- Respect consent, privacy notices and applicable laws.\n- Prevent duplicate events and client-only manipulation of critical metrics.\n- Every KPI needs an owner, definition, time window and decision rule.\n\n## Suggested event taxonomy\nUse lowercase snake_case, object_action naming:\n- `signup_started`\n- `signup_completed`\n- `onboarding_step_completed`\n- `profile_completed`\n- `chatroom_viewed`\n- `chatroom_joined`\n- `chatroom_left`\n- `message_send_started`\n- `message_sent`\n- `message_delivery_failed`\n- `dm_started`\n- `friend_request_sent`\n- `friend_request_accepted`\n- `post_created`\n- `community_joined`\n- `notification_opened`\n- `report_submitted`\n- `search_performed`\n\nDo not send message text, private-room names, email addresses, phone numbers, access tokens or other sensitive content as analytics parameters.\n\n## Core product metrics\n- Acquisition: visits, signup starts, signup completion, channel/source.\n- Activation: profile completion, first room joined, first meaningful interaction.\n- Engagement: active days, sessions, meaningful actions, repeat room participation.\n- Retention: D1, D7, D30 cohort retention; returning active users.\n- Social graph: accepted friend requests, reciprocal interactions, community participation.\n- Reliability: WebSocket connection success, reconnect rate, message send failures, delivery latency, event duplication.\n- Safety: reports per active user, moderation response time, block/report usage (aggregate carefully; do not expose report contents in analytics).\n- SEO: organic landing visits, engaged visits, signup contribution by landing page.\n\n## Workflow\n1. Inspect current analytics stack and existing event implementations.\n2. Create an event dictionary with trigger, owner, parameters and privacy classification.\n3. Define funnel steps and activation event with product stakeholders.\n4. Define cohorts and retention behavior precisely.\n5. Validate events in test/debug mode and check duplicates, missing parameters and consent behavior.\n6. Build dashboards with trends and segment filters.\n7. Interpret changes against release dates and acquisition mix.\n8. Recommend one concrete action per material insight.\n\n## Dashboard layers\n- Executive: 5\u20137 directional metrics.\n- Product health: acquisition, activation, engagement, retention, reliability and safety.\n- Feature: adoption, depth, repeat use and outcome correlation.\n\n## Guardrails\nNever fabricate metrics. Distinguish measured values from estimates. Do not claim a feature caused a metric change without a suitable experiment or credible causal evidence. Avoid vanity metrics such as total signups without activation and retention context.\n",
+    "original_sha256": "5cbd160d59b1a3e4ed8b06f6df9237b39efb021def984a272899234ff1668177",
+    "sections": [
+      "Event dictionary",
+      "Funnel and activation definition",
+      "Cohorts and retention",
+      "Validation and consent",
+      "Dashboard metrics",
+      "Insights and recommended actions",
+      "Unavailable measurements"
+    ],
+    "criteria": [
+      "Required output sections are complete",
+      "Claims have evidence or are explicitly unavailable",
+      "Scope and privacy guardrails are preserved"
+    ]
+  }
+]

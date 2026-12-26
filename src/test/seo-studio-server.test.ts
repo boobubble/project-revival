@@ -15,6 +15,9 @@ vi.mock("@lovable.dev/ai-gateway", () => ({
     outcome = "unknown";
   },
 }));
+import originals from "@/lib/seo-studio/skills/builtin.json";
+import { assignedSkills, skillSchema } from "@/lib/seo-studio/skills";
+import { skillOutput } from "./seo-skill-library.test";
 import { executeStudioRun, studioCommand, studioSnapshot } from "@/lib/seo-studio/studio.server";
 const client = {} as SeoClient;
 const input = {
@@ -22,7 +25,11 @@ const input = {
   version: 1,
   run_id: "22222222-2222-4222-8222-222222222222",
 };
-const run = { id: input.run_id, agent: 2, inputs: '{"objective":"Department test"}' };
+const run = {
+  id: input.run_id,
+  agent: 2,
+  inputs: JSON.stringify({ objective: "Department test", skills: originals }),
+};
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.admin.mockResolvedValue(undefined);
@@ -44,6 +51,7 @@ describe("SEO Studio server boundaries", () => {
   });
   it("consumes the complete stream and demotes generated facts for review", async () => {
     const output = {
+      ...skillOutput(2),
       deliverable: "Complete notes",
       evidence: [
         {
@@ -114,6 +122,7 @@ describe("SEO Studio server boundaries", () => {
 describe("Official OpenAI search provenance", () => {
   it("saves only actual search citations and retains review classification", async () => {
     const output = {
+      ...skillOutput(2),
       deliverable: "Source-backed opportunities; volume unavailable",
       evidence: [
         {
@@ -206,8 +215,11 @@ it("supplies approved keyword assignments to a campaign specialist", async () =>
         keywords: [{ keyword: "approved chat", status: "approved", target_url: "/chatroom" }],
         clusters: [{ name: "Chat" }],
       };
-    if (name === "seo_studio_command")
-      return { ...run, inputs: JSON.stringify({ task: { dependencies: [], campaign_id: c } }) };
+    if (name === "seo_studio_begin_skill_run")
+      return {
+        ...run,
+        inputs: JSON.stringify({ skills: originals, task: { dependencies: [], campaign_id: c } }),
+      };
     return {};
   });
   mocks.stream.mockResolvedValue(
@@ -215,6 +227,7 @@ it("supplies approved keyword assignments to a campaign specialist", async () =>
       yield {
         type: "response.output_text.delta",
         delta: JSON.stringify({
+          ...skillOutput(2),
           deliverable: "Uses approved assignment",
           evidence: [],
           recommendations: [],
@@ -234,3 +247,37 @@ it("supplies approved keyword assignments to a campaign specialist", async () =>
   expect(mocks.stream.mock.calls[0]?.[0].input[0].content).toContain("approved chat");
   expect(mocks.stream.mock.calls[0]?.[0].input[0].content).toContain("/chatroom");
 });
+
+it.each([1, 2, 3, 4, 5, 6, 7])(
+  "real execution path injects and saves assigned skills for agent %i",
+  async (agent) => {
+    mocks.rpc.mockImplementation(async (_client: unknown, name: string) =>
+      name === "seo_studio_begin_skill_run" ? { ...run, agent } : {},
+    );
+    mocks.stream.mockResolvedValue(
+      (async function* () {
+        yield { type: "response.output_text.delta", delta: JSON.stringify(skillOutput(agent)) };
+        yield { type: "response.completed", response: { status: "completed" } };
+      })(),
+    );
+    await executeStudioRun(client, input);
+    const assigned = assignedSkills(skillSchema.array().parse(originals), agent);
+    for (const skill of assigned)
+      expect(mocks.stream.mock.calls[0]?.[0].instructions).toContain(skill.instructions);
+    expect(mocks.rpc).toHaveBeenLastCalledWith(
+      mocks.service,
+      "seo_studio_finish_run",
+      expect.objectContaining({
+        _output: expect.objectContaining({
+          skills: assigned.map(({ slug, name, version, original_sha256 }) => ({
+            slug,
+            name,
+            version,
+            original_sha256,
+          })),
+        }),
+      }),
+      expect.anything(),
+    );
+  },
+);

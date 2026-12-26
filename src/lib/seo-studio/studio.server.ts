@@ -1,9 +1,18 @@
 import { z } from "zod";
 import type { SeoClient } from "@/lib/seo/seo.server";
 import { requireSeoAdmin, seoRpc } from "@/lib/seo/seo.server";
-import { agentInstructions, agentOutputSchema } from "./governance";
+import { agentInstructions } from "./governance";
 import { researchMetadata, uniqueSources, type ResearchSource } from "./research";
 import { runSchema, snapshotSchema, recordSchema, taskSchema } from "./schemas";
+import {
+  assignedSkills,
+  skillSchema,
+  skillInstructions,
+  skilledOutputSchema,
+  validateSkillOutput,
+  skillManifest,
+  skillDeliverable,
+} from "./skills";
 export async function studioSnapshot(client: SeoClient, campaign: string | null, page: number) {
   await requireSeoAdmin(client);
   const [snapshot, registry] = await Promise.all([
@@ -25,17 +34,13 @@ export async function executeStudioRun(
   input: { task_id: string; version: number; run_id: string },
 ) {
   await requireSeoAdmin(client);
-  const run = await seoRpc(
-    client,
-    "seo_studio_command",
-    { _action: "begin_run", _data: input },
-    runSchema,
-  );
+  const run = await seoRpc(client, "seo_studio_begin_skill_run", { _data: input }, runSchema);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { streamResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
   const researchDate = new Date().toISOString();
   const sources: ResearchSource[] = [];
   let searches = 0;
+  let skills: import("./skills").StudioSkill[] = [];
   const metadata = (status: string, error?: string) =>
     researchMetadata({
       runId: run.id,
@@ -49,6 +54,8 @@ export async function executeStudioRun(
       ...(error ? { error } : {}),
     });
   try {
+    const frozen = z.object({ skills: z.array(skillSchema) }).parse(JSON.parse(run.inputs));
+    skills = assignedSkills(frozen.skills, run.agent);
     const savedInputs = z
       .object({
         task: z.object({
@@ -102,7 +109,7 @@ export async function executeStudioRun(
     const stream = await streamResponse({
       model: "openai/gpt-6.1-sol",
       reasoning: { effort: "low" },
-      instructions: agentInstructions(run.agent),
+      instructions: agentInstructions(run.agent) + skillInstructions(skills),
       tools: [{ type: "web_search", search_context_size: "medium" }],
       include: ["web_search_call.action.sources"],
       input: [
@@ -116,7 +123,7 @@ export async function executeStudioRun(
           type: "json_schema",
           name: "seo_specialist_deliverable",
           strict: true,
-          schema: z.toJSONSchema(agentOutputSchema),
+          schema: z.toJSONSchema(skilledOutputSchema),
         },
       },
     });
@@ -151,7 +158,8 @@ export async function executeStudioRun(
     }
     if (terminalFailure) throw new Error(terminalFailure);
     if (!completed) throw new Error("The specialist result could not be confirmed.");
-    const output = agentOutputSchema.parse(JSON.parse(text));
+    const output = validateSkillOutput(JSON.parse(text), skills);
+    output.deliverable = skillDeliverable(skills, output);
     // Model output cannot establish measured/verified facts: independent evidence review is mandatory.
     output.evidence = output.evidence.map((e) => ({
       ...e,
@@ -162,6 +170,7 @@ export async function executeStudioRun(
     }));
     const savedOutput = {
       ...output,
+      skills: skillManifest(skills),
       research: { ...metadata("succeeded"), sources: uniqueSources(sources) },
     };
     if (new TextEncoder().encode(JSON.stringify(savedOutput)).length > 59000)
@@ -174,24 +183,29 @@ export async function executeStudioRun(
     );
     return { saved: true };
   } catch (error) {
+    const configuration = error instanceof GatewayError && error.code === "configuration_error";
     const ambiguous = error instanceof GatewayError && error.outcome === "unknown";
     const filtered = error instanceof GatewayError && error.remote?.code === "content_filter";
-    const message = filtered
-      ? "The provider filtered this result. No output was saved or retried."
-      : ambiguous
-        ? "The outcome is unknown. Inspect AI request logs before any new run."
-        : "The run could not complete. Inputs are saved; review the error before starting a new run.";
+    const message = configuration
+      ? "AI server configuration prevented this request from starting. Check the AI configuration diagnostic on the hosting environment; no search ran and no retry was made."
+      : filtered
+        ? "The provider filtered this result. No output was saved or retried."
+        : ambiguous
+          ? "The outcome is unknown. Inspect AI request logs before any new run."
+          : "The run could not complete. Inputs are saved; review the error before starting a new run.";
     await seoRpc(
       supabaseAdmin,
       "seo_studio_finish_run",
       {
         _id: run.id,
         _output: {
+          skills: skillManifest(skills),
           research: metadata(ambiguous ? "unknown" : "failed", message),
           diagnostic:
             error instanceof GatewayError
               ? {
                   code: error.code,
+                  configurationCause: configurationCause(error),
                   httpStatus: error.httpStatus,
                   outcome: error.outcome,
                   recovery: error.recovery,
@@ -206,4 +220,13 @@ export async function executeStudioRun(
     );
     throw new Error(message);
   }
+}
+
+export function configurationCause(error: Error) {
+  if (/LOVABLE_API_KEY is missing/.test(error.message)) return "missing_server_credential";
+  if (/LOVABLE_AI_GATEWAY_URL/.test(error.message)) return "invalid_gateway_url";
+  if (/only be used on the server/.test(error.message)) return "browser_execution";
+  if (/could not read.*environment/.test(error.message)) return "unreadable_server_environment";
+  if (/Retry options/.test(error.message)) return "invalid_retry_options";
+  return "not_confirmed";
 }
