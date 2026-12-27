@@ -62,3 +62,22 @@ Production installation needs separate explicit authorization. Real administrato
 ### Closure checks
 
 `bun run test --maxWorkers=2`: **134 files / 974 tests passed**, including existing Studio, keyword, CMS approval and publishing regressions. The preceding failed run exposed a missing test mock for the newly imported skill service; it was repaired, not ignored. Latest platform compilation entries report **build OK**. No full-repository lint cleanup or production deployment was performed for this request.
+
+
+## Reviewed Pack-3 integration — 2026-12-27
+
+The Pack-3 upload matches all seven preserved originals byte-for-byte. Originals and saved skill revisions were not rewritten. Mandatory application-owned corrections now precede editable skill text in actual execution instructions; safeguards version `2026-12-27.1` is retained with every new result and rendered in the Skill Library.
+
+### Changed files for this request
+- `src/lib/seo-studio/skills.ts`: seven reviewed corrections, governance precedence, known-skill validation, whitespace-only evidence rejection, explicit blocked/unverified acceptance and safeguards-version deliverable footer.
+- `src/lib/seo-studio/studio.server.ts`: mandatory campaign/dependency context validation before inference, corrections through the existing execution payload, acceptance metadata on completed and failed requests. A succeeded inference is never certified task completion.
+- `src/components/seo-studio/skill-library.tsx`: visible mandatory safeguards/version and per-skill correction; original editing, versioning, history and assignment controls remain unchanged.
+- `src/test/seo-skill-library.test.ts` and `src/test/seo-studio-server.test.ts`: regression coverage for corrections, precedence, unknown skills, blank evidence, actual payload injection, malformed context and blocked saved acceptance.
+- `roadmap.md` and this report: current scope and evidence boundaries.
+
+### Validation
+`bun run test src/test/seo-skill-library.test.ts src/test/seo-skill-database.test.ts src/test/seo-skill-server.test.ts src/test/seo-skill-ui.test.tsx src/test/seo-studio-server.test.ts src/test/seo-studio-database.test.ts src/test/seo-studio-rules.test.ts src/test/seo-content-rules.test.ts --maxWorkers=2`: **8 files, 122 tests passed**. This covers saved versions/immutable history and assignments, all seven actual execution payload paths with a substituted provider, independent review/CMS gates in disposable databases, unavailable-contract handling and exact outputs. No live model requests ran.
+
+Browser `/tmp/browser/seo-skills-reviewed/check.py` passed: real signed-out administrator gate/framework download; isolated library export preserving original bytes, visible safeguards/corrections, disabled uninstalled saves and 390px layout without overflow. The initial resize check ran during the existing navigation transition; verifying the source-defined zero mobile sidebar padding resolved that test timing issue without an app layout change. Fixture responses do not establish genuine administrator or production acceptance.
+
+The platform compilation entry after source/test formatting reported `build OK`; no additional full build was launched. Production contracts were not queried or installed during this request. Their availability and genuine authenticated saves/research remain unverified here and require separately authorized installation/administrator acceptance. No secrets, production database/data, deployment configuration, publication, radio, payments or production backup hosting were changed.

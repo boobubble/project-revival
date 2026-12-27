@@ -19,6 +19,7 @@ import originals from "@/lib/seo-studio/skills/builtin.json";
 import { assignedSkills, skillSchema } from "@/lib/seo-studio/skills";
 import { skillOutput } from "./fixtures/seo-skill-output";
 import { executeStudioRun, studioCommand, studioSnapshot } from "@/lib/seo-studio/studio.server";
+import { SKILL_SAFEGUARDS, SKILL_SAFEGUARDS_VERSION } from "@/lib/seo-studio/skills";
 const client = {} as SeoClient;
 const input = {
   task_id: "11111111-1111-4111-8111-111111111111",
@@ -28,7 +29,11 @@ const input = {
 const run = {
   id: input.run_id,
   agent: 2,
-  inputs: JSON.stringify({ objective: "Department test", skills: originals }),
+  inputs: JSON.stringify({
+    objective: "Department test",
+    skills: originals,
+    task: { dependencies: [], campaign_id: "33333333-3333-4333-8333-333333333333" },
+  }),
 };
 beforeEach(() => {
   vi.clearAllMocks();
@@ -324,4 +329,52 @@ it("does not duplicate full skill text in task data", async () => {
     expect(payload.instructions).toContain(s.instructions);
     expect(payload.input[0].content).not.toContain(JSON.stringify(s.instructions));
   }
+});
+it("injects mandatory corrections and records blocked acceptance with exact safeguards", async () => {
+  mocks.stream.mockResolvedValue(
+    (async function* () {
+      yield { type: "response.output_text.delta", delta: JSON.stringify(skillOutput(2)) };
+      yield { type: "response.completed", response: { status: "completed" } };
+    })(),
+  );
+  await executeStudioRun(client, input);
+  expect(mocks.stream.mock.calls[0]?.[0].instructions).toContain(SKILL_SAFEGUARDS);
+  expect(mocks.rpc).toHaveBeenLastCalledWith(
+    mocks.service,
+    "seo_studio_finish_run",
+    expect.objectContaining({
+      _status: "succeeded",
+      _output: expect.objectContaining({
+        acceptance: expect.objectContaining({
+          status: "blocked",
+          safeguards_version: SKILL_SAFEGUARDS_VERSION,
+          cms_handoff: "draft-only",
+          independent_review_required: true,
+        }),
+      }),
+    }),
+    expect.anything(),
+  );
+});
+it("blocks malformed campaign/dependency context before inference instead of skipping it", async () => {
+  mocks.rpc.mockResolvedValue({
+    ...run,
+    inputs: JSON.stringify({
+      skills: originals,
+      task: { dependencies: "invalid", campaign_id: "unknown" },
+    }),
+  });
+  await expect(executeStudioRun(client, input)).rejects.toThrow("Inputs are saved");
+  expect(mocks.stream).not.toHaveBeenCalled();
+  expect(mocks.rpc).toHaveBeenLastCalledWith(
+    mocks.service,
+    "seo_studio_finish_run",
+    expect.objectContaining({
+      _status: "failed",
+      _output: expect.objectContaining({
+        acceptance: expect.objectContaining({ status: "blocked" }),
+      }),
+    }),
+    expect.anything(),
+  );
 });

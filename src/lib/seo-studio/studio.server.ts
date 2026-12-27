@@ -12,6 +12,8 @@ import {
   validateSkillOutput,
   skillManifest,
   skillDeliverable,
+  skillAcceptance,
+  SKILL_SAFEGUARDS_VERSION,
 } from "./skills";
 export async function studioSnapshot(client: SeoClient, campaign: string | null, page: number) {
   await requireSeoAdmin(client);
@@ -63,20 +65,20 @@ export async function executeStudioRun(
           campaign_id: z.string().uuid(),
         }),
       })
-      .safeParse(JSON.parse(run.inputs));
+      .parse(JSON.parse(run.inputs));
     let dependencyContext: unknown = [];
-    if (savedInputs.success && savedInputs.data.task.dependencies.length) {
+    if (savedInputs.task.dependencies.length) {
       const { data, error } = await client
         .from("seo_studio_tasks")
         .select("*")
-        .in("id", savedInputs.data.task.dependencies)
+        .in("id", savedInputs.task.dependencies)
         .limit(30);
       if (error) throw new Error("Approved dependencies could not load.");
       const dependencies = taskSchema.array().parse(data);
       if (
-        dependencies.length !== savedInputs.data.task.dependencies.length ||
+        dependencies.length !== savedInputs.task.dependencies.length ||
         dependencies.some(
-          (t) => t.status !== "Completed" || t.campaign_id !== savedInputs.data.task.campaign_id,
+          (t) => t.status !== "Completed" || t.campaign_id !== savedInputs.task.campaign_id,
         )
       )
         throw new Error("Completed same-campaign dependencies are required.");
@@ -88,13 +90,13 @@ export async function executeStudioRun(
       }));
     }
     let approvedKeywords: unknown = [];
-    if (savedInputs.success) {
+    {
       const { keywordSnapshot } = await import("@/lib/seo/keywords.schemas");
       const bank = await seoRpc(
         client,
         "seo_keyword_snapshot",
         {
-          _campaign: savedInputs.data.task.campaign_id,
+          _campaign: savedInputs.task.campaign_id,
           _status: "approved",
           _page: 0,
         },
@@ -171,6 +173,7 @@ export async function executeStudioRun(
     const savedOutput = {
       ...output,
       skills: skillManifest(skills),
+      acceptance: skillAcceptance(output),
       research: { ...metadata("succeeded"), sources: uniqueSources(sources) },
     };
     if (new TextEncoder().encode(JSON.stringify(savedOutput)).length > 59000)
@@ -200,6 +203,13 @@ export async function executeStudioRun(
         _id: run.id,
         _output: {
           skills: skillManifest(skills),
+          acceptance: {
+            status: "blocked",
+            independent_review_required: true,
+            cms_handoff: "draft-only",
+            safeguards_version: SKILL_SAFEGUARDS_VERSION,
+            blockers: [message],
+          },
           research: metadata(ambiguous ? "unknown" : "failed", message),
           diagnostic:
             error instanceof GatewayError

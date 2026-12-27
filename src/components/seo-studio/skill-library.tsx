@@ -8,7 +8,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AGENTS } from "@/lib/seo-studio/governance";
 import { getSkillLibrary, saveSkillLibrary } from "@/lib/seo-studio/skills.functions";
-import { skillSaveInput, type StudioSkill } from "@/lib/seo-studio/skills";
+import {
+  skillSaveInput,
+  SKILL_SAFEGUARDS,
+  SKILL_SAFEGUARDS_VERSION,
+  SKILL_CORRECTIONS,
+  type StudioSkill,
+} from "@/lib/seo-studio/skills";
 export function SkillLibrary({ identity }: { identity: string }) {
   const load = useServerFn(getSkillLibrary),
     save = useServerFn(saveSkillLibrary),
@@ -51,6 +57,14 @@ export function SkillLibrary({ identity }: { identity: string }) {
         authorize remediation.
       </p>
       {message && <p role="status">{message}</p>}
+      <details className="rounded-lg border p-3">
+        <summary className="cursor-pointer font-semibold">Mandatory Yaarzo safeguards</summary>
+        <p className="mt-2 text-sm">
+          Version {SKILL_SAFEGUARDS_VERSION}. These rules override edited skill instructions and are
+          recorded with new results.
+        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{SKILL_SAFEGUARDS}</p>
+      </details>
       <div className="grid gap-4 md:grid-cols-2">
         {query.data.skills.map((skill) => (
           <SkillEditor
@@ -157,6 +171,9 @@ function SkillEditor({
       </p>
       <p className="text-xs text-muted-foreground">
         Last updated: {skill.updated_at ?? "Original uploaded version; not installed"}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Mandatory correction: {SKILL_CORRECTIONS[skill.slug]}
       </p>
       <Button
         className="h-auto min-h-9 max-w-full whitespace-normal"
