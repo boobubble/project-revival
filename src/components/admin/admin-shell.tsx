@@ -174,6 +174,10 @@ const adminNavigation: NavGroup[] = [
       },
     ],
   },
+  {
+    label: "System Monitoring",
+    items: [{ label: "Live Latency Check", slug: "live-latency", icon: Activity, accent: "text-cyan" }],
+  },
 ];
 
 function SidebarContent({

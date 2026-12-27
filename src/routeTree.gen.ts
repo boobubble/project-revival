@@ -27,6 +27,7 @@ import { Route as AdminChatSettingsRouteImport } from './routes/admin/chat-setti
 import { Route as AdminChatroomsRouteImport } from './routes/admin/chatrooms'
 import { Route as AdminFeaturesRouteImport } from './routes/admin/features'
 import { Route as AdminIntegrationsRouteImport } from './routes/admin/integrations'
+import { Route as AdminLiveLatencyRouteImport } from './routes/admin/live-latency'
 import { Route as AdminMessagingPermissionsRouteImport } from './routes/admin/messaging-permissions'
 import { Route as AdminModerationRouteImport } from './routes/admin/moderation'
 import { Route as AdminStaffRouteImport } from './routes/admin/staff'
@@ -39,6 +40,7 @@ import { Route as DevSecureAuthTestRouteImport } from './routes/dev.secure-auth-
 import { Route as SocialSectionRouteImport } from './routes/social.$section'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicLogoRouteImport } from './routes/api/public/logo'
 import { Route as ApiPublicRuntimeRouteImport } from './routes/api/public/runtime'
 import { Route as ChatroomDevSecureAuthTestRouteImport } from './routes/chatroom_.dev.secure-auth-test'
@@ -135,6 +137,11 @@ const AdminIntegrationsRoute = AdminIntegrationsRouteImport.update({
   path: '/integrations',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLiveLatencyRoute = AdminLiveLatencyRouteImport.update({
+  id: '/live-latency',
+  path: '/live-latency',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminMessagingPermissionsRoute =
   AdminMessagingPermissionsRouteImport.update({
     id: '/messaging-permissions',
@@ -196,6 +203,11 @@ const ApiPublicFaviconRoute = ApiPublicFaviconRouteImport.update({
   path: '/api/public/favicon',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLogoRoute = ApiPublicLogoRouteImport.update({
   id: '/api/public/logo',
   path: '/api/public/logo',
@@ -236,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/admin/chatrooms': typeof AdminChatroomsRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/live-latency': typeof AdminLiveLatencyRoute
   '/admin/messaging-permissions': typeof AdminMessagingPermissionsRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/staff': typeof AdminStaffRoute
@@ -249,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
@@ -271,6 +285,7 @@ export interface FileRoutesByTo {
   '/admin/chatrooms': typeof AdminChatroomsRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/live-latency': typeof AdminLiveLatencyRoute
   '/admin/messaging-permissions': typeof AdminMessagingPermissionsRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/staff': typeof AdminStaffRoute
@@ -284,6 +299,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
@@ -308,6 +324,7 @@ export interface FileRoutesById {
   '/admin/chatrooms': typeof AdminChatroomsRoute
   '/admin/features': typeof AdminFeaturesRoute
   '/admin/integrations': typeof AdminIntegrationsRoute
+  '/admin/live-latency': typeof AdminLiveLatencyRoute
   '/admin/messaging-permissions': typeof AdminMessagingPermissionsRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/staff': typeof AdminStaffRoute
@@ -321,6 +338,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
   '/api/public/runtime': typeof ApiPublicRuntimeRoute
   '/chatroom_/dev/secure-auth-test': typeof ChatroomDevSecureAuthTestRoute
@@ -346,6 +364,7 @@ export interface FileRouteTypes {
     | '/admin/chatrooms'
     | '/admin/features'
     | '/admin/integrations'
+    | '/admin/live-latency'
     | '/admin/messaging-permissions'
     | '/admin/moderation'
     | '/admin/staff'
@@ -359,6 +378,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/.lovable/oauth/consent'
     | '/api/public/favicon'
+    | '/api/public/health'
     | '/api/public/logo'
     | '/api/public/runtime'
     | '/chatroom/dev/secure-auth-test'
@@ -381,6 +401,7 @@ export interface FileRouteTypes {
     | '/admin/chatrooms'
     | '/admin/features'
     | '/admin/integrations'
+    | '/admin/live-latency'
     | '/admin/messaging-permissions'
     | '/admin/moderation'
     | '/admin/staff'
@@ -394,6 +415,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/.lovable/oauth/consent'
     | '/api/public/favicon'
+    | '/api/public/health'
     | '/api/public/logo'
     | '/api/public/runtime'
     | '/chatroom/dev/secure-auth-test'
@@ -417,6 +439,7 @@ export interface FileRouteTypes {
     | '/admin/chatrooms'
     | '/admin/features'
     | '/admin/integrations'
+    | '/admin/live-latency'
     | '/admin/messaging-permissions'
     | '/admin/moderation'
     | '/admin/staff'
@@ -430,6 +453,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/.lovable/oauth/consent'
     | '/api/public/favicon'
+    | '/api/public/health'
     | '/api/public/logo'
     | '/api/public/runtime'
     | '/chatroom_/dev/secure-auth-test'
@@ -455,6 +479,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicLogoRoute: typeof ApiPublicLogoRoute
   ApiPublicRuntimeRoute: typeof ApiPublicRuntimeRoute
   ChatroomDevSecureAuthTestRoute: typeof ChatroomDevSecureAuthTestRoute
@@ -589,6 +614,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIntegrationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/live-latency': {
+      id: '/admin/live-latency'
+      path: '/live-latency'
+      fullPath: '/admin/live-latency'
+      preLoaderRoute: typeof AdminLiveLatencyRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/messaging-permissions': {
       id: '/admin/messaging-permissions'
       path: '/messaging-permissions'
@@ -673,6 +705,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFaviconRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/logo': {
       id: '/api/public/logo'
       path: '/api/public/logo'
@@ -710,6 +749,7 @@ interface AdminRouteChildren {
   AdminChatroomsRoute: typeof AdminChatroomsRoute
   AdminFeaturesRoute: typeof AdminFeaturesRoute
   AdminIntegrationsRoute: typeof AdminIntegrationsRoute
+  AdminLiveLatencyRoute: typeof AdminLiveLatencyRoute
   AdminMessagingPermissionsRoute: typeof AdminMessagingPermissionsRoute
   AdminModerationRoute: typeof AdminModerationRoute
   AdminStaffRoute: typeof AdminStaffRoute
@@ -725,6 +765,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminChatroomsRoute: AdminChatroomsRoute,
   AdminFeaturesRoute: AdminFeaturesRoute,
   AdminIntegrationsRoute: AdminIntegrationsRoute,
+  AdminLiveLatencyRoute: AdminLiveLatencyRoute,
   AdminMessagingPermissionsRoute: AdminMessagingPermissionsRoute,
   AdminModerationRoute: AdminModerationRoute,
   AdminStaffRoute: AdminStaffRoute,
@@ -756,6 +797,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPublicFaviconRoute: ApiPublicFaviconRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicLogoRoute: ApiPublicLogoRoute,
   ApiPublicRuntimeRoute: ApiPublicRuntimeRoute,
   ChatroomDevSecureAuthTestRoute: ChatroomDevSecureAuthTestRoute,

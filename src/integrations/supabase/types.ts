@@ -3282,6 +3282,31 @@ export type Database = {
         }
         Relationships: []
       }
+      system_latency_checks: {
+        Row: {
+          administrator_id: string
+          command: string
+          created_at: string
+          id: string
+          report: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          administrator_id: string
+          command: string
+          created_at?: string
+          id?: string
+          report: NonNullable<Json>
+        }
+        Update: {
+          administrator_id?: string
+          command?: string
+          created_at?: string
+          id?: string
+          report?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       system_runtime_settings: {
         Row: {
           created_at: string

@@ -563,6 +563,26 @@ test("real read-only diagnostic authenticates without device leases or persisted
     await f.gateway.close();
   }
 });
+test("read-only diagnostic ping returns matching nonce without leases or message writes", async () => {
+  const f = fixture();
+  const { port } = await f.gateway.listen();
+  const socket = new WebSocket(`ws://127.0.0.1:${port}/chat`, { origin });
+  try {
+    await once(socket, "open");
+    const signed = await new SignJWT({ role: "authenticated" }).setProtectedHeader({ alg: "ES256" })
+      .setSubject(a).setIssuer("https://fixture.supabase.co/auth/v1").setAudience("authenticated")
+      .setIssuedAt().setExpirationTime("5m").sign(privateKey);
+    const authenticated = once(socket, "message");
+    socket.send(JSON.stringify({ type: "authenticate", token: signed, diagnostic: true, diagnosticPing: true }));
+    assert.equal(JSON.parse((await authenticated)[0].toString()).type, "diagnostic_authenticated");
+    const received = once(socket, "message");
+    socket.send(JSON.stringify({ type: "ping", nonce: "latency-123" }));
+    const pong = JSON.parse((await received)[0].toString());
+    assert.equal(pong.type, "pong"); assert.equal(pong.nonce, "latency-123");
+    assert.equal(Number.isFinite(Date.parse(pong.serverTime)), true);
+    assert.equal(f.leases.size, 0); assert.equal(f.rows.size, 0);
+  } finally { socket.terminate(); await f.gateway.close(); }
+});
 test("existing per-socket flood and per-IP connection guards reject excess; shutdown closes sockets", async () => {
   const f = fixture();
   const { port } = await f.gateway.listen();

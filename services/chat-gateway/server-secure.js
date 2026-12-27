@@ -355,13 +355,19 @@ export function createChatGateway(options = {}) {
         const verified = await verifyAccount(frame.token);
         // Read-only setup probes never create a device lease or mutate chat data.
         if (frame.diagnostic === true) {
+          if (frame.diagnosticPing === true) {
+            socket.diagnosticIdentity = verified.userId;
+            socket.accessToken = frame.token;
+            clearTimeout(socket.authTimeout);
+            socket.expiryTimer = setTimeout(() => socket.close(1000, "Diagnostic timeout"), 10000);
+          }
           sendFrame(socket, {
             type: "diagnostic_authenticated",
             userId: verified.userId,
             protocol: 3,
           });
           log("diagnostic_authenticated");
-          socket.close(1000, "Diagnostic complete");
+          if (frame.diagnosticPing !== true) socket.close(1000, "Diagnostic complete");
           return;
         }
         const payload = { sub: verified.userId };
@@ -879,6 +885,21 @@ export function createChatGateway(options = {}) {
   }
 
   async function handleFrame(socket, frame) {
+    if (socket.diagnosticIdentity) {
+      if (frame.type !== "ping" || typeof frame.nonce !== "string" || !/^[a-zA-Z0-9-]{1,80}$/.test(frame.nonce)) {
+        socket.close(1008, "Diagnostic ping only");
+        return;
+      }
+      try {
+        const verified = await verifyAccount(socket.accessToken);
+        if (verified.userId !== socket.diagnosticIdentity) throw new Error("Session changed");
+        sendFrame(socket, { type: "pong", nonce: frame.nonce, serverTime: new Date().toISOString() });
+        socket.close(1000, "Diagnostic complete");
+      } catch {
+        socket.close(1008, "Session expired");
+      }
+      return;
+    }
     if (!socket.actor) return authenticate(socket, frame);
     if (socket.expiresAt * 1000 <= Date.now()) {
       socket.close(1008, "Session expired");
