@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { beforeAll, afterAll, it, expect } from "vitest";
 import originals from "@/lib/seo-studio/skills/builtin.json";
-import { SKILL_SAFEGUARDS, SKILL_SAFEGUARDS_VERSION } from "@/lib/seo-studio/skills";
+import { SKILL_SAFEGUARDS, SKILL_SAFEGUARDS_VERSION, skillSchema } from "@/lib/seo-studio/skills";
 let db: PGlite;
 let foundationBefore: unknown;
 async function foundationSnapshot() {
@@ -198,6 +198,62 @@ it("admin saves new revisions and cannot replace original source checksum", asyn
     as("select seo_studio_skill_save($1::jsonb) value", [JSON.stringify(input)]),
   ).rejects.toThrow("skill_version_conflict");
 });
+const invalidContracts: [string, unknown][] = [
+  ["numeric element", [123]],
+  ["object element", [{ a: 1 }]],
+  ["boolean element", [true]],
+  ["null element", [null]],
+  ["array element", [["Nested"]]],
+  ["mixed elements", ["Valid", 123]],
+  ["empty array", []],
+  ["empty string", [""]],
+  ["blank string", [" \t\n\u00a0\ufeff"]],
+  ["duplicate strings", ["Same", "Same"]],
+  ["trimmed duplicates", ["Same", "\tSame\n"]],
+  ["missing array", undefined],
+  ["null array", null],
+  ["object instead of array", { a: "Heading" }],
+  ["string instead of array", "Heading"],
+];
+for (const field of ["sections", "criteria"] as const) {
+  const maxItems = field === "sections" ? 20 : 10;
+  const maxLength = field === "sections" ? 160 : 240;
+  it.each([
+    ...invalidContracts,
+    ["too many items", Array.from({ length: maxItems + 1 }, (_, i) => `Item ${i}`)],
+    ["oversized string", ["x".repeat(maxLength + 1)]],
+    ["oversized Unicode string", ["😀".repeat(maxLength) + "x"]],
+  ] as [string, unknown][])(`rejects ${field}: %s without appending history`, async (_, value) => {
+    const input = await revision({ [field]: value });
+    expect(skillSchema.safeParse(input).success).toBe(false);
+    const before = await db.query("select count(*) total from seo_studio_skill_versions");
+    const error = Array.isArray(value) && value.every((x) => typeof x === "string") &&
+      new Set(value.map((x) => x.trim())).size !== value.length
+      ? "skill_contract_duplicates" : "skill_contract_invalid";
+    await expect(as("select seo_studio_skill_save($1::jsonb) value", [JSON.stringify(input)]))
+      .rejects.toThrow(error);
+    expect((await db.query("select count(*) total from seo_studio_skill_versions")).rows)
+      .toEqual(before.rows);
+  });
+  it.each([
+    ["valid strings", ["Heading", "Evidence"]],
+    ["trimmed strings", ["\t Heading\n", "\u00a0Evidence\ufeff"]],
+    ["maximum item count", Array.from({ length: maxItems }, (_, i) => `Item ${i}`)],
+    ["maximum length", ["x".repeat(maxLength)]],
+    ["maximum Unicode length", ["😀".repeat(maxLength)]],
+  ] as [string, string[]][])(`accepts ${field}: %s with schema-normalized values`, async (_, value) => {
+    const input = await revision({ [field]: value });
+    const expected = skillSchema.parse(input);
+    const result = await as("select seo_studio_skill_save($1::jsonb) value", [JSON.stringify(input)]);
+    expect(result.rows[0]?.value["version"]).toBe(Number(input.version) + 1);
+    const saved = await db.query<{ contract: unknown; original_sha256: string }>(
+      `select ${field} contract,original_sha256 from seo_studio_skill_versions where slug=$1 and version=$2`,
+      [input.slug, Number(input.version) + 1],
+    );
+    expect(saved.rows[0]?.contract).toEqual(expected[field]);
+    expect(saved.rows[0]?.original_sha256).toBe(originals[0]?.original_sha256);
+  });
+}
 it("immutable revisions reject even owner updates and deletes", async () => {
   await expect(db.exec("update seo_studio_skill_versions set enabled=false")).rejects.toThrow(
     "skill_history_immutable",

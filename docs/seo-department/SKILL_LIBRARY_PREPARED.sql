@@ -49,7 +49,9 @@ BEGIN PERFORM public.seo_private_require_admin(); IF _page IS NULL OR _page NOT 
  'skills',(SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.slug),'[]') FROM (SELECT DISTINCT ON(slug) * FROM public.seo_studio_skill_versions ORDER BY slug,version DESC) s),
  'history',(SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.slug,s.version DESC),'[]') FROM (SELECT *,row_number() OVER(PARTITION BY slug ORDER BY version DESC) rn FROM public.seo_studio_skill_versions) s WHERE rn>_page*10 AND rn<=(_page+1)*10));END$$;
 CREATE OR REPLACE FUNCTION seo_skill_private.save(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public,pg_temp AS $$
-DECLARE prior public.seo_studio_skill_versions; a integer[];
+DECLARE prior public.seo_studio_skill_versions; a integer[]; sections jsonb; criteria jsonb;
+ -- ECMAScript String.trim whitespace, matching skillSchema's trimmed strings.
+ trim_chars text := U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF';
 BEGIN PERFORM public.seo_private_require_admin(); IF _data IS NULL OR jsonb_typeof(_data)<>'object' OR octet_length(_data::text)>180000 THEN RAISE EXCEPTION 'skill_invalid_input'; END IF; PERFORM pg_advisory_xact_lock(918273,1);
  SELECT * INTO prior FROM public.seo_studio_skill_versions WHERE slug=_data->>'slug' ORDER BY version DESC LIMIT 1;
  IF NOT FOUND THEN RAISE EXCEPTION 'skill_missing';END IF;
@@ -59,10 +61,17 @@ BEGIN PERFORM public.seo_private_require_admin(); IF _data IS NULL OR jsonb_type
  SELECT array_agg(v::integer ORDER BY v::integer) INTO a FROM jsonb_array_elements_text(_data->'agents') v;
  IF a IS NULL OR cardinality(a)>7 OR NOT 1=ANY(a) OR EXISTS(SELECT 1 FROM unnest(a) x WHERE x NOT BETWEEN 1 AND 7) OR cardinality(a)<>(SELECT count(DISTINCT x) FROM unnest(a) x) THEN RAISE EXCEPTION 'skill_agents_invalid'; END IF;
  IF jsonb_typeof(_data->'sections') IS DISTINCT FROM 'array' OR jsonb_typeof(_data->'criteria') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'skill_contract_invalid'; END IF;
- IF jsonb_array_length(_data->'sections') NOT BETWEEN 1 AND 20 OR jsonb_array_length(_data->'criteria') NOT BETWEEN 1 AND 10 OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(_data->'sections') x WHERE length(btrim(x)) NOT BETWEEN 1 AND 160) OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(_data->'criteria') x WHERE length(btrim(x)) NOT BETWEEN 1 AND 240) THEN RAISE EXCEPTION 'skill_contract_invalid';END IF;
- IF (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(_data->'sections') x)<>jsonb_array_length(_data->'sections') OR (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(_data->'criteria') x)<>jsonb_array_length(_data->'criteria') THEN RAISE EXCEPTION 'skill_contract_duplicates';END IF;
+ IF jsonb_array_length(_data->'sections') NOT BETWEEN 1 AND 20 OR jsonb_array_length(_data->'criteria') NOT BETWEEN 1 AND 10
+ OR EXISTS(SELECT 1 FROM jsonb_array_elements(_data->'sections') x WHERE jsonb_typeof(x) IS DISTINCT FROM 'string')
+ OR EXISTS(SELECT 1 FROM jsonb_array_elements(_data->'criteria') x WHERE jsonb_typeof(x) IS DISTINCT FROM 'string') THEN RAISE EXCEPTION 'skill_contract_invalid'; END IF;
+ SELECT jsonb_agg(btrim(value #>> '{}',trim_chars) ORDER BY ordinality) INTO sections FROM jsonb_array_elements(_data->'sections') WITH ORDINALITY;
+ SELECT jsonb_agg(btrim(value #>> '{}',trim_chars) ORDER BY ordinality) INTO criteria FROM jsonb_array_elements(_data->'criteria') WITH ORDINALITY;
+ -- Installed Zod 4 string limits count Unicode code points, as PostgreSQL does.
+ IF EXISTS(SELECT 1 FROM jsonb_array_elements_text(sections) x WHERE length(x) NOT BETWEEN 1 AND 160)
+ OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(criteria) x WHERE length(x) NOT BETWEEN 1 AND 240) THEN RAISE EXCEPTION 'skill_contract_invalid'; END IF;
+ IF (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(sections) x)<>jsonb_array_length(sections) OR (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(criteria) x)<>jsonb_array_length(criteria) THEN RAISE EXCEPTION 'skill_contract_duplicates';END IF;
  INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by)
- VALUES(prior.slug,prior.version+1,btrim(_data->>'name'),(_data->>'enabled')::boolean,a,_data->>'instructions',prior.original_sha256,_data->'sections',_data->'criteria',btrim(_data->>'reason'),auth.uid());
+ VALUES(prior.slug,prior.version+1,btrim(_data->>'name'),(_data->>'enabled')::boolean,a,_data->>'instructions',prior.original_sha256,sections,criteria,btrim(_data->>'reason'),auth.uid());
  RETURN jsonb_build_object('saved',true,'version',prior.version+1);END$$;
 CREATE OR REPLACE FUNCTION seo_skill_private.begin_run(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public,pg_temp AS $$
 DECLARE s jsonb;r jsonb; a integer;

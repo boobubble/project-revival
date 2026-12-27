@@ -3,6 +3,21 @@
 ## Status
 Prepared only, based on application commit `bb3861c`. No connected-database write, installation, AI request, publication, secret change or deployment occurred. The corrected SQL was executed only in disposable in-memory PGlite databases.
 
+## Final input-validation correction (reviewed baseline `1f83fc2`)
+The prepared save helper now requires every `sections` and `criteria` element to have JSON type `string` before any text conversion. Numeric, object, boolean, nested-array and null elements are rejected with `skill_contract_invalid`; failed saves append no revision.
+
+The helper matches the existing `skillSchema` string-array contract: sections contain 1–20 headings of 1–160 characters, criteria contain 1–10 entries of 1–240 characters, strings are trimmed with ECMAScript whitespace before checking lengths/duplicates and the normalized arrays are stored in their original order. The installed Zod 4 implementation counts Unicode code points for string limits, matching PostgreSQL `length`; Unicode boundary regressions cover this explicitly. Duplicate normalized entries still raise `skill_contract_duplicates`.
+
+Existing version checks, original checksum preservation, immutable history, administrator boundaries, execution/CMS gates and rollback SQL are unchanged. All seven seeded instruction texts and SHA-256 checksums remain byte-for-byte unchanged from `1f83fc2`.
+
+Focused command: the same six-file command listed below, with `--maxWorkers=2`.
+
+Current result: **6 files / 169 tests passed**, including **65 installer/authorization/rollback tests** and **46 new string-array contract cases**. For both fields, regressions cover valid and normalized strings, maximum counts/lengths, Unicode boundaries, `[123]`, `[{"a":1}]`, `[true]`, `[null]`, nested/mixed arrays, absent/null/non-array inputs, empty/blank strings, duplicates and oversized values. Rejected saves are checked for unchanged revision counts; accepted saves are compared with `skillSchema.parse` output and preserved original checksums.
+
+The first focused run exposed a test assumption that Zod counted UTF-16 units. Inspection of the installed library confirmed Unicode code-point limits; SQL and boundary fixtures were aligned with that actual contract, without changing application validation or weakening its limits. The final focused run passed all 169 tests.
+
+No SQL was sent to the connected database and no standalone installer or rollback was executed there. The existing test harness executes these scripts only inside disposable in-memory PGlite databases; this does not establish hosted administrator or AI acceptance. Connected installation still requires separate authorization.
+
 ## Files
 - Corrected repeatable installer: `docs/seo-department/SKILL_LIBRARY_PREPARED.sql`.
 - Non-destructive rollback: `docs/seo-department/SKILL_LIBRARY_ROLLBACK_PREPARED.sql`.
