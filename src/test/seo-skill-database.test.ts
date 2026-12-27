@@ -32,7 +32,7 @@ it("imports seven skills and denies non-admin access", async () => {
 });
 it("denies anonymous calls and browser writes", async () => {
   const r = await db.query<{ allowed: boolean }>(
-    "select has_function_privilege('anon','seo_studio_skill_snapshot()','EXECUTE') allowed",
+    "select has_function_privilege('anon','seo_studio_skill_snapshot(integer)','EXECUTE') allowed",
   );
   expect(r.rows[0]?.allowed).toBe(false);
   const w = await db.query<{ allowed: boolean }>(
@@ -69,4 +69,34 @@ it("disabled assignment cannot start a run", async () => {
     ]),
   ).rejects.toThrow("assigned_skill_disabled");
   expect((await db.query("select * from seo_studio_runs where id=$1", [run])).rows).toHaveLength(0);
+});
+it("restores earlier content as a new revision without overwriting history", async () => {
+  const s = originals[0];
+  if (!s) throw new Error();
+  await role("select seo_studio_skill_save($1)", [
+    JSON.stringify({ ...s, version: 2, reason: "Restore v1" }),
+  ]);
+  const r = await db.query<{ version: number; enabled: boolean }>(
+    "select version,enabled from seo_studio_skill_versions where slug=$1 order by version",
+    [s.slug],
+  );
+  expect(r.rows).toEqual([
+    { version: 1, enabled: true },
+    { version: 2, enabled: false },
+    { version: 3, enabled: true },
+  ]);
+});
+it("validates duplicate headings at the database boundary", async () => {
+  const s = originals[0];
+  if (!s) throw new Error();
+  await expect(
+    role("select seo_studio_skill_save($1)", [
+      JSON.stringify({ ...s, version: 3, sections: ["Repeated", "Repeated"], reason: "Invalid" }),
+    ]),
+  ).rejects.toThrow("skill_contract_duplicates");
+});
+it("paginates preserved history without losing current revisions", async () => {
+  const r = await role("select seo_studio_skill_snapshot(1) s");
+  expect((r.rows[0] as { s: { skills: unknown[]; history: unknown[] } }).s.skills).toHaveLength(7);
+  expect((r.rows[0] as { s: { history: unknown[] } }).s.history).toHaveLength(0);
 });

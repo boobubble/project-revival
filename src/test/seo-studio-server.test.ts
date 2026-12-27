@@ -17,7 +17,7 @@ vi.mock("@lovable.dev/ai-gateway", () => ({
 }));
 import originals from "@/lib/seo-studio/skills/builtin.json";
 import { assignedSkills, skillSchema } from "@/lib/seo-studio/skills";
-import { skillOutput } from "./seo-skill-library.test";
+import { skillOutput } from "./fixtures/seo-skill-output";
 import { executeStudioRun, studioCommand, studioSnapshot } from "@/lib/seo-studio/studio.server";
 const client = {} as SeoClient;
 const input = {
@@ -281,3 +281,47 @@ it.each([1, 2, 3, 4, 5, 6, 7])(
     );
   },
 );
+it("records the exact missing-credential cause without replay or output", async () => {
+  const { GatewayError } = await import("@lovable.dev/ai-gateway");
+  const error = Object.assign(
+    new (class extends GatewayError {
+      readonly code = "configuration_error" as const;
+      readonly name = "ConfigurationError";
+    })("LOVABLE_API_KEY is missing from the server environment."),
+    { code: "configuration_error", outcome: "not_started" },
+  );
+  mocks.stream.mockRejectedValue(error);
+  await expect(executeStudioRun(client, input)).rejects.toThrow("configuration prevented");
+  expect(mocks.stream).toHaveBeenCalledTimes(1);
+  expect(mocks.rpc).toHaveBeenLastCalledWith(
+    mocks.service,
+    "seo_studio_finish_run",
+    expect.objectContaining({
+      _status: "failed",
+      _output: expect.objectContaining({
+        diagnostic: expect.objectContaining({ configurationCause: "missing_server_credential" }),
+        research: expect.objectContaining({ searchCalls: 0 }),
+      }),
+    }),
+    expect.anything(),
+  );
+});
+it("fails before inference when frozen skills are missing", async () => {
+  mocks.rpc.mockResolvedValue({ ...run, inputs: JSON.stringify({ skills: originals.slice(1) }) });
+  await expect(executeStudioRun(client, input)).rejects.toThrow("Inputs are saved");
+  expect(mocks.stream).not.toHaveBeenCalled();
+});
+it("does not duplicate full skill text in task data", async () => {
+  mocks.stream.mockResolvedValue(
+    (async function* () {
+      yield { type: "response.output_text.delta", delta: JSON.stringify(skillOutput(2)) };
+      yield { type: "response.completed", response: { status: "completed" } };
+    })(),
+  );
+  await executeStudioRun(client, input);
+  const payload = mocks.stream.mock.calls[0]?.[0];
+  for (const s of assignedSkills(skillSchema.array().parse(originals), 2)) {
+    expect(payload.instructions).toContain(s.instructions);
+    expect(payload.input[0].content).not.toContain(JSON.stringify(s.instructions));
+  }
+});

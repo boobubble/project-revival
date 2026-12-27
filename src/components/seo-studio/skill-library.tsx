@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { downloadStudio } from "@/lib/seo-studio/export";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -12,15 +13,21 @@ export function SkillLibrary({ identity }: { identity: string }) {
   const load = useServerFn(getSkillLibrary),
     save = useServerFn(saveSkillLibrary),
     qc = useQueryClient();
-  const key = ["seo-skills", identity];
-  const query = useQuery({ queryKey: key, queryFn: () => load(), retry: false });
+  const [historyPage, setHistoryPage] = useState(0);
+  const key = ["seo-skills", identity, historyPage];
+  const query = useQuery({
+    queryKey: key,
+    queryFn: () => load({ data: { page: historyPage } }),
+    retry: false,
+  });
   const [message, setMessage] = useState("");
+  const [restoreReason, setRestoreReason] = useState("");
   const mutation = useMutation({
     mutationFn: (data: Parameters<typeof skillSaveInput.parse>[0]) =>
       save({ data: skillSaveInput.parse(data) }),
     onSuccess: async () => {
       setMessage("Skill revision saved. Existing runs and approvals are unchanged.");
-      await qc.invalidateQueries({ queryKey: key });
+      await qc.invalidateQueries({ queryKey: ["seo-skills", identity] });
     },
     onError: (e) => setMessage(e.message),
   });
@@ -56,9 +63,38 @@ export function SkillLibrary({ identity }: { identity: string }) {
         ))}
       </div>
       <h3 className="font-semibold">Skill version history</h3>
+      <Input
+        aria-label="Skill restore reason"
+        value={restoreReason}
+        onChange={(e) => setRestoreReason(e.target.value)}
+        placeholder="Reason for restoring an earlier version"
+        maxLength={2000}
+      />
       <p className="text-xs text-muted-foreground">
-        Latest ten versions per skill. Original instructions are preserved separately.
+        Ten versions per skill on each page. All saved revisions remain immutable; restoration
+        creates a new version.
       </p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          className="h-auto min-h-9 max-w-full whitespace-normal"
+          variant="outline"
+          disabled={historyPage === 0}
+          onClick={() => setHistoryPage((p) => p - 1)}
+        >
+          Previous skill history
+        </Button>
+        <span>Page {historyPage + 1}</span>
+        <Button
+          className="h-auto min-h-9 max-w-full whitespace-normal"
+          variant="outline"
+          disabled={
+            query.data.history.length === 0 || !query.data.installed || historyPage >= 10000
+          }
+          onClick={() => setHistoryPage((p) => p + 1)}
+        >
+          Next skill history
+        </Button>
+      </div>
       {query.data.history.map((s) => (
         <details key={`${s.slug}:${s.version}`} className="rounded-lg border p-3">
           <summary>
@@ -66,6 +102,27 @@ export function SkillLibrary({ identity }: { identity: string }) {
           </summary>
           <p>{s.reason}</p>
           <pre className="whitespace-pre-wrap break-words text-xs">{s.instructions}</pre>
+          <Button
+            className="h-auto min-h-9 max-w-full whitespace-normal"
+            variant="outline"
+            disabled={
+              !query.data.installed ||
+              mutation.isPending ||
+              !restoreReason.trim() ||
+              query.data.skills.find((current) => current.slug === s.slug)?.version === s.version
+            }
+            onClick={() => {
+              const current = query.data.skills.find((current) => current.slug === s.slug);
+              if (!current) return;
+              mutation.mutate({
+                ...s,
+                version: current.version,
+                reason: `Restore v${s.version}: ${restoreReason}`,
+              });
+            }}
+          >
+            Restore {s.name} v{s.version}
+          </Button>
         </details>
       ))}
     </section>
@@ -98,6 +155,18 @@ function SkillEditor({
       <p className="text-xs text-muted-foreground">
         {skill.slug} · {skill.enabled ? "Enabled" : "Disabled"}
       </p>
+      <p className="text-xs text-muted-foreground">
+        Last updated: {skill.updated_at ?? "Original uploaded version; not installed"}
+      </p>
+      <Button
+        className="h-auto min-h-9 max-w-full whitespace-normal"
+        variant="outline"
+        onClick={() => {
+          downloadStudio(skill.instructions, `${skill.slug}-v${skill.version}.md`);
+        }}
+      >
+        Export {skill.name} instructions
+      </Button>
       <p className="text-xs">
         Assigned:{" "}
         {AGENTS.filter((a) => skill.agents.includes(a.id))
@@ -121,7 +190,7 @@ function SkillEditor({
             />
             Enable {skill.name}
           </label>
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className="text-sm">Agent assignments</legend>
             {AGENTS.map((a) => (
               <label key={a.id} className="flex items-center gap-2 text-xs">
@@ -165,6 +234,7 @@ function SkillEditor({
           />
           {error && <p role="alert">{error}</p>}
           <Button
+            className="h-auto min-h-9 max-w-full whitespace-normal"
             disabled={disabled || !reason.trim()}
             onClick={() => {
               const parsed = skillSaveInput.safeParse({

@@ -15,10 +15,10 @@ ALTER TABLE public.seo_studio_skill_versions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY skill_admin_read ON public.seo_studio_skill_versions FOR SELECT TO authenticated USING(public.current_user_has_role('admin'));
 CREATE FUNCTION seo_skill_private.immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$BEGIN RAISE EXCEPTION 'skill_history_immutable'; END$$;
 CREATE TRIGGER skill_immutable BEFORE UPDATE OR DELETE ON public.seo_studio_skill_versions FOR EACH ROW EXECUTE FUNCTION seo_skill_private.immutable();
-CREATE FUNCTION seo_skill_private.snapshot() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
-BEGIN PERFORM public.seo_private_require_admin(); RETURN jsonb_build_object(
+CREATE FUNCTION seo_skill_private.snapshot(_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+BEGIN PERFORM public.seo_private_require_admin(); IF _page IS NULL OR _page NOT BETWEEN 0 AND 10000 THEN RAISE EXCEPTION 'skill_page_invalid';END IF; RETURN jsonb_build_object(
  'skills',(SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.slug),'[]') FROM (SELECT DISTINCT ON(slug) * FROM public.seo_studio_skill_versions ORDER BY slug,version DESC) s),
- 'history',(SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.slug,s.version DESC),'[]') FROM (SELECT *,row_number() OVER(PARTITION BY slug ORDER BY version DESC) rn FROM public.seo_studio_skill_versions) s WHERE rn<=10));END$$;
+ 'history',(SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.slug,s.version DESC),'[]') FROM (SELECT *,row_number() OVER(PARTITION BY slug ORDER BY version DESC) rn FROM public.seo_studio_skill_versions) s WHERE rn>_page*10 AND rn<=(_page+1)*10));END$$;
 CREATE FUNCTION seo_skill_private.save(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
 DECLARE prior public.seo_studio_skill_versions; a integer[];
 BEGIN PERFORM public.seo_private_require_admin(); PERFORM pg_advisory_xact_lock(918273,1);
@@ -30,6 +30,7 @@ BEGIN PERFORM public.seo_private_require_admin(); PERFORM pg_advisory_xact_lock(
  IF a IS NULL OR cardinality(a)>7 OR NOT 1=ANY(a) OR EXISTS(SELECT 1 FROM unnest(a) x WHERE x NOT BETWEEN 1 AND 7) OR cardinality(a)<>(SELECT count(DISTINCT x) FROM unnest(a) x) THEN RAISE EXCEPTION 'skill_agents_invalid'; END IF;
  IF jsonb_typeof(_data->'sections') IS DISTINCT FROM 'array' OR jsonb_typeof(_data->'criteria') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'skill_contract_invalid'; END IF;
  IF jsonb_array_length(_data->'sections') NOT BETWEEN 1 AND 20 OR jsonb_array_length(_data->'criteria') NOT BETWEEN 1 AND 10 OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(_data->'sections') x WHERE length(btrim(x)) NOT BETWEEN 1 AND 160) OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(_data->'criteria') x WHERE length(btrim(x)) NOT BETWEEN 1 AND 240) THEN RAISE EXCEPTION 'skill_contract_invalid';END IF;
+ IF (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(_data->'sections') x)<>jsonb_array_length(_data->'sections') OR (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(_data->'criteria') x)<>jsonb_array_length(_data->'criteria') THEN RAISE EXCEPTION 'skill_contract_duplicates';END IF;
  INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by)
  VALUES(prior.slug,prior.version+1,btrim(_data->>'name'),(_data->>'enabled')::boolean,a,btrim(_data->>'instructions'),prior.original_sha256,_data->'sections',_data->'criteria',btrim(_data->>'reason'),auth.uid());
  RETURN jsonb_build_object('saved',true,'version',prior.version+1);END$$;
@@ -44,14 +45,14 @@ BEGIN PERFORM public.seo_private_require_admin(); PERFORM pg_advisory_xact_lock(
  r:=public.seo_studio_command('begin_run',_data);
  UPDATE public.seo_studio_runs SET inputs=inputs || jsonb_build_object('skills',s) WHERE id=(r->>'id')::uuid RETURNING to_jsonb(seo_studio_runs.*) INTO r;
  RETURN r;END$$;
-CREATE FUNCTION public.seo_studio_skill_snapshot() RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.snapshot();END$$;
+CREATE FUNCTION public.seo_studio_skill_snapshot(_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.snapshot(_page);END$$;
 CREATE FUNCTION public.seo_studio_skill_save(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.save(_data);END$$;
 CREATE FUNCTION public.seo_studio_begin_skill_run(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.begin_run(_data);END$$;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA seo_skill_private FROM PUBLIC,anon,authenticated;
 GRANT USAGE ON SCHEMA seo_skill_private TO authenticated;
-GRANT EXECUTE ON FUNCTION seo_skill_private.snapshot(),seo_skill_private.save(jsonb),seo_skill_private.begin_run(jsonb) TO authenticated;
-REVOKE ALL ON FUNCTION public.seo_studio_skill_snapshot(),public.seo_studio_skill_save(jsonb),public.seo_studio_begin_skill_run(jsonb) FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.seo_studio_skill_snapshot(),public.seo_studio_skill_save(jsonb),public.seo_studio_begin_skill_run(jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION seo_skill_private.snapshot(integer),seo_skill_private.save(jsonb),seo_skill_private.begin_run(jsonb) TO authenticated;
+REVOKE ALL ON FUNCTION public.seo_studio_skill_snapshot(integer),public.seo_studio_skill_save(jsonb),public.seo_studio_begin_skill_run(jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.seo_studio_skill_snapshot(integer),public.seo_studio_skill_save(jsonb),public.seo_studio_begin_skill_run(jsonb) TO authenticated;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-seo-aeo',1,'SEO & AEO',true,ARRAY[1,2,3,4,5,6,7],'---
 name: yaarzo-seo-aeo
 description: Plan, audit and improve Yaarzo''s technical SEO, programmatic SEO, entity visibility and AI-answer discoverability.

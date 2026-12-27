@@ -12,28 +12,7 @@ import {
 } from "@/lib/seo-studio/skills";
 import { createHash } from "node:crypto";
 const skills = skillSchema.array().parse(originals);
-export function skillOutput(agent: number) {
-  const assigned = assignedSkills(skills, agent);
-  return {
-    deliverable: "Complete isolated deliverable; no measured claims",
-    evidence: [],
-    recommendations: [],
-    blockers: [],
-    skill_results: assigned.map((s) => ({
-      slug: s.slug,
-      version: s.version,
-      sections: s.sections.map((heading) => ({
-        heading,
-        content: "Unavailable: requires independently collected evidence.",
-      })),
-      checks: s.criteria.map((criterion) => ({
-        criterion,
-        status: "blocked",
-        evidence: "Independent acceptance not yet available.",
-      })),
-    })),
-  };
-}
+import { skillOutput } from "./fixtures/seo-skill-output";
 describe("Seven-skill integration rules", () => {
   it("preserves every original byte and checksum", () => {
     expect(skills).toHaveLength(7);
@@ -65,7 +44,7 @@ describe("Seven-skill integration rules", () => {
         skills.map((s) => ({ ...s, enabled: s.slug !== "yaarzo-code-review" })),
         2,
       ),
-    ).toHaveLength(4);
+    ).toEqual(skills.filter((s) => s.agents.includes(2)));
   });
   it("protects Director and rejects duplicate mappings", () => {
     expect(skillSaveInput.safeParse({ ...skills[0], agents: [2], reason: "Reason" }).success).toBe(

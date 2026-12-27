@@ -36,7 +36,7 @@ export function StudioConnection({ identity }: { identity: string }) {
         </div>
       )}
       <Button
-        className="mt-4"
+        className="mt-4 h-auto min-h-9 max-w-full whitespace-normal"
         variant="outline"
         disabled={query.isFetching}
         onClick={() => query.refetch()}

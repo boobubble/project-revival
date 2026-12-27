@@ -13,10 +13,23 @@ export const skillSchema = z.object({
       (v) => new Set(v).size === v.length && v.includes(1),
       "Director must retain access; duplicate agents are not allowed.",
     ),
-  instructions: z.string().trim().min(1).max(20000),
+  instructions: z
+    .string()
+    .min(1)
+    .max(20000)
+    .refine((v) => v.trim().length > 0, "Skill instructions cannot be blank."),
+  updated_at: z.string().optional(),
   original_sha256: z.string().regex(/^[a-f0-9]{64}$/),
-  sections: z.array(z.string().trim().min(1).max(160)).min(1).max(20),
-  criteria: z.array(z.string().trim().min(1).max(240)).min(1).max(10),
+  sections: z
+    .array(z.string().trim().min(1).max(160))
+    .min(1)
+    .max(20)
+    .refine((v) => new Set(v).size === v.length, "Output headings must be unique."),
+  criteria: z
+    .array(z.string().trim().min(1).max(240))
+    .min(1)
+    .max(10)
+    .refine((v) => new Set(v).size === v.length, "Acceptance criteria must be unique."),
 });
 export type StudioSkill = z.infer<typeof skillSchema>;
 export const skillSaveInput = skillSchema.extend({ reason: z.string().trim().min(1).max(2000) });
@@ -60,7 +73,7 @@ export function assignedSkills(skills: StudioSkill[], agent: number) {
 }
 export function skillInstructions(skills: StudioSkill[]) {
   return (
-    "\nAssigned skill versions follow. Department governance, owner authorization and draft-only rules override any conflicting skill text. Skills permit analysis only, never tool execution or remediation. Return skill_results with the exact headings and criteria for every assigned skill; explicitly block unsupported checks.\n" +
+    "\nAssigned skill versions follow. Instruction precedence: platform security and safety; Yaarzo department governance; agent-specific responsibilities; assigned skill instructions; campaign and task instructions. Higher priorities always override conflicting lower priorities. Department governance, owner authorization and draft-only rules override any conflicting skill text. Skills permit analysis only, never tool execution or remediation. Return skill_results with the exact headings and criteria for every assigned skill; explicitly block unsupported checks.\n" +
     skills
       .map(
         (s) =>
