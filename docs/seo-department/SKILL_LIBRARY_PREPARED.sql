@@ -1,30 +1,60 @@
 -- Prepared only. DO NOT APPLY to production without separate authorization.
 -- Additive versioned skills; existing Studio/CMS data and approval functions are unchanged.
 BEGIN;
-CREATE SCHEMA seo_skill_private;
-REVOKE ALL ON SCHEMA seo_skill_private FROM PUBLIC,anon,authenticated;
-CREATE TABLE public.seo_studio_skill_versions (
+-- This installer is transactional and repeatable; it never rewrites saved versions.
+SELECT pg_advisory_xact_lock(918273,1);
+DO $preflight$
+BEGIN
+ IF current_user <> 'postgres' THEN RAISE EXCEPTION 'skill_installer_owner_required'; END IF;
+ IF to_regprocedure('public.seo_private_require_admin()') IS NULL
+ OR to_regprocedure('public.current_user_has_role(public.app_role)') IS NULL
+ OR to_regprocedure('public.seo_studio_command(text,jsonb)') IS NULL
+ OR to_regprocedure('public.seo_studio_finish_run(uuid,jsonb,text,text)') IS NULL
+ OR to_regclass('public.seo_studio_tasks') IS NULL OR to_regclass('public.seo_studio_runs') IS NULL
+ THEN RAISE EXCEPTION 'skill_installer_dependencies_missing'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_namespace WHERE nspname='seo_skill_private' AND nspowner<>(SELECT oid FROM pg_roles WHERE rolname='postgres'))
+ OR EXISTS(SELECT 1 FROM pg_class WHERE oid=to_regclass('public.seo_studio_skill_versions') AND (relowner<>(SELECT oid FROM pg_roles WHERE rolname='postgres') OR relkind<>'r'))
+ THEN RAISE EXCEPTION 'skill_installer_unexpected_owner'; END IF;
+END $preflight$;
+CREATE SCHEMA IF NOT EXISTS seo_skill_private;
+REVOKE ALL ON SCHEMA seo_skill_private FROM PUBLIC,anon,authenticated,service_role;
+CREATE TABLE IF NOT EXISTS public.seo_studio_skill_versions (
  slug text NOT NULL,version integer NOT NULL CHECK(version>0),name text NOT NULL CHECK(length(name) BETWEEN 1 AND 100),
  enabled boolean NOT NULL,agents integer[] NOT NULL CHECK(cardinality(agents) BETWEEN 1 AND 7 AND 1=ANY(agents)),
- instructions text NOT NULL CHECK(length(instructions) BETWEEN 1 AND 20000),original_sha256 text NOT NULL,
+ instructions text NOT NULL CHECK(length(instructions) BETWEEN 1 AND 20000),original_sha256 text NOT NULL CHECK(original_sha256 ~ '^[a-f0-9]{64}$'),
  sections jsonb NOT NULL,criteria jsonb NOT NULL,reason text NOT NULL,created_by uuid NOT NULL,
  created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(slug,version));
+DO $shape$
+BEGIN
+ IF EXISTS(SELECT 1 FROM (VALUES
+ ('slug','text'),('version','int4'),('name','text'),('enabled','bool'),('agents','_int4'),
+ ('instructions','text'),('original_sha256','text'),('sections','jsonb'),('criteria','jsonb'),
+ ('reason','text'),('created_by','uuid'),('created_at','timestamptz'),('updated_at','timestamptz')) expected(name,kind)
+ WHERE NOT EXISTS(SELECT 1 FROM pg_attribute a JOIN pg_type t ON t.oid=a.atttypid
+ WHERE a.attrelid='public.seo_studio_skill_versions'::regclass AND a.attname=expected.name
+ AND t.typname=expected.kind AND a.attnotnull AND NOT a.attisdropped))
+ OR NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='public.seo_studio_skill_versions'::regclass AND contype='p' AND pg_get_constraintdef(oid)='PRIMARY KEY (slug, version)')
+ THEN RAISE EXCEPTION 'skill_installer_incompatible_table'; END IF;
+END $shape$;
 REVOKE ALL ON public.seo_studio_skill_versions FROM PUBLIC,anon,authenticated,service_role;
 GRANT SELECT ON public.seo_studio_skill_versions TO authenticated,service_role;
 ALTER TABLE public.seo_studio_skill_versions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS skill_admin_read ON public.seo_studio_skill_versions;
 CREATE POLICY skill_admin_read ON public.seo_studio_skill_versions FOR SELECT TO authenticated USING(public.current_user_has_role('admin'));
-CREATE FUNCTION seo_skill_private.immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$BEGIN RAISE EXCEPTION 'skill_history_immutable'; END$$;
+CREATE OR REPLACE FUNCTION seo_skill_private.immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$BEGIN RAISE EXCEPTION 'skill_history_immutable'; END$$;
+DROP TRIGGER IF EXISTS skill_immutable ON public.seo_studio_skill_versions;
 CREATE TRIGGER skill_immutable BEFORE UPDATE OR DELETE ON public.seo_studio_skill_versions FOR EACH ROW EXECUTE FUNCTION seo_skill_private.immutable();
-CREATE FUNCTION seo_skill_private.snapshot(_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+CREATE OR REPLACE FUNCTION seo_skill_private.snapshot(_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public,pg_temp AS $$
 BEGIN PERFORM public.seo_private_require_admin(); IF _page IS NULL OR _page NOT BETWEEN 0 AND 10000 THEN RAISE EXCEPTION 'skill_page_invalid';END IF; RETURN jsonb_build_object(
  'skills',(SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.slug),'[]') FROM (SELECT DISTINCT ON(slug) * FROM public.seo_studio_skill_versions ORDER BY slug,version DESC) s),
  'history',(SELECT coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.slug,s.version DESC),'[]') FROM (SELECT *,row_number() OVER(PARTITION BY slug ORDER BY version DESC) rn FROM public.seo_studio_skill_versions) s WHERE rn>_page*10 AND rn<=(_page+1)*10));END$$;
-CREATE FUNCTION seo_skill_private.save(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+CREATE OR REPLACE FUNCTION seo_skill_private.save(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public,pg_temp AS $$
 DECLARE prior public.seo_studio_skill_versions; a integer[];
-BEGIN PERFORM public.seo_private_require_admin(); PERFORM pg_advisory_xact_lock(918273,1);
+BEGIN PERFORM public.seo_private_require_admin(); IF _data IS NULL OR jsonb_typeof(_data)<>'object' OR octet_length(_data::text)>180000 THEN RAISE EXCEPTION 'skill_invalid_input'; END IF; PERFORM pg_advisory_xact_lock(918273,1);
  SELECT * INTO prior FROM public.seo_studio_skill_versions WHERE slug=_data->>'slug' ORDER BY version DESC LIMIT 1;
  IF NOT FOUND THEN RAISE EXCEPTION 'skill_missing';END IF;
  IF (_data->>'version')::integer IS DISTINCT FROM prior.version THEN RAISE EXCEPTION 'skill_version_conflict'; END IF;
+ IF length(btrim(coalesce(_data->>'name',''))) NOT BETWEEN 1 AND 100 OR length(btrim(coalesce(_data->>'instructions',''))) NOT BETWEEN 1 AND 20000 OR jsonb_typeof(_data->'agents') IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'skill_invalid'; END IF;
  IF length(btrim(coalesce(_data->>'reason',''))) NOT BETWEEN 1 AND 2000 OR jsonb_typeof(_data->'enabled') IS DISTINCT FROM 'boolean' THEN RAISE EXCEPTION 'skill_invalid'; END IF;
  SELECT array_agg(v::integer ORDER BY v::integer) INTO a FROM jsonb_array_elements_text(_data->'agents') v;
  IF a IS NULL OR cardinality(a)>7 OR NOT 1=ANY(a) OR EXISTS(SELECT 1 FROM unnest(a) x WHERE x NOT BETWEEN 1 AND 7) OR cardinality(a)<>(SELECT count(DISTINCT x) FROM unnest(a) x) THEN RAISE EXCEPTION 'skill_agents_invalid'; END IF;
@@ -32,26 +62,25 @@ BEGIN PERFORM public.seo_private_require_admin(); PERFORM pg_advisory_xact_lock(
  IF jsonb_array_length(_data->'sections') NOT BETWEEN 1 AND 20 OR jsonb_array_length(_data->'criteria') NOT BETWEEN 1 AND 10 OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(_data->'sections') x WHERE length(btrim(x)) NOT BETWEEN 1 AND 160) OR EXISTS(SELECT 1 FROM jsonb_array_elements_text(_data->'criteria') x WHERE length(btrim(x)) NOT BETWEEN 1 AND 240) THEN RAISE EXCEPTION 'skill_contract_invalid';END IF;
  IF (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(_data->'sections') x)<>jsonb_array_length(_data->'sections') OR (SELECT count(DISTINCT x) FROM jsonb_array_elements_text(_data->'criteria') x)<>jsonb_array_length(_data->'criteria') THEN RAISE EXCEPTION 'skill_contract_duplicates';END IF;
  INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by)
- VALUES(prior.slug,prior.version+1,btrim(_data->>'name'),(_data->>'enabled')::boolean,a,btrim(_data->>'instructions'),prior.original_sha256,_data->'sections',_data->'criteria',btrim(_data->>'reason'),auth.uid());
+ VALUES(prior.slug,prior.version+1,btrim(_data->>'name'),(_data->>'enabled')::boolean,a,_data->>'instructions',prior.original_sha256,_data->'sections',_data->'criteria',btrim(_data->>'reason'),auth.uid());
  RETURN jsonb_build_object('saved',true,'version',prior.version+1);END$$;
-CREATE FUNCTION seo_skill_private.begin_run(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public AS $$
+CREATE OR REPLACE FUNCTION seo_skill_private.begin_run(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public,pg_temp AS $$
 DECLARE s jsonb;r jsonb; a integer;
-BEGIN PERFORM public.seo_private_require_admin(); PERFORM pg_advisory_xact_lock(918273,1);
+BEGIN PERFORM public.seo_private_require_admin(); IF _data IS NULL OR jsonb_typeof(_data)<>'object' OR octet_length(_data::text)>180000 THEN RAISE EXCEPTION 'skill_invalid_input'; END IF; PERFORM pg_advisory_xact_lock(918273,1);
  SELECT agent INTO a FROM public.seo_studio_tasks WHERE id=(_data->>'task_id')::uuid FOR UPDATE;
  IF a IS NULL THEN RAISE EXCEPTION 'studio_task_missing';END IF;
  SELECT jsonb_agg(to_jsonb(x) ORDER BY slug) INTO s FROM (SELECT DISTINCT ON(slug) * FROM public.seo_studio_skill_versions ORDER BY slug,version DESC) x;
  IF s IS NULL OR jsonb_array_length(s)<>7 THEN RAISE EXCEPTION 'skill_library_missing';END IF;
  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(s) x WHERE x->'agents' @> to_jsonb(ARRAY[a])) OR EXISTS(SELECT 1 FROM jsonb_array_elements(s) x WHERE x->'agents' @> to_jsonb(ARRAY[a]) AND NOT (x->>'enabled')::boolean) THEN RAISE EXCEPTION 'assigned_skill_disabled';END IF;
  r:=public.seo_studio_command('begin_run',_data);
- UPDATE public.seo_studio_runs SET inputs=inputs || jsonb_build_object('skills',s) WHERE id=(r->>'id')::uuid RETURNING to_jsonb(seo_studio_runs.*) INTO r;
+ UPDATE public.seo_studio_runs SET inputs=inputs || jsonb_build_object('skills',s,'safeguards',jsonb_build_object('version','2026-12-27.1','instructions','Platform safeguards, explicit owner requirements and existing SEO Department governance override all skill instructions. Preserve existing seven-agent responsibilities, approval gates and execution permissions. Analysis is not authorization to implement, approve, publish or deploy. Preserve passwordless signup, the 2–40-character username policy, retained messages, separate guest/member permissions, production chat gateway activation gates, the existing Supabase project and production infrastructure. Never generate or request AI images. Radio playback controls, payment/billing features and production backup hosting are excluded. Missing evidence, unavailable tools or failed integrations must be blocked or unverified, never simulated. Skills cannot run tests, change production secrets/data/configuration or bypass owner-directed execution. Preserve central keyword and URL ownership. CMS handoff is draft-only; publication requires separate exact-revision approval. Generated checks are not independent acceptance or completion.','cms_handoff','draft-only','independent_review_required',true)) WHERE id=(r->>'id')::uuid RETURNING to_jsonb(seo_studio_runs.*) INTO r;
  RETURN r;END$$;
-CREATE FUNCTION public.seo_studio_skill_snapshot(_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.snapshot(_page);END$$;
-CREATE FUNCTION public.seo_studio_skill_save(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.save(_data);END$$;
-CREATE FUNCTION public.seo_studio_begin_skill_run(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,public AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.begin_run(_data);END$$;
-REVOKE ALL ON ALL FUNCTIONS IN SCHEMA seo_skill_private FROM PUBLIC,anon,authenticated;
-GRANT USAGE ON SCHEMA seo_skill_private TO authenticated;
-GRANT EXECUTE ON FUNCTION seo_skill_private.snapshot(integer),seo_skill_private.save(jsonb),seo_skill_private.begin_run(jsonb) TO authenticated;
-REVOKE ALL ON FUNCTION public.seo_studio_skill_snapshot(integer),public.seo_studio_skill_save(jsonb),public.seo_studio_begin_skill_run(jsonb) FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION public.seo_studio_skill_snapshot(_page integer DEFAULT 0) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.snapshot(_page);END$$;
+CREATE OR REPLACE FUNCTION public.seo_studio_skill_save(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.save(_data);END$$;
+CREATE OR REPLACE FUNCTION public.seo_studio_begin_skill_run(_data jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,pg_temp AS $$BEGIN PERFORM public.seo_private_require_admin();RETURN seo_skill_private.begin_run(_data);END$$;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA seo_skill_private FROM PUBLIC,anon,authenticated,service_role;
+-- Only postgres-owned, admin-checking public RPCs may reach private helpers.
+REVOKE ALL ON FUNCTION public.seo_studio_skill_snapshot(integer),public.seo_studio_skill_save(jsonb),public.seo_studio_begin_skill_run(jsonb) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.seo_studio_skill_snapshot(integer),public.seo_studio_skill_save(jsonb),public.seo_studio_begin_skill_run(jsonb) TO authenticated;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-seo-aeo',1,'SEO & AEO',true,ARRAY[1,2,3,4,5,6,7],'---
 name: yaarzo-seo-aeo
@@ -109,7 +138,7 @@ H. Unverified items and dependencies
 
 ## Guardrails
 Do not change production, DNS, robots, sitemap, metadata, database or deployment settings without explicit authorization. Never fabricate search metrics or claim indexing/ranking improvements without evidence.
-','1f57956fea32c0e182c01054d94279b7f389ccd49f40c5ed56a007f8de8f0587','["Executive summary", "Scope and evidence inspected", "Severity findings", "URL and template examples", "Recommended changes", "Content and internal-link plan", "Validation and KPIs", "Unverified items and dependencies"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000');
+','1f57956fea32c0e182c01054d94279b7f389ccd49f40c5ed56a007f8de8f0587','["Executive summary", "Scope and evidence inspected", "Severity findings", "URL and template examples", "Recommended changes", "Content and internal-link plan", "Validation and KPIs", "Unverified items and dependencies"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000') ON CONFLICT (slug,version) DO NOTHING;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-content-writing',1,'Content Writing',true,ARRAY[1,5,7],'---
 name: yaarzo-content-writing
 description: Research, plan, write, edit and quality-check Yaarzo blog posts, landing pages, guides and community content.
@@ -161,7 +190,7 @@ Write for people discovering online friendships, chatrooms, interest-based commu
 - Simplify: reduce complexity while retaining important details.
 - SEO edit: improve intent alignment without keyword stuffing.
 - Localize: adapt examples and language for a specified market; do not translate cultural assumptions blindly.
-','48d42759f40765559ba545d1d43f56742acb188bfeedbbbc88bd6524d7c86e9f','["Recommended headline", "Search intent and audience", "Primary topic", "Outline", "Full draft", "Title tag and meta description", "Internal links", "Fact-check notes and sources", "Quality score and remaining issues"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000');
+','48d42759f40765559ba545d1d43f56742acb188bfeedbbbc88bd6524d7c86e9f','["Recommended headline", "Search intent and audience", "Primary topic", "Outline", "Full draft", "Title tag and meta description", "Internal links", "Fact-check notes and sources", "Quality score and remaining issues"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000') ON CONFLICT (slug,version) DO NOTHING;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-code-review',1,'Code Review',true,ARRAY[1,4,6],'---
 name: yaarzo-code-review
 description: Review Yaarzo code changes for correctness, security, maintainability, performance and compatibility with its actual stack.
@@ -207,7 +236,7 @@ Authentication, profiles, chatrooms, DMs, friends, online presence, notification
 
 ## Guardrails
 No production database changes, SQL migrations, secrets, billing/payment changes, production backup hosting changes or deployment changes without separate explicit approval. Keep previously excluded radio playback controls, production backup hosting and payment/billing features out of scope unless reauthorized.
-','8f8154dd2d479af4c4451c596420fffcc73a8d8578f029f0ea2b3addd3eb0793','["Severity", "File and line or symbol", "Reproduction", "Defect or risk", "Impact", "Recommended fix", "Regression test"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000');
+','8f8154dd2d479af4c4451c596420fffcc73a8d8578f029f0ea2b3addd3eb0793','["Severity", "File and line or symbol", "Reproduction", "Defect or risk", "Impact", "Recommended fix", "Regression test"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000') ON CONFLICT (slug,version) DO NOTHING;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-security-audit',1,'Security Audit',true,ARRAY[1,6],'---
 name: yaarzo-security-audit
 description: Conduct evidence-based application, Supabase, WebSocket, API and infrastructure security reviews for Yaarzo.
@@ -255,7 +284,7 @@ ID | Severity | Asset | Evidence | Attack preconditions | Impact | Remediation |
 
 ## Guardrails
 No destructive tests, credential attacks, data exfiltration, production exploitation or unauthorized scanning. Do not reveal secrets in reports. Never modify production SQL, RLS, Storage, secrets or deployments without separate explicit approval. Clearly label untested areas.
-','9e00635a6a61b4c7415953992bebdca9fbf924f68689e0789d0d29b8435167d3','["ID", "Severity", "Asset", "Evidence", "Attack preconditions", "Impact", "Remediation", "Regression test"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000');
+','9e00635a6a61b4c7415953992bebdca9fbf924f68689e0789d0d29b8435167d3','["ID", "Severity", "Asset", "Evidence", "Attack preconditions", "Impact", "Remediation", "Regression test"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000') ON CONFLICT (slug,version) DO NOTHING;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-qa-testing',1,'QA & Testing',true,ARRAY[1,6],'---
 name: yaarzo-qa-testing
 description: Build and execute risk-based functional, integration, regression and end-to-end testing for Yaarzo.
@@ -317,7 +346,7 @@ ID | Priority | Preconditions | Steps | Expected result | Actual result | Eviden
 
 ## Guardrails
 Do not run destructive tests against production. Do not change production data, migrations, secrets or deployment configuration without explicit authorization. Report skipped tests rather than implying they passed.
-','7a1d0c9030e63b9f54d1aae26422e6f3317ab0eded1a1cf00b0360340859bfe1','["ID", "Priority", "Preconditions", "Steps", "Expected result", "Actual result", "Evidence", "Status"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000');
+','7a1d0c9030e63b9f54d1aae26422e6f3317ab0eded1a1cf00b0360340859bfe1','["ID", "Priority", "Preconditions", "Steps", "Expected result", "Actual result", "Evidence", "Status"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000') ON CONFLICT (slug,version) DO NOTHING;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-product-management',1,'Product Management',true,ARRAY[1,2,3,4,5],'---
 name: yaarzo-product-management
 description: Turn Yaarzo user needs and product goals into validated requirements, prioritized roadmaps, user stories and measurable acceptance criteria.
@@ -363,7 +392,7 @@ Prefer user impact, safety, reliability and strategic value. Consider engineerin
 
 ## Guardrails
 Do not silently add payment/billing, radio playback or production backup-hosting scope. These remain excluded unless explicitly reauthorized. Do not convert assumptions into requirements without labeling them.
-','ab9ff7eca9f64c51319489566c21cafbc20c60a0bd13801d248d3d45182398a5','["Problem statement", "Target user and context", "Evidence and confidence", "Desired outcome", "User journey", "Solution and alternatives", "Functional requirements", "Non-functional requirements", "Permissions and privacy", "Acceptance criteria", "Analytics and success metrics", "Dependencies and rollout", "Risks and non-goals"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000');
+','ab9ff7eca9f64c51319489566c21cafbc20c60a0bd13801d248d3d45182398a5','["Problem statement", "Target user and context", "Evidence and confidence", "Desired outcome", "User journey", "Solution and alternatives", "Functional requirements", "Non-functional requirements", "Permissions and privacy", "Acceptance criteria", "Analytics and success metrics", "Dependencies and rollout", "Risks and non-goals"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000') ON CONFLICT (slug,version) DO NOTHING;
 INSERT INTO public.seo_studio_skill_versions(slug,version,name,enabled,agents,instructions,original_sha256,sections,criteria,reason,created_by) VALUES('yaarzo-product-analytics',1,'Product Analytics',true,ARRAY[1,2,3,5],'---
 name: yaarzo-product-analytics
 description: Define event tracking, funnels, cohorts, retention and product health metrics for Yaarzo.
@@ -433,5 +462,5 @@ Do not send message text, private-room names, email addresses, phone numbers, ac
 
 ## Guardrails
 Never fabricate metrics. Distinguish measured values from estimates. Do not claim a feature caused a metric change without a suitable experiment or credible causal evidence. Avoid vanity metrics such as total signups without activation and retention context.
-','5cbd160d59b1a3e4ed8b06f6df9237b39efb021def984a272899234ff1668177','["Event dictionary", "Funnel and activation definition", "Cohorts and retention", "Validation and consent", "Dashboard metrics", "Insights and recommended actions", "Unavailable measurements"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000');
+','5cbd160d59b1a3e4ed8b06f6df9237b39efb021def984a272899234ff1668177','["Event dictionary", "Funnel and activation definition", "Cohorts and retention", "Validation and consent", "Dashboard metrics", "Insights and recommended actions", "Unavailable measurements"]'::jsonb,'["Required output sections are complete", "Claims have evidence or are explicitly unavailable", "Scope and privacy guardrails are preserved"]'::jsonb,'Original uploaded pack','00000000-0000-0000-0000-000000000000') ON CONFLICT (slug,version) DO NOTHING;
 COMMIT;
