@@ -27,7 +27,7 @@ Commands: `yaarzo health`, `yaarzo latency`, `yaarzo websocket`, `yaarzo databas
 
 Default thresholds: slow ≥500 ms, critical ≥2000 ms, timeout 8000 ms; enforce slow < critical < timeout, with timeout 1000–15000 ms. HTTP failures retain elapsed attempt time separately, never as successful latency. Summaries exclude missing/failed latency values; any unavailable selected check makes overall connectivity Unavailable. These are request failures, not ICMP packet-loss measurements. Timestamps and initiating administrator are stored with each report; history reads latest 50 records.
 
-Auto-refresh is user-selected, runs only while this page is visible, has a minimum 30-second interval, skips overlapping runs and cleans up on unmount. It is not a scheduled server job. Custom server-side throttling awaits the owner's choice; client safeguards are not a shared abuse limit. No standard backend limiter was invented.
+Auto-refresh is user-selected, runs only while this page is visible, has a minimum 30-second interval, skips overlapping runs and cleans up on unmount. It is not a scheduled server job. The owner selected client safeguards only; no custom server-side throttling will be added. Client safeguards are not a shared server abuse limit. No standard backend limiter was invented.
 
 ## Verification
 - Focused app authorization/probe/setup tests pass; regression cases cover command/threshold rejection, SSRF allowlist rejection, elapsed timings, HTTP failure/timeout handling, summaries, concurrent requests and nonce-correlated socket timings.
