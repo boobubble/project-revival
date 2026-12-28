@@ -32,6 +32,9 @@ vi.mock("@/lib/seo-studio/studio.functions", () => ({
   saveStudio: m.save,
   runStudioAgent: m.run,
 }));
+vi.mock("@/lib/seo-studio/article.functions", () => ({
+  getArticleProviders: vi.fn(), generateArticle: vi.fn(), resumeArticle: vi.fn(), saveArticleProviderModels: vi.fn(),
+}));
 vi.mock("@/components/seo-studio/connection", () => ({
   StudioConnection: () => <section>ChatGPT Connection Status: Not Connected</section>,
 }));

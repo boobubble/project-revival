@@ -1,4 +1,6 @@
 import { SkillLibrary } from "./skill-library";
+import { ArticleGenerator, ArticleProviderSettings } from "./article-generator";
+import { runModelLabel } from "@/lib/seo-studio/article";
 import { StudioConnection } from "./connection";
 import { StudioCmsStatus } from "./cms-status";
 import { useState, type ReactNode } from "react";
@@ -47,6 +49,8 @@ import { siteKit, csv, downloadStudio, operatingDocument } from "@/lib/seo-studi
 import { cn } from "@/lib/utils";
 import type { z } from "zod";
 const sections = [
+  "Article Generator",
+  "AI Provider Settings",
   "Dashboard",
   "Skill Library",
   "Site Plans",
@@ -115,8 +119,15 @@ export function SeoStudio() {
   const identity = useSocialIdentity();
   const search = route.useSearch();
   const tab = sections.includes(search.studioTab ?? "")
-    ? (search.studioTab ?? "Dashboard")
-    : "Dashboard";
+    ? (search.studioTab ?? "Article Generator")
+    : "Article Generator";
+  const primarySections = ["Article Generator", "AI Provider Settings", "Skill Library", "Campaigns", "Approval and Reviews"];
+  const sectionLinks = (items: string[]) => items.map((s) => (
+    <Link key={s} to="/admin/$section" params={{ section: "seo-studio" }} search={{ ...search, studioTab: s, studioPage: 0 }} aria-current={s === tab ? "page" : undefined}
+      className={cn("rounded-lg border px-3 py-2 text-xs font-semibold transition-colors hover:bg-accent", s === tab && "border-primary bg-primary/10 text-primary")}>
+      {s}
+    </Link>
+  ));
   return (
     <div className="space-y-6" data-testid="seo-studio">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -141,22 +152,12 @@ export function SeoStudio() {
         </Button>
       </header>
       <nav aria-label="SEO Studio sections" className="flex flex-wrap gap-2">
-        {sections.map((s) => (
-          <Link
-            key={s}
-            to="/admin/$section"
-            params={{ section: "seo-studio" }}
-            search={{ ...search, studioTab: s, studioPage: 0 }}
-            aria-current={s === tab ? "page" : undefined}
-            className={cn(
-              "rounded-lg border px-3 py-2 text-xs font-semibold transition-colors hover:bg-accent",
-              s === tab && "border-primary bg-primary/10 text-primary",
-            )}
-          >
-            {s}
-          </Link>
-        ))}
+        {sectionLinks(primarySections)}
       </nav>
+      <details open={!primarySections.includes(tab)} className="rounded-xl border p-3">
+        <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">Advanced SEO department</summary>
+        <nav aria-label="Advanced SEO Studio sections" className="mt-3 flex flex-wrap gap-2">{sectionLinks(sections.filter((s) => !primarySections.includes(s)))}</nav>
+      </details>
       {identity.id === undefined ? (
         <p role="status">Checking account…</p>
       ) : !identity.id ? (
@@ -174,6 +175,10 @@ export function SeoStudio() {
         </Panel>
       ) : tab === "Skill Library" ? (
         <SkillLibrary key={`${identity.id}:${identity.revision}`} identity={identity.id} />
+      ) : tab === "Article Generator" ? (
+        <ArticleGenerator key={`${identity.id}:${identity.revision}`} identity={identity.id} />
+      ) : tab === "AI Provider Settings" ? (
+        <ArticleProviderSettings key={`${identity.id}:${identity.revision}`} identity={identity.id} />
       ) : (
         <StudioWorkspace
           key={`${identity.id}:${identity.revision}`}
@@ -421,7 +426,7 @@ function StudioWorkspace({
                   Agent {r.agent} · {r.status} · {r.created_at} · {r.id}
                 </summary>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {r.model} · task v{r.task_version} · {r.error}
+                  {runModelLabel(r.output, r.model)} · task v{r.task_version} · {r.error}
                 </p>
                 <pre className="mt-2 overflow-auto whitespace-pre-wrap text-xs">
                   {r.inputs}

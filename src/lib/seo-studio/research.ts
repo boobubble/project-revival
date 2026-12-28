@@ -29,11 +29,13 @@ export function researchMetadata(input: {
   searches: number;
   status: string;
   error?: string;
+  provider?: string;
+  model?: string;
 }) {
   return {
-    provider: "OpenAI via Lovable AI",
-    model: "openai/gpt-6.1-sol",
-    transport: "Responses API",
+    provider: input.provider ?? "OpenAI via Lovable AI",
+    model: input.model ?? "openai/gpt-6.1-sol",
+    transport: input.provider === "anthropic" ? "Messages API" : "Responses API",
     agent: input.agent,
     runId: input.runId,
     taskId: input.taskId,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PRIORITIES, STATUS, RECORD_KINDS, CLASSIFICATIONS } from "./governance";
+import { selectionSchema } from "./article";
 const uuid = z.string().uuid();
 const common = { id: uuid, created_at: z.string(), updated_at: z.string() };
 export const campaignSchema = z.object({
@@ -190,4 +191,4 @@ export const commandInput = z.discriminatedUnion("action", [
     }),
   }),
 ]);
-export const runInput = z.object({ ...taskRef, run_id: uuid });
+export const runInput = z.object({ ...taskRef, run_id: uuid, selection: selectionSchema.optional() });

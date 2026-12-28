@@ -62,3 +62,5 @@ use the editor.
 
 - Guest account conversion stays in src/lib/auth and chat_private.guest_account_links; require a verified account and the HTTP-only guest bearer, retain message/conversation identities and restrictive permissions, and make legacy claim paths delegate to it, because signup must not grant another guest's history or bypass restrictions.
 - Skill Library public RPCs use postgres-owned SECURITY DEFINER boundaries with fixed search paths and the existing caller admin check; private invoker helpers grant no browser access, because the protected admin helper must stay non-executable by authenticated callers.
+
+- Article generation extends existing Studio campaigns/tasks/runs and reviewed dependencies; direct OpenAI/Anthropic adapters lock the choice in frozen campaign inputs and secure model configuration reuses system integrations, because simplified UI must not introduce a parallel orchestrator, provider fallback or approval bypass.
