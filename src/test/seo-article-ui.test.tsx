@@ -61,7 +61,18 @@ function mount(element: React.ReactNode) {
 }
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: vi.fn(),
+  });
   m.search.campaign = undefined;
   m.providers.mockResolvedValue(
     ["openai", "anthropic"].map((provider) => ({
@@ -96,6 +107,34 @@ it("passes topic, country, language and exact OpenAI selection from one brief", 
     }),
   });
   expect(m.save).not.toHaveBeenCalled();
+});
+it("submits the exact Anthropic model after switching away from OpenAI", async () => {
+  mount(<ArticleGenerator identity="admin" />);
+  await screen.findByText("OpenAI · Not Tested");
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "AI Provider" }), {
+    key: "ArrowDown",
+  });
+  fireEvent.click(await screen.findByRole("option", { name: "Anthropic" }));
+  await screen.findByText("Anthropic · Not Tested");
+  expect(screen.getByRole("combobox", { name: "AI Model" })).toHaveTextContent(
+    "approved-anthropic",
+  );
+  fireEvent.change(screen.getByRole("textbox", { name: "Article Topic / Primary Keyword" }), {
+    target: { value: "Useful communities" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Generate SEO Content" }));
+  await screen.findByText("Saved for review");
+  expect(m.generate).toHaveBeenCalledExactlyOnceWith({
+    data: expect.objectContaining({
+      topic: "Useful communities",
+      provider: "anthropic",
+      model: "approved-anthropic",
+      country: "IN",
+      language: "English",
+    }),
+  });
+  expect(m.save).not.toHaveBeenCalled();
+  expect(m.resume).not.toHaveBeenCalled();
 });
 it("shows missing provider setup and disables inference", async () => {
   m.providers.mockResolvedValue([

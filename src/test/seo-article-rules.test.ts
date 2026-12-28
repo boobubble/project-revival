@@ -32,6 +32,17 @@ describe("Article generator rules", () => {
     expect(taskCanRun(task, [{ id: "brief", status: "Completed" }], [])).toBe(true);
     expect(taskCanRun(task, [], [])).toBe(false);
   });
+  it.each(["Review", "Submitted for Review", "Under Review", "Approved", "Verified"])(
+    "keeps dependent agents paused while their prerequisite is %s",
+    (status) => {
+      const task = { id: "writer", status: "Assigned", dependencies: ["brief"] };
+      expect(taskCanRun(task, [{ id: "brief", status }], [])).toBe(false);
+      expect(taskCanRun(task, [{ id: "brief", status: "Completed" }], [])).toBe(true);
+      expect(taskCanRun({ ...task, status }, [{ id: "brief", status: "Completed" }], [])).toBe(
+        false,
+      );
+    },
+  );
   it.each(["running", "unknown"])("does not replay %s runs", (status) => {
     expect(
       taskCanRun(

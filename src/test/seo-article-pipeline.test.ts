@@ -100,6 +100,29 @@ it("honors owner-disabled execution", async () => {
   await expect(continueArticle(client(), campaign)).rejects.toThrow("Owner-enabled");
   expect(m.execute).not.toHaveBeenCalled();
 });
+it.each(["Review", "Submitted for Review", "Under Review"])(
+  "does not advance the seven-agent pipeline past %s outputs",
+  async (status) => {
+    m.snapshot.mockResolvedValue({
+      settings: { execution_enabled: true },
+      runs: [],
+      tasks: [2, 3, 4, 5, 7, 6, 1].map((agent) => ({
+        id: String(agent),
+        agent,
+        version: 1,
+        objective: "[Department pipeline] Assignment",
+        status: agent === 2 ? status : "Assigned",
+        dependencies: agent === 2 ? [] : ["2"],
+      })),
+    });
+    expect(await continueArticle(client(), campaign)).toMatchObject({
+      completed: 0,
+      status: "review",
+    });
+    expect(m.execute).not.toHaveBeenCalled();
+    expect(m.command).not.toHaveBeenCalled();
+  },
+);
 it("stops on provider failure and never runs later agents or switches providers", async () => {
   m.execute.mockRejectedValue(new Error("Anthropic failed"));
   await expect(continueArticle(client(), campaign)).rejects.toThrow("Anthropic failed");

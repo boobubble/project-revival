@@ -120,6 +120,83 @@ afterAll(async () => {
   await db.close();
 });
 describe("SEO Studio durable governance", () => {
+  it.each(["Review", "Submitted for Review"])(
+    "preserves dependency, exact-version approval and draft-only handoff for %s",
+    async (status) => {
+      const c = await campaign();
+      const writer = await ready(c, { agent: 7 });
+      // Isolated fixture only: emulate the live legacy finish status without altering its function.
+      await db.query("update seo_studio_tasks set status=$1 where id=$2", [status, id(writer)]);
+      const dependent = await task(c, { agent: 6, dependencies: [id(writer)] });
+      await command("settings", {
+        execution_enabled: true,
+        owner_instruction: "Isolated review compatibility test",
+      });
+      await expect(
+        command("begin_run", { ...ref(dependent), run_id: crypto.randomUUID() }),
+      ).rejects.toThrow("studio_dependency_incomplete");
+      await expect(
+        command("decision", {
+          ...ref(writer),
+          reviewer_agent: 1,
+          decision: "Approved",
+          reason: "Cannot skip review",
+          evidence_checks: [],
+        }),
+      ).rejects.toThrow("studio_review_required");
+      const handoff = {
+        ...ref(writer),
+        title: "Reviewed draft",
+        slug: `compatibility-${++sequence}`,
+        language_code: "en",
+        content_type: "blog_post",
+      };
+      await expect(command("handoff", handoff)).rejects.toThrow("studio_approved_writer_required");
+      await command("decision", {
+        ...ref(writer),
+        reviewer_agent: 6,
+        decision: "Reviewed",
+        reason: "Independent exact-version review",
+      });
+      await approve(writer);
+      await expect(command("handoff", handoff)).rejects.toThrow(
+        "studio_writer_verification_required",
+      );
+      await command("decision", {
+        ...ref(writer),
+        reviewer_agent: 1,
+        decision: "Verified",
+        reason: "Verify draft",
+        verification: "Acceptance criteria checked",
+      });
+      await command("decision", {
+        ...ref(writer),
+        reviewer_agent: 1,
+        decision: "Completed",
+        reason: "Reviewed and verified",
+      });
+      const result = await command("handoff", handoff);
+      const content = await db.query<{ status: string }>(
+        "select status from seo_contents where id=$1",
+        [result["contentId"]],
+      );
+      expect(content.rows[0]?.status).toBe("draft");
+      const approvals = await db.query<{ count: number }>(
+        "select count(*)::int count from seo_content_approvals where content_id=$1",
+        [result["contentId"]],
+      );
+      expect(approvals.rows[0]?.count).toBe(0);
+      await expect(
+        command("handoff", { ...handoff, version: Number(writer["version"]) - 1 }),
+      ).rejects.toThrow("studio_stale_version");
+      const run = await command("begin_run", { ...ref(dependent), run_id: crypto.randomUUID() });
+      expect(run["status"]).toBe("running");
+      await command("settings", {
+        execution_enabled: false,
+        owner_instruction: "Restore isolated fixture default",
+      });
+    },
+  );
   it("denies anonymous and non-admin commands", async () => {
     await expect(command("campaign", {}, "")).rejects.toThrow();
     await expect(command("campaign", {}, MEMBER)).rejects.toThrow("seo_admin_required");
