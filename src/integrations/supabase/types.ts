@@ -2403,6 +2403,55 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_studio_skill_versions: {
+        Row: {
+          agents: number[]
+          created_at: string
+          created_by: string
+          criteria: NonNullable<Json>
+          enabled: boolean
+          instructions: string
+          name: string
+          original_sha256: string
+          reason: string
+          sections: NonNullable<Json>
+          slug: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          agents: number[]
+          created_at?: string
+          created_by: string
+          criteria: NonNullable<Json>
+          enabled: boolean
+          instructions: string
+          name: string
+          original_sha256: string
+          reason: string
+          sections: NonNullable<Json>
+          slug: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          agents?: number[]
+          created_at?: string
+          created_by?: string
+          criteria?: NonNullable<Json>
+          enabled?: boolean
+          instructions?: string
+          name?: string
+          original_sha256?: string
+          reason?: string
+          sections?: NonNullable<Json>
+          slug?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       seo_studio_tasks: {
         Row: {
           acceptance_criteria: string
@@ -4393,6 +4442,7 @@ export type Database = {
         Args: { _archived: boolean; _id: string }
         Returns: Json
       }
+      seo_studio_begin_skill_run: { Args: { _data: Json }; Returns: Json }
       seo_studio_command: {
         Args: { _action: string; _data: Json }
         Returns: Json
@@ -4418,6 +4468,8 @@ export type Database = {
         Returns: Json
       }
       seo_studio_registry: { Args: { _page?: number }; Returns: Json }
+      seo_studio_skill_save: { Args: { _data: Json }; Returns: Json }
+      seo_studio_skill_snapshot: { Args: { _page?: number }; Returns: Json }
       seo_studio_snapshot: {
         Args: { _campaign?: string; _page?: number }
         Returns: Json
