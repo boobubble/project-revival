@@ -19,20 +19,28 @@ it("denies skill reads and writes before accessing the database", async () => {
   ).rejects.toThrow("Administrator");
   expect(m.rpc).not.toHaveBeenCalled();
 });
-it("shows originals only when the public contract is absent", async () => {
+it("never displays packaged originals as installed records when the contract is absent", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { code: "PGRST202", message: "Missing" } });
   const r = await loadSkillLibrary(client);
   expect(r.installed).toBe(false);
-  expect(r.skills).toHaveLength(7);
+  expect(r.skills).toHaveLength(0);
+  expect(r.originals).toHaveLength(7);
   expect(r.detail).toContain("execution are unavailable");
 });
-it.each(["42501", "PGRST000", "42883"])(
-  "does not substitute originals on error %s",
-  async (code) => {
-    m.rpc.mockResolvedValue({ data: null, error: { code, message: "Failure" } });
-    await expect(loadSkillLibrary(client)).rejects.toThrow("could not load");
-  },
-);
+it.each(["PGRST000", "42883"])("does not substitute originals on error %s", async (code) => {
+  m.rpc.mockResolvedValue({ data: null, error: { code, message: "Failure" } });
+  await expect(loadSkillLibrary(client)).rejects.toThrow("could not load");
+});
+it("distinguishes permission denial without substituting originals", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { code: "42501", message: "Denied" } });
+  await expect(loadSkillLibrary(client)).rejects.toThrow("Administrator access");
+});
+it("returns a real empty library without fabricating installed skills", async () => {
+  m.rpc.mockResolvedValue({ data: { skills: [], history: [] }, error: null });
+  const result = await loadSkillLibrary(client);
+  expect(result.skills).toEqual([]);
+  expect(result.detail).toContain("No saved skills");
+});
 it("loads exact current revisions and paginated history", async () => {
   m.rpc.mockResolvedValue({ data: { skills: originals, history: [] }, error: null });
   expect((await loadSkillLibrary(client, 2)).installed).toBe(true);

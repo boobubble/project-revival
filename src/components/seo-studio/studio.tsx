@@ -48,6 +48,7 @@ import { cn } from "@/lib/utils";
 import type { z } from "zod";
 const sections = [
   "Dashboard",
+  "Skill Library",
   "Site Plans",
   "Campaigns",
   "Agent Runs",
@@ -61,7 +62,6 @@ const sections = [
   "Site Kit",
   "Shared Registers",
   "Department Settings",
-  "Skill Library",
 ];
 const route = getRouteApi("/admin/$section");
 type Command = z.infer<typeof commandInput>;
@@ -172,6 +172,8 @@ export function SeoStudio() {
             </Link>
           </Button>
         </Panel>
+      ) : tab === "Skill Library" ? (
+        <SkillLibrary key={`${identity.id}:${identity.revision}`} identity={identity.id} />
       ) : (
         <StudioWorkspace
           key={`${identity.id}:${identity.revision}`}
@@ -369,7 +371,6 @@ function StudioWorkspace({
           </Panel>
         </>
       )}
-      {tab === "Skill Library" && <SkillLibrary identity={identity} />}
       {tab === "Department Settings" && <SettingsForm data={data} busy={busy} submit={submit} />}
       {!campaign &&
         !["Dashboard", "Campaigns", "Department Settings", "Skill Library"].includes(tab) && (

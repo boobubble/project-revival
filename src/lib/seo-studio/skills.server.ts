@@ -14,21 +14,31 @@ export async function loadSkillLibrary(client: SeoClient, page = 0) {
     "seo_studio_skill_snapshot",
     { _page: page },
   );
-  // Only a missing public contract permits a read-only packaged preview. Network,
-  // permission and malformed-data failures never substitute for saved revisions.
+  // Installed records are the only source of active skills. Packaged originals
+  // are read-only reference material, never a substitute for missing records.
   if (error) {
+    if (error.code === "42501" || error.message.includes("seo_admin_required"))
+      throw new Error("Administrator access is required.");
     if (error.code !== "PGRST202")
       throw new Error("Skill Library could not load. No agent may execute without saved skills.");
     return {
-      skills: skillSchema.array().parse(originals),
+      skills: [],
       history: [],
       originals: skillSchema.array().parse(originals),
       installed: false,
       detail:
-        "Read-only packaged skills. Database installation requires separate authorization; saving and skill-enabled execution are unavailable.",
+        "The installed Skill Library could not be found. No saved skills are available; saving and skill-enabled execution are unavailable.",
     };
   }
   const saved = skillSnapshotSchema.parse(data);
+  if (saved.skills.length === 0)
+    return {
+      ...saved,
+      installed: true,
+      originals: skillSchema.array().parse(originals),
+      detail:
+        "No saved skills are available. Execution is unavailable until the complete library is restored by an authorized administrator.",
+    };
   if (saved.skills.length !== 7 || new Set(saved.skills.map((s) => s.slug)).size !== 7)
     throw new Error("The saved seven-skill library is incomplete. Execution is unavailable.");
   return {

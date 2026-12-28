@@ -41,7 +41,9 @@ export function SkillLibrary({ identity }: { identity: string }) {
   if (query.isError)
     return (
       <div role="alert">
-        Skill Library could not load. Administrator access is required.{" "}
+        {query.error instanceof Error && query.error.message.includes("Administrator")
+          ? "Permission denied. Administrator access is required."
+          : "Skill Library could not load. Saved records are unchanged."}{" "}
         <Button onClick={() => query.refetch()}>Try again</Button>
       </div>
     );
@@ -51,6 +53,11 @@ export function SkillLibrary({ identity }: { identity: string }) {
       <p role="status" className="text-sm text-muted-foreground">
         {query.data.detail}
       </p>
+      {query.data.skills.length === 0 && (
+        <p role="alert">
+          No installed skills to display. Packaged originals are not shown as saved records.
+        </p>
+      )}
       <p className="text-sm text-muted-foreground">
         Seven original workflows. Changes create immutable revisions. Disabling an assigned skill
         blocks that agent; it never silently runs without it. Skill checks do not approve content or
@@ -169,6 +176,9 @@ function SkillEditor({
       <p className="text-xs text-muted-foreground">
         {skill.slug} · {skill.enabled ? "Enabled" : "Disabled"}
       </p>
+      <p className="break-all text-xs text-muted-foreground">
+        Original SHA-256: {skill.original_sha256}
+      </p>
       <p className="text-xs text-muted-foreground">
         Last updated: {skill.updated_at ?? "Original uploaded version; not installed"}
       </p>
@@ -190,6 +200,18 @@ function SkillEditor({
           .map((a) => a.name)
           .join(", ")}
       </p>
+      <details>
+        <summary className="cursor-pointer text-xs">
+          Linked responsibilities for {skill.name}
+        </summary>
+        <ul className="mt-2 space-y-2 text-xs text-muted-foreground">
+          {AGENTS.filter((a) => skill.agents.includes(a.id)).map((a) => (
+            <li key={a.id}>
+              <strong>{a.name}</strong>: {a.owns}
+            </li>
+          ))}
+        </ul>
+      </details>
       <details>
         <summary className="cursor-pointer text-sm">View and edit {skill.name}</summary>
         <div className="mt-3 space-y-3">
@@ -278,10 +300,10 @@ function SkillEditor({
       </details>
       <details>
         <summary className="cursor-pointer text-xs">Original {skill.name} instructions</summary>
-        <pre className="mt-3 whitespace-pre-wrap break-words text-xs">{original}</pre>
-        <p className="mt-2 break-all text-xs text-muted-foreground">
-          Original SHA-256: {skill.original_sha256}
+        <p className="mt-2 text-xs text-muted-foreground">
+          Read-only original. Saving edits creates a separate revision; the original never changes.
         </p>
+        <pre className="mt-3 whitespace-pre-wrap break-words text-xs">{original}</pre>
       </details>
     </article>
   );

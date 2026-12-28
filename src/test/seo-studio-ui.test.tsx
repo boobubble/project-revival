@@ -2,6 +2,7 @@ import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { StudioSnapshot } from "@/lib/seo-studio/schemas";
+import originals from "@/lib/seo-studio/skills/builtin.json";
 const m = vi.hoisted(() => ({
   identity: {
     id: "11111111-1111-4111-8111-111111111111" as string | null | undefined,
@@ -16,6 +17,7 @@ const m = vi.hoisted(() => ({
   save: vi.fn(),
   run: vi.fn(),
   navigate: vi.fn(),
+  skills: vi.fn(),
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (v: unknown) => v }));
 vi.mock("@tanstack/react-router", () => ({
@@ -37,7 +39,7 @@ vi.mock("@/components/seo-studio/cms-status", () => ({
   StudioCmsStatus: () => <section>CMS draft status</section>,
 }));
 vi.mock("@/lib/seo-studio/skills.functions", () => ({
-  getSkillLibrary: vi.fn(),
+  getSkillLibrary: m.skills,
   saveSkillLibrary: vi.fn(),
 }));
 import { SeoStudio } from "@/components/seo-studio/studio";
@@ -111,8 +113,27 @@ beforeEach(() => {
   m.get.mockResolvedValue(fixture());
   m.save.mockResolvedValue({ saved: true });
   m.run.mockResolvedValue({ saved: true });
+  m.skills.mockResolvedValue({
+    skills: originals,
+    originals,
+    history: [],
+    installed: true,
+    detail: "Saved active revisions govern every new run.",
+  });
 });
 describe("SEO Studio administrator workflows (mocked sessions)", () => {
+  it("loads Skill Library independently of failed Studio records without a campaign or AI run", async () => {
+    m.search.studioTab = "Skill Library";
+    m.get.mockRejectedValue(new Error("Studio unavailable"));
+    mount();
+    await screen.findByRole("heading", { name: "Admin Skill Library" });
+    for (const skill of originals)
+      expect(screen.getByRole("heading", { name: `${skill.name} v1` })).toBeInTheDocument();
+    expect(m.get).not.toHaveBeenCalled();
+    expect(m.skills).toHaveBeenCalledWith({ data: { page: 0 } });
+    expect(m.run).not.toHaveBeenCalled();
+    expect(m.save).not.toHaveBeenCalled();
+  });
   it("does not load private records when signed out", async () => {
     m.identity.id = null;
     mount();
