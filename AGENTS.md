@@ -64,3 +64,5 @@ use the editor.
 - Skill Library public RPCs use postgres-owned SECURITY DEFINER boundaries with fixed search paths and the existing caller admin check; private invoker helpers grant no browser access, because the protected admin helper must stay non-executable by authenticated callers.
 
 - Article generation extends existing Studio campaigns/tasks/runs and reviewed dependencies; direct OpenAI/Anthropic adapters lock the choice in frozen campaign inputs and secure model configuration reuses system integrations, because simplified UI must not introduce a parallel orchestrator, provider fallback or approval bypass.
+
+- AI Social Engine lives in src/lib/ai-social and src/components/ai-social; private durable contracts reserve budgets before calls, bind consent and completion to the verified actor, and reuse canonical chat/social writes. ScaleMax SEO remains explicitly gated inside existing Studio runs; prepared development SQL is never auto-applied to LIVE, because independent provider selection must not bypass privacy, reviews or production activation.

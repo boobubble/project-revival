@@ -32,6 +32,11 @@ export class ArticleProviderError extends Error {
   }
 }
 async function modelConfiguration(client: SeoClient, provider: ArticleProvider) {
+  if (provider === "scalemax") {
+    const { scaleMaxSeoConfiguration } = await import("./scalemax.server");
+    const config = await scaleMaxSeoConfiguration(client);
+    return { models: [config.model], defaultModel: config.model, version: config.version };
+  }
   const saved = await readArticleModelSettings(client, provider);
   if (saved)
     return {
@@ -53,6 +58,8 @@ async function modelConfiguration(client: SeoClient, provider: ArticleProvider) 
   return { models, defaultModel: models.includes(defaultModel) ? defaultModel : "", version: 0 };
 }
 async function credential(provider: ArticleProvider) {
+  if (provider === "scalemax")
+    return process.env["SCALEMAX_API_KEY"] || (await readApplicationSecret("SCALEMAX_API_KEY"));
   return (
     process.env[PROVIDERS[provider].key] || (await readApplicationSecret(PROVIDERS[provider].key))
   );
@@ -63,7 +70,7 @@ function headers(provider: ArticleProvider, key: string) {
     : { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2026-10-21" };
 }
 async function providerRequest(
-  provider: ArticleProvider,
+  provider: Exclude<ArticleProvider, "scalemax">,
   path: string,
   key: string,
   body?: unknown,
@@ -110,7 +117,44 @@ export async function articleProviderStatus(client: SeoClient, test = false) {
   await requireSeoAdmin(client);
   await requireConfigurationAdmin(client);
   return Promise.all(
-    (["openai", "anthropic"] as const).map(async (provider) => {
+    (["openai", "anthropic", "scalemax"] as const).map(async (provider) => {
+      if (provider === "scalemax") {
+        try {
+          const config = await modelConfiguration(client, provider);
+          const { connectionStatus } = await import("@/lib/ai-social/providers.server");
+          const status = test ? await connectionStatus("scalemax") : null;
+          const models = status
+            ? config.models.filter((m) => status.models.includes(m))
+            : config.models;
+          return {
+            provider,
+            configuredModels: config.models,
+            models,
+            defaultModel: models.includes(config.defaultModel) ? config.defaultModel : "",
+            version: config.version,
+            tested: test,
+            status: status
+              ? status.connected && models.length
+                ? ("Connected" as const)
+                : ("Connection Error" as const)
+              : ("Not Tested" as const),
+            detail:
+              status?.detail ??
+              "Explicit SEO configuration enabled; live research remains unavailable on this adapter.",
+          };
+        } catch {
+          return {
+            provider,
+            configuredModels: [],
+            models: [],
+            defaultModel: "",
+            version: 0,
+            tested: test,
+            status: "Not Configured" as const,
+            detail: "ScaleMax SEO is off until explicitly enabled in AI Social Engine settings.",
+          };
+        }
+      }
       const config = await modelConfiguration(client, provider);
       const base = {
         provider,
@@ -185,7 +229,17 @@ export async function directArticleStream(
   instructions: string,
   content: string,
   schema: object,
+  client?: SeoClient,
 ) {
+  if (selection.provider === "scalemax") {
+    if (!client)
+      throw new ArticleProviderError(
+        "ScaleMax SEO requires authenticated administrator context.",
+        "not_started",
+      );
+    const { scaleMaxSeoStream } = await import("./scalemax.server");
+    return scaleMaxSeoStream(client, selection.model, instructions, content, schema);
+  }
   const key = await credential(selection.provider);
   if (!key)
     throw new ArticleProviderError(`${selection.provider} is not configured.`, "not_started");

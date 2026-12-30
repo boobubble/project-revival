@@ -47,7 +47,10 @@ describe("Direct provider boundaries (no real requests)", () => {
   });
   it("reports configuration without pretending a connection was tested", async () => {
     const statuses = await articleProviderStatus(client);
-    expect(statuses.every((s) => s.status === "Not Tested")).toBe(true);
+    expect(
+      statuses.filter((s) => s.provider !== "scalemax").every((s) => s.status === "Not Tested"),
+    ).toBe(true);
+    expect(statuses.find((s) => s.provider === "scalemax")?.status).toBe("Not Configured");
     expect(JSON.stringify(statuses)).not.toContain("isolated-test-key");
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
@@ -82,7 +85,7 @@ describe("Direct provider boundaries (no real requests)", () => {
         ),
     );
     const statuses = await articleProviderStatus(client, true);
-    expect(statuses.map((s) => s.status)).toEqual(["Connected", "Connected"]);
+    expect(statuses.map((s) => s.status)).toEqual(["Connected", "Connected", "Not Configured"]);
     expect(statuses[0]?.models).toEqual(["approved-openai"]);
     expect(mocks.fetch).toHaveBeenCalledTimes(2);
   });

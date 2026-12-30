@@ -129,6 +129,11 @@ export function FeedComposer({
 
   return (
     <form onSubmit={submit} className="feed-composer-modal space-y-4">
+      <Button asChild variant="outline" size="sm">
+        <Link to="/ai-social" search={{ tab: "poetry" }}>
+          AI poetry and reviewed drafts
+        </Link>
+      </Button>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
         <span className="profile-ring flex size-11 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-sm font-bold text-primary">
           {name.slice(0, 2).toUpperCase()}

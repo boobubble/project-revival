@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AiSocialRouteImport } from './routes/ai-social'
 import { Route as ChatroomRouteImport } from './routes/chatroom'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as InstallRouteImport } from './routes/install'
@@ -39,6 +40,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DevSecureAuthTestRouteImport } from './routes/dev.secure-auth-test'
 import { Route as SocialSectionRouteImport } from './routes/social.$section'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as ApiPublicAiSocialSchedulesRouteImport } from './routes/api/public/ai-social-schedules'
 import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicLogoRouteImport } from './routes/api/public/logo'
@@ -64,6 +66,11 @@ const AccountRoute = AccountRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiSocialRoute = AiSocialRouteImport.update({
+  id: '/ai-social',
+  path: '/ai-social',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatroomRoute = ChatroomRouteImport.update({
@@ -198,6 +205,12 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAiSocialSchedulesRoute =
+  ApiPublicAiSocialSchedulesRouteImport.update({
+    id: '/api/public/ai-social-schedules',
+    path: '/api/public/ai-social-schedules',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicFaviconRoute = ApiPublicFaviconRouteImport.update({
   id: '/api/public/favicon',
   path: '/api/public/favicon',
@@ -235,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/$slug': typeof SlugRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/ai-social': typeof AiSocialRoute
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
@@ -261,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-social-schedules': typeof ApiPublicAiSocialSchedulesRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
@@ -272,6 +287,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/account': typeof AccountRoute
+  '/ai-social': typeof AiSocialRoute
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
@@ -298,6 +314,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-social-schedules': typeof ApiPublicAiSocialSchedulesRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
@@ -311,6 +328,7 @@ export interface FileRoutesById {
   '/$slug': typeof SlugRoute
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
+  '/ai-social': typeof AiSocialRoute
   '/chatroom': typeof ChatroomRoute
   '/games': typeof GamesRoute
   '/install': typeof InstallRoute
@@ -337,6 +355,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-social-schedules': typeof ApiPublicAiSocialSchedulesRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/logo': typeof ApiPublicLogoRoute
@@ -351,6 +370,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/account'
     | '/admin'
+    | '/ai-social'
     | '/chatroom'
     | '/games'
     | '/install'
@@ -377,6 +397,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-social-schedules'
     | '/api/public/favicon'
     | '/api/public/health'
     | '/api/public/logo'
@@ -388,6 +409,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$slug'
     | '/account'
+    | '/ai-social'
     | '/chatroom'
     | '/games'
     | '/install'
@@ -414,6 +436,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blog'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-social-schedules'
     | '/api/public/favicon'
     | '/api/public/health'
     | '/api/public/logo'
@@ -426,6 +449,7 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/account'
     | '/admin'
+    | '/ai-social'
     | '/chatroom'
     | '/games'
     | '/install'
@@ -452,6 +476,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-social-schedules'
     | '/api/public/favicon'
     | '/api/public/health'
     | '/api/public/logo'
@@ -465,6 +490,7 @@ export interface RootRouteChildren {
   SlugRoute: typeof SlugRoute
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AiSocialRoute: typeof AiSocialRoute
   ChatroomRoute: typeof ChatroomRoute
   GamesRoute: typeof GamesRoute
   InstallRoute: typeof InstallRoute
@@ -478,6 +504,7 @@ export interface RootRouteChildren {
   SocialSectionRoute: typeof SocialSectionRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicAiSocialSchedulesRoute: typeof ApiPublicAiSocialSchedulesRoute
   ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicLogoRoute: typeof ApiPublicLogoRoute
@@ -514,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-social': {
+      id: '/ai-social'
+      path: '/ai-social'
+      fullPath: '/ai-social'
+      preLoaderRoute: typeof AiSocialRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chatroom': {
@@ -698,6 +732,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ai-social-schedules': {
+      id: '/api/public/ai-social-schedules'
+      path: '/api/public/ai-social-schedules'
+      fullPath: '/api/public/ai-social-schedules'
+      preLoaderRoute: typeof ApiPublicAiSocialSchedulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/favicon': {
       id: '/api/public/favicon'
       path: '/api/public/favicon'
@@ -782,6 +823,7 @@ const rootRouteChildren: RootRouteChildren = {
   SlugRoute: SlugRoute,
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
+  AiSocialRoute: AiSocialRoute,
   ChatroomRoute: ChatroomRoute,
   GamesRoute: GamesRoute,
   InstallRoute: InstallRoute,
@@ -796,6 +838,7 @@ const rootRouteChildren: RootRouteChildren = {
   SocialSectionRoute: SocialSectionRoute,
   BlogIndexRoute: BlogIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicAiSocialSchedulesRoute: ApiPublicAiSocialSchedulesRoute,
   ApiPublicFaviconRoute: ApiPublicFaviconRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicLogoRoute: ApiPublicLogoRoute,

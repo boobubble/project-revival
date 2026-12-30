@@ -22,6 +22,8 @@ export async function saveArticleModelSettings(
 ) {
   await requireConfigurationAdmin(client);
   const data = providerSettingsInput.parse(input);
+  if (data.provider === "scalemax")
+    throw new Error("Configure ScaleMax SEO explicitly under AI Social Engine settings.");
   await commit(
     actor,
     "save_integration",

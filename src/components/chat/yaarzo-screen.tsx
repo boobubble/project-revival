@@ -1,3 +1,4 @@
+import { AiDmAssistant } from "@/components/ai-social/dm-assistant";
 import { useDmReturnContext } from "@/hooks/use-dm-return-context";
 import { GamesHub } from "@/components/games/games-hub";
 import { BrandLogo } from "@/components/branding/brand-logo";
@@ -96,6 +97,7 @@ const primaryNavigation: NavItem[] = [
   { label: "Chatrooms", icon: MessageCircle, tone: "cyan" },
   { label: "Feed", icon: Compass, tone: "amber" },
   { label: "Find Friends", icon: UserPlus, tone: "violet" },
+  { label: "AI Friends & Creativity", icon: PenLine, tone: "violet" },
   { label: "Poetry / Shayari", icon: PenLine, tone: "violet" },
   { label: "Competitions", icon: Trophy, tone: "amber" },
   { label: "Mini Games", icon: Gamepad2, tone: "violet" },
@@ -729,6 +731,9 @@ function EmptyChat({
         </div>
       </header>
 
+      {isDm && target?.conversationId ? (
+        <AiDmAssistant conversationId={target.conversationId} />
+      ) : null}
       {isChat ? (
         <div className="flex min-h-0 flex-col">
           <div className="chat-room-switcher flex h-10 shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border bg-card/70 px-3 scrollbar-none">
@@ -1088,6 +1093,10 @@ function YaarzoChatScreen({
   };
 
   const selectNavigationWithChat = (label: string) => {
+    if (label === "AI Friends & Creativity") {
+      void navigate({ to: "/ai-social", search: { tab: "friends" } });
+      return;
+    }
     selectNavigation(label);
     const socialSection = Object.entries(sectionLabels).find(
       ([, value]) => value === label,

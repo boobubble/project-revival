@@ -13,6 +13,7 @@ export const Route = createFileRoute("/admin/$section")({
     keywordSort: z.string().optional(),
     keywordPage: z.number().optional(),
     studioTab: z.string().optional(),
+    aiTab: z.string().optional(),
     campaign: z.string().optional(),
     studioPage: z.number().optional(),
   }),

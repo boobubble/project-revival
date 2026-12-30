@@ -1,3 +1,4 @@
+vi.mock("@/components/ai-social/workspace", () => ({ AiSocialWorkspace: () => null }));
 vi.mock("@/lib/social/radio.functions", () => ({
   listRadioStations: vi.fn(async () => []),
   saveRadioStation: vi.fn(),

@@ -219,9 +219,12 @@ export function ArticleGenerator({ identity }: { identity: string }) {
             options={[
               { value: "openai", label: "OpenAI" },
               { value: "anthropic", label: "Anthropic" },
+              { value: "scalemax", label: "ScaleMax (admin-enabled)" },
             ]}
             onChange={(value) => {
-              setProvider(value === "anthropic" ? "anthropic" : "openai");
+              setProvider(
+                value === "scalemax" ? "scalemax" : value === "anthropic" ? "anthropic" : "openai",
+              );
               setModel("");
             }}
           />
@@ -233,7 +236,12 @@ export function ArticleGenerator({ identity }: { identity: string }) {
           />
           <div className="rounded-xl border bg-muted/30 p-4 text-sm sm:col-span-2">
             <p className="font-semibold">
-              {provider === "openai" ? "OpenAI" : "Anthropic"} ·{" "}
+              {provider === "scalemax"
+                ? "ScaleMax"
+                : provider === "openai"
+                  ? "OpenAI"
+                  : "Anthropic"}{" "}
+              ·{" "}
               {providers.isPending
                 ? "Checking configuration…"
                 : (config?.status ?? "Configuration unavailable")}
@@ -301,8 +309,8 @@ export function ArticleGenerator({ identity }: { identity: string }) {
       )}
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-      Dependent stages pause for existing human reviews. Native web research retains source
-      references; unsourced metrics remain unavailable. Nothing publishes automatically.
+        Dependent stages pause for existing human reviews. Native web research retains source
+        references; unsourced metrics remain unavailable. Nothing publishes automatically.
       </p>
       {campaign && snapshot.isPending && <p role="status">Loading saved article workspace…</p>}
       {snapshot.isError && (
@@ -617,21 +625,38 @@ export function ArticleProviderSettings({ identity }: { identity: string }) {
       {query.data?.map((provider) => (
         <div key={provider.provider} className="rounded-xl border p-4">
           <h3 className="font-semibold">
-            {provider.provider === "openai" ? "OpenAI" : "Anthropic"} · {provider.status}
+            {provider.provider === "scalemax"
+              ? "ScaleMax"
+              : provider.provider === "openai"
+                ? "OpenAI"
+                : "Anthropic"}{" "}
+            · {provider.status}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">{provider.detail}</p>
           <p className="mt-2 text-xs">Default model: {provider.defaultModel || "Not configured"}</p>
           <p className="mt-1 break-words text-xs">
             Approved models: {provider.configuredModels.join(", ") || "None"}
           </p>
-          <ProviderModelForm
-            key={`${provider.provider}:${provider.version}`}
-            provider={provider.provider}
-            models={provider.configuredModels}
-            defaultModel={provider.defaultModel}
-            version={provider.version}
-            identity={identity}
-          />
+          {provider.provider === "scalemax" ? (
+            <Button asChild variant="outline">
+              <Link
+                to="/admin/$section"
+                params={{ section: "ai-social" }}
+                search={{ aiTab: "settings" }}
+              >
+                Configure ScaleMax SEO and budgets
+              </Link>
+            </Button>
+          ) : (
+            <ProviderModelForm
+              key={`${provider.provider}:${provider.version}`}
+              provider={provider.provider}
+              models={provider.configuredModels}
+              defaultModel={provider.defaultModel}
+              version={provider.version}
+              identity={identity}
+            />
+          )}
         </div>
       ))}
       {query.isPending && <p role="status">Loading private provider settings…</p>}

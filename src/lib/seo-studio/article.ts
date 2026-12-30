@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const providerSchema = z.enum(["openai", "anthropic"]);
+export const providerSchema = z.enum(["openai", "anthropic", "scalemax"]);
 export type ArticleProvider = z.infer<typeof providerSchema>;
 export const selectionSchema = z.object({
   provider: providerSchema,

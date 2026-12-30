@@ -83,6 +83,12 @@ const adminNavigation: NavGroup[] = [
       },
       { label: "Word & URL Filters", slug: "filters", icon: Flag, accent: "text-alert" },
       { label: "Bots", slug: "bots", icon: Bot, accent: "text-success" },
+      {
+        label: "AI Social Engine",
+        slug: "ai-social",
+        icon: Sparkles,
+        accent: "text-primary",
+      },
       { label: "Stickers & Emoji", slug: "stickers", icon: Sticker, accent: "text-highlight" },
     ],
   },
