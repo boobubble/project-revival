@@ -1,0 +1,1 @@
+CREATE INDEX ai_social_schedules_actor_idx ON ai_social_private.schedules(actor);

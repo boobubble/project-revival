@@ -2,7 +2,7 @@
 
 ## Production boundary
 
-Current authorized LIVE preflight and acceptance evidence is in `FINAL_LIVE_ACCEPTANCE.md`. Installation authorization has now been granted, but the mandatory postgres execution-role and restorable backup/PITR checks remain unresolved; no production installation occurred. That report supersedes historical authorization and lint-count statements below.
+Current LIVE evidence is in `FINAL_LIVE_ACCEPTANCE.md`: the owner waived backup/PITR protection, the postgres migration path passed, and the reviewed installer is now INSTALLED with private permissions and disabled defaults verified. Real provider generation and authenticated member/admin acceptance remain blocked on credentials and a supported session. That report supersedes historical prepared-only, authorization and lint-count statements below.
 
 This is an application implementation plus a **prepared, isolated-development installer**. No connected database SQL, production secret/environment change, production AI request, automated feed publication, deployment or gateway activation was performed. Existing Yaarzo-owned chat remains canonical; discontinued Grupo PHP/CodyChat was not reintroduced.
 
