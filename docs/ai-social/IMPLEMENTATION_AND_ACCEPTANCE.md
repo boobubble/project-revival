@@ -2,6 +2,8 @@
 
 ## Production boundary
 
+Current authorized LIVE preflight and acceptance evidence is in `FINAL_LIVE_ACCEPTANCE.md`. Installation authorization has now been granted, but the mandatory postgres execution-role and restorable backup/PITR checks remain unresolved; no production installation occurred. That report supersedes historical authorization and lint-count statements below.
+
 This is an application implementation plus a **prepared, isolated-development installer**. No connected database SQL, production secret/environment change, production AI request, automated feed publication, deployment or gateway activation was performed. Existing Yaarzo-owned chat remains canonical; discontinued Grupo PHP/CodyChat was not reintroduced.
 
 The new screens explicitly report unavailable contracts instead of substituting demo data. The prepared installer must not be run against LIVE without separate authorization. It creates private AI records only and starts the master switch and every feature off.
@@ -72,7 +74,7 @@ Focused new-feature checks passed: 23 isolated database cases, 21 provider cases
 
 The complete regression run passed **150 files / 1,215 tests**. The final focused correction run passed **83 cases across 6 files**, including all 23 current isolated database checks and the new consent, retry, privilege and rollback cases. Production build and the latest platform typecheck passed. Actual-component isolated browser checks passed for consent-controlled poetry generation at desktop/tablet/phone sizes, exact-version draft editing and independent provider/model saves. They are not authenticated live acceptance.
 
-All new AI files passed focused lint. Repository-wide lint still fails: **2,883 errors / 29 warnings**, compared with **2,909 errors / 29 warnings** on an untouched HEAD source baseline. Those repository-wide formatting issues were not hidden or broadly reformatted. Changed-file whitespace checks passed.
+Current final-pass lint: AI Social/ScaleMax files pass with **0 errors / 0 warnings**. Repository-wide lint still fails with **2,883 errors / 29 warnings**, compared with **2,896 errors / 29 warnings** on the untouched reviewed `4ae6481` source. Thirteen feature-specific formatting findings were corrected; unrelated repository findings were not hidden or broadly reformatted. Changed-file whitespace checks passed.
 
 Unverified: an authenticated live ScaleMax endpoint/model/stream, actual provider pricing, hosted administrator/member saves and AI completion, development-host installation, production duration limits, multilingual moderation acceptance and configured external scheduling. No connected migration, secret change, production call or deployment occurred.
 

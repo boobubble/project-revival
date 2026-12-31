@@ -137,8 +137,8 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
         <p className="text-xs text-muted-foreground">
           Both conversation members must explicitly opt in before any DM messages are sent to this
           feature’s configured provider. Consent is rechecked for every request; revocation excludes
-          that member’s messages immediately. AI replies are labeled. Blocking, privacy and moderation
-          still apply.
+          that member’s messages immediately. AI replies are labeled. Blocking, privacy and
+          moderation still apply.
         </p>
         <Choice
           label="AI reply language"

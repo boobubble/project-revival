@@ -28,7 +28,8 @@ const errors: Record<string, string> = {
   ai_forbidden: "This conversation or record is not available to you.",
   ai_restricted: "Your current moderation restrictions prevent AI use.",
   ai_consent_required: "Enable AI assistance for this permitted conversation first.",
-  ai_participant_consent_required: "Both conversation members must explicitly consent before AI assistance can process this DM.",
+  ai_participant_consent_required:
+    "Both conversation members must explicitly consent before AI assistance can process this DM.",
   ai_audit_immutable: "AI audit records cannot be changed or removed.",
   ai_stale_version: "A newer version exists. Reload before saving.",
   ai_budget_exceeded: "The daily or monthly AI budget is exhausted.",

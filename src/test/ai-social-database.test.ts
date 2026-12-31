@@ -118,10 +118,7 @@ describe.sequential("isolated durable AI authorization and budgets", () => {
     await expect(call("ai_social_begin", { ...p, prompt: "Different" })).rejects.toThrow(
       "ai_request_reused",
     );
-    await db.query("select ai_social_finish($1,$2,'{}','test_complete',false)", [
-      A,
-      first["id"],
-    ]);
+    await db.query("select ai_social_finish($1,$2,'{}','test_complete',false)", [A, first["id"]]);
   });
   it("enforces feature daily and monthly budgets before calls", async () => {
     await db.exec("UPDATE ai_social_private.configs SET daily_budget=1 WHERE feature='poetry'");
@@ -561,9 +558,7 @@ describe.sequential("isolated durable AI authorization and budgets", () => {
     await expect(db.exec("delete from ai_social_private.audit")).rejects.toThrow(
       "ai_audit_immutable",
     );
-    await expect(db.exec("truncate ai_social_private.audit")).rejects.toThrow(
-      "ai_audit_immutable",
-    );
+    await expect(db.exec("truncate ai_social_private.audit")).rejects.toThrow("ai_audit_immutable");
     const privileges = await db.query<{ allowed: boolean }>(
       "select has_table_privilege('service_role','ai_social_private.audit','select') allowed",
     );
@@ -663,8 +658,8 @@ describe.sequential("isolated durable AI authorization and budgets", () => {
         )
       ).rows[0]?.enabled,
     ).toBe(false);
-    await expect(db.exec(readFileSync("docs/ai-social/AI_SOCIAL_PREPARED.sql", "utf8"))).rejects.toThrow(
-      "ai_social_already_installed",
-    );
+    await expect(
+      db.exec(readFileSync("docs/ai-social/AI_SOCIAL_PREPARED.sql", "utf8")),
+    ).rejects.toThrow("ai_social_already_installed");
   });
 });
