@@ -1,0 +1,1 @@
+DO $migration_identity$ BEGIN IF current_user <> 'postgres' THEN RAISE EXCEPTION 'ai_social_owner_required: authorized migration runner is not postgres'; END IF; END $migration_identity$;
