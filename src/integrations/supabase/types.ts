@@ -3719,6 +3719,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ai_social_begin: { Args: { _payload: Json }; Returns: Json }
+      ai_social_command: { Args: { _payload: Json }; Returns: Json }
+      ai_social_due: { Args: Record<PropertyKey, never>; Returns: Json }
+      ai_social_finish: {
+        Args: {
+          _actor: string
+          _ambiguous?: boolean
+          _error?: string
+          _id: string
+          _output: Json
+        }
+        Returns: Json
+      }
+      ai_social_scheduled_begin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      ai_social_snapshot: {
+        Args: { _admin?: boolean; _persona?: string }
+        Returns: Json
+      }
       auth_login_attempt: {
         Args: { _ip_key: string; _name_key: string }
         Returns: boolean
