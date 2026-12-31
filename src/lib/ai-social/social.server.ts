@@ -28,6 +28,8 @@ const errors: Record<string, string> = {
   ai_forbidden: "This conversation or record is not available to you.",
   ai_restricted: "Your current moderation restrictions prevent AI use.",
   ai_consent_required: "Enable AI assistance for this permitted conversation first.",
+  ai_participant_consent_required: "Both conversation members must explicitly consent before AI assistance can process this DM.",
+  ai_audit_immutable: "AI audit records cannot be changed or removed.",
   ai_stale_version: "A newer version exists. Reload before saving.",
   ai_budget_exceeded: "The daily or monthly AI budget is exhausted.",
   ai_user_quota: "Your daily generation allowance is exhausted.",
@@ -66,8 +68,9 @@ export async function saveCommand(client: Client, input: Command) {
   const command = commandSchema.parse(input);
   if (["config", "master", "profile", "schedule"].includes(command.action))
     await requirePlatformAdmin(client);
-  if (command.action === "config") {
+  if (["config", "master", "schedule"].includes(command.action))
     await requireConfigurationAdmin(client);
+  if (command.action === "config") {
     if (command.config.enabled) {
       const status = await connectionStatus(command.config.provider);
       if (!status.connected || !status.models.includes(command.config.model))
@@ -100,6 +103,7 @@ export const resultSchema = z.object({
   draftIds: z.array(z.string().uuid()).optional(),
   conversationId: z.string().uuid().nullable().optional(),
   sent: z.boolean().optional(),
+  retryable: z.boolean().optional(),
 });
 export async function generateSocial(client: Client, actor: string, input: GenerationInput) {
   const value = generationInput.parse(input);

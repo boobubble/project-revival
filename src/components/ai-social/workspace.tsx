@@ -34,6 +34,7 @@ import {
   type Snapshot,
   type AiDraft,
   type GenerationInput,
+  AI_DRAFT_BODY_MAX,
 } from "@/lib/ai-social/contracts";
 const tabs = [
   "friends",
@@ -674,7 +675,7 @@ function Draft({
         aria-label="AI draft text"
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        maxLength={5000}
+        maxLength={AI_DRAFT_BODY_MAX}
         disabled={draft.status === "published"}
       />
       <div className="flex flex-wrap gap-2">

@@ -39,6 +39,7 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
     !!query.data?.master &&
     query.data.configs.some((c) => c.feature === "dm" && c.enabled) &&
     consent?.enabled === true &&
+    consent?.participantConsent === true &&
     chat.canSend;
   const incoming = [...chat.messages].sort((a, b) => b.seq - a.seq)[0];
   const source =
@@ -60,7 +61,7 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
     },
   });
   const run = useMutation({
-    mutationFn: (sourceId: string) =>
+    mutationFn: ({ sourceId, retry }: { sourceId: string; retry: boolean }) =>
       generate({
         data: {
           feature: "dm",
@@ -70,7 +71,7 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
           tone: "Helpful",
           category: "DM reply",
           variations: 1,
-          requestId: sourceId,
+          requestId: retry ? crypto.randomUUID() : sourceId,
           sourceId,
           profileId: null,
           conversationId,
@@ -82,8 +83,10 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
         r.sent
           ? "AI-assisted reply sent."
           : r.status === "suppressed"
-            ? "Permissions or messages changed. No reply sent."
-            : (r.variations?.[0] ?? `Request ${r.status}. No automatic replay.`),
+            ? "Permissions or consent changed. No reply sent."
+            : r.status === "failed"
+              ? "AI delivery failed. You can retry manually; no automatic replay occurred."
+              : (r.variations?.[0] ?? `Request ${r.status}. No automatic replay.`),
       );
       await chat.refreshMessages();
     },
@@ -99,7 +102,7 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
     )
       return;
     attempted.current.add(source.id);
-    mutate(source.id);
+    mutate({ sourceId: source.id, retry: false });
   }, [allowed, consent?.automatic, source, run.isPending, mutate]);
   if (query.isPending)
     return (
@@ -124,9 +127,18 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
           Provider:{" "}
           {query.data?.configs.find((c) => c.feature === "dm")?.provider ?? "Not configured"}
         </p>
+        <p className="text-xs text-muted-foreground" role="status">
+          {consent?.enabled
+            ? consent.participantConsent
+              ? "Both members have consented to DM assistance."
+              : "Waiting for the other member’s explicit consent; no DM context is sent."
+            : "DM assistance is off for your account."}
+        </p>
         <p className="text-xs text-muted-foreground">
-          Opting in sends up to 20 authorized messages to this feature’s configured provider. AI
-          replies are labeled. Blocking, privacy and moderation still apply.
+          Both conversation members must explicitly opt in before any DM messages are sent to this
+          feature’s configured provider. Consent is rechecked for every request; revocation excludes
+          that member’s messages immediately. AI replies are labeled. Blocking, privacy and moderation
+          still apply.
         </p>
         <Choice
           label="AI reply language"
@@ -172,7 +184,7 @@ function Assistant({ actor, conversationId }: { actor: string; conversationId: s
             onClick={() => {
               if (source) {
                 attempted.current.add(source.id);
-                run.mutate(source.id);
+                run.mutate({ sourceId: source.id, retry: run.data?.status === "failed" });
               }
             }}
           >

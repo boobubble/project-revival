@@ -146,6 +146,27 @@ describe("caller-bound social AI service", () => {
     expect(m.configAdmin).toHaveBeenCalledWith(client);
     expect(caller.rpc).not.toHaveBeenCalled();
   });
+  it("requires configuration administration for master and schedule commands", async () => {
+    m.configAdmin.mockRejectedValueOnce(new Error("denied"));
+    await expect(
+      saveCommand(client, { action: "master", enabled: false, version: 1 }),
+    ).rejects.toThrow("denied");
+    expect(caller.rpc).not.toHaveBeenCalled();
+    m.configAdmin.mockRejectedValueOnce(new Error("denied"));
+    await expect(
+      saveCommand(client, {
+        action: "schedule",
+        id: R,
+        prompt: "Scheduled draft",
+        language: "English",
+        intervalHours: 24,
+        enabled: true,
+        version: 0,
+      }),
+    ).rejects.toThrow("denied");
+    expect(m.configAdmin).toHaveBeenCalledTimes(2);
+    expect(caller.rpc).not.toHaveBeenCalled();
+  });
   it("denies admin snapshots before private reads", async () => {
     m.admin.mockRejectedValueOnce(new Error("denied"));
     await expect(loadSnapshot(client, true, null)).rejects.toThrow("denied");

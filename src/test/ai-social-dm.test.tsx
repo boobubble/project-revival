@@ -98,7 +98,9 @@ it("automatic replies bind to the incoming source exactly once", async () => {
   m.load.mockResolvedValue({
     master: true,
     configs: [{ feature: "dm", enabled: true, provider: "scalemax" }],
-    consents: [{ conversationId: C, enabled: true, automatic: true }],
+    consents: [
+      { conversationId: C, enabled: true, automatic: true, participantConsent: true },
+    ],
   });
   mount();
   await waitFor(() => expect(m.generate).toHaveBeenCalledTimes(1));
@@ -119,7 +121,9 @@ it("does not reply to another AI-generated message", async () => {
   m.load.mockResolvedValue({
     master: true,
     configs: [{ feature: "dm", enabled: true }],
-    consents: [{ conversationId: C, enabled: true, automatic: true }],
+    consents: [
+      { conversationId: C, enabled: true, automatic: true, participantConsent: true },
+    ],
   });
   mount();
   await screen.findByText("AI DM Assistant · Opted in");
@@ -129,7 +133,9 @@ it("opt-out remains available without fresh consent", async () => {
   m.load.mockResolvedValue({
     master: true,
     configs: [{ feature: "dm", enabled: true }],
-    consents: [{ conversationId: C, enabled: true, automatic: false }],
+    consents: [
+      { conversationId: C, enabled: true, automatic: false, participantConsent: true },
+    ],
   });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Disable AI assistance" }));
@@ -145,11 +151,48 @@ it("opt-out remains available without fresh consent", async () => {
     }),
   );
 });
+it("keeps DM context disabled until the other member consents", async () => {
+  m.load.mockResolvedValue({
+    master: true,
+    configs: [{ feature: "dm", enabled: true, provider: "scalemax" }],
+    consents: [
+      { conversationId: C, enabled: true, automatic: true, participantConsent: false },
+    ],
+  });
+  mount();
+  await screen.findByText("Waiting for the other member’s explicit consent; no DM context is sent.");
+  expect(m.generate).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Suggest AI reply" })).toBeDisabled();
+});
+it("allows a manual retry with a fresh request after a failed delivery", async () => {
+  m.load.mockResolvedValue({
+    master: true,
+    configs: [{ feature: "dm", enabled: true, provider: "scalemax" }],
+    consents: [
+      { conversationId: C, enabled: true, automatic: false, participantConsent: true },
+    ],
+  });
+  m.generate
+    .mockResolvedValueOnce({ status: "failed", retryable: true, sent: false })
+    .mockResolvedValueOnce({ status: "completed", sent: false, variations: ["Retried"] });
+  mount();
+  const button = await screen.findByRole("button", { name: "Suggest AI reply" });
+  fireEvent.click(button);
+  await screen.findByText("AI delivery failed. You can retry manually; no automatic replay occurred.");
+  fireEvent.click(button);
+  await waitFor(() => expect(m.generate).toHaveBeenCalledTimes(2));
+  const first = m.generate.mock.calls[0]?.[0].data;
+  const second = m.generate.mock.calls[1]?.[0].data;
+  expect(first.requestId).toBe(S);
+  expect(second.requestId).not.toBe(first.requestId);
+});
 it("does not automatically replay provider failures", async () => {
   m.load.mockResolvedValue({
     master: true,
     configs: [{ feature: "dm", enabled: true }],
-    consents: [{ conversationId: C, enabled: true, automatic: true }],
+    consents: [
+      { conversationId: C, enabled: true, automatic: true, participantConsent: true },
+    ],
   });
   m.generate.mockRejectedValue(new Error("AI provider: timeout"));
   mount();

@@ -6,6 +6,8 @@ export const providers = ["openai", "anthropic", "scalemax"] as const;
 export const providerSchema = z.enum(providers);
 export type Provider = z.infer<typeof providerSchema>;
 export const languages = ["Hindi", "English", "Hinglish", "Urdu"] as const;
+export const AI_GENERATED_LABEL = "[AI-generated · reviewed]\n";
+export const AI_DRAFT_BODY_MAX = 5000 - AI_GENERATED_LABEL.length;
 export const personalities = [
   "Friendly",
   "Funny",
@@ -100,7 +102,12 @@ export const snapshotSchema = z.object({
   messages: z.array(messageSchema),
   conversationId: z.string().uuid().nullable(),
   consents: z.array(
-    z.object({ conversationId: z.string().uuid(), enabled: z.boolean(), automatic: z.boolean() }),
+    z.object({
+      conversationId: z.string().uuid(),
+      enabled: z.boolean(),
+      automatic: z.boolean(),
+      participantConsent: z.boolean().default(false),
+    }),
   ),
   usage: z.array(
     z.object({
@@ -158,7 +165,7 @@ export const commandSchema = z.discriminatedUnion("action", [
     id: z.string().uuid(),
     version: z.number().int().positive(),
     operation: z.enum(["edit", "submit", "approve", "reject", "publish"]),
-    body: z.string().trim().min(1).max(5000),
+    body: z.string().trim().min(1).max(AI_DRAFT_BODY_MAX),
   }),
   z.object({
     action: z.literal("schedule"),
