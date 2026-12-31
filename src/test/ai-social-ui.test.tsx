@@ -111,6 +111,68 @@ describe("AI social integrated UI", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("not installed");
     expect(screen.queryByText("Helpful AI")).not.toBeInTheDocument();
   });
+  it("keeps provider discovery independent from missing database contracts", async () => {
+    m.tab = "settings";
+    m.load.mockRejectedValue(
+      new Error("AI Social Engine development contracts are not installed."),
+    );
+    m.test.mockResolvedValue([
+      {
+        provider: "openai",
+        connected: true,
+        models: ["openai-exact"],
+        candidate: "",
+        candidateVerified: false,
+        detail: "Authenticated discovery succeeded.",
+      },
+      {
+        provider: "anthropic",
+        connected: false,
+        models: [],
+        candidate: "",
+        candidateVerified: false,
+        detail: "AI provider: configuration. No fallback or automatic retry was attempted.",
+      },
+      {
+        provider: "scalemax",
+        connected: false,
+        models: [],
+        candidate: "gpt-6.1-terra",
+        candidateVerified: false,
+        detail: "AI provider: unavailable. No fallback or automatic retry was attempted.",
+      },
+    ]);
+    mount(true);
+    expect(await screen.findByRole("alert")).toHaveTextContent("not installed");
+    fireEvent.click(screen.getByRole("button", { name: "Test provider connections" }));
+    expect(await screen.findByText("OpenAI · Connected")).toBeInTheDocument();
+    expect(screen.getByText("Anthropic · Not Configured")).toBeInTheDocument();
+    expect(screen.getByText("ScaleMax · Failed")).toBeInTheDocument();
+    expect(screen.getByText("Available model IDs: openai-exact")).toBeInTheDocument();
+    expect(screen.getByText(/AI provider: unavailable/)).toBeInTheDocument();
+    expect(screen.getByText(/Not verified; no substitute selected/)).toBeInTheDocument();
+    expect(m.test).toHaveBeenCalledTimes(1);
+    expect(m.save).not.toHaveBeenCalled();
+    expect(m.generate).not.toHaveBeenCalled();
+  });
+  it("shows Testing while provider discovery is in progress", async () => {
+    m.tab = "settings";
+    m.test.mockImplementation(() => new Promise(() => {}));
+    mount(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Test provider connections" }));
+    expect(await screen.findByRole("button", { name: "Testing connections…" })).toBeDisabled();
+    expect(screen.getAllByRole("heading", { name: /· Testing$/ })).toHaveLength(3);
+    expect(m.load).toHaveBeenCalledTimes(1);
+  });
+  it("keeps provider discovery failures visible without changing settings", async () => {
+    m.tab = "settings";
+    m.test.mockRejectedValue(new Error("Provider discovery failed safely."));
+    mount(true);
+    fireEvent.click(await screen.findByRole("button", { name: "Test provider connections" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Provider discovery failed safely.");
+    expect(screen.getAllByRole("heading", { name: /· Failed$/ })).toHaveLength(3);
+    expect(m.save).not.toHaveBeenCalled();
+  });
   it("changes sections through the existing router", async () => {
     mount();
     await screen.findByText("No active AI friends. An administrator must create and enable one.");

@@ -55,6 +55,11 @@ const titles: Record<string, string> = {
   schedules: "Scheduled Drafts",
   usage: "Usage & Errors",
 };
+const providerNames: Record<(typeof providers)[number], string> = {
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+  scalemax: "ScaleMax",
+};
 const money = (v: number) => `$${(v / 1000000).toFixed(4)}`;
 export function Choice({
   label,
@@ -224,8 +229,9 @@ function Workspace({ identity, admin }: { identity: string; admin: boolean }) {
     else void navigate({ to: "/ai-social", search: { tab: value } });
   }
   const allowed = admin ? tabs : ["friends", "poetry", "drafts", "usage"];
-  const error = query.error ?? change.error ?? run.error ?? connection.error ?? schedule.error;
+  const error = query.error ?? change.error ?? run.error ?? schedule.error;
   const data = query.data;
+  const providerResults = connection.data ?? [];
   return (
     <>
       <nav aria-label="AI Social Engine sections" className="flex flex-wrap gap-2">
@@ -247,6 +253,73 @@ function Workspace({ identity, admin }: { identity: string; admin: boolean }) {
         <p role="status" className="text-sm text-primary">
           {notice}
         </p>
+      ) : null}
+      {tab === "settings" && admin ? (
+        <section
+          aria-label="Provider connections"
+          className="space-y-4 rounded-xl border border-border bg-card p-4"
+        >
+          <div className="space-y-2">
+            <h2 className="font-bold">Provider connections</h2>
+            <p className="text-sm text-muted-foreground">
+              Discovery uses server-only credentials and does not depend on AI Social Engine
+              records. It never selects or substitutes a model.
+            </p>
+          </div>
+          <Button disabled={connection.isPending} onClick={() => connection.mutate()}>
+            <Settings2 className="mr-2 size-4" />
+            {connection.isPending ? "Testing connections…" : "Test provider connections"}
+          </Button>
+          {connection.error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {connection.error instanceof Error
+                ? connection.error.message
+                : "Provider discovery failed. No provider was changed."}
+            </p>
+          ) : null}
+          <div className="grid gap-3 lg:grid-cols-3">
+            {providers.map((provider) => {
+              const result = providerResults.find((p) => p.provider === provider);
+              const status = connection.isPending
+                ? "Testing"
+                : result
+                  ? result.connected
+                    ? "Connected"
+                    : /configuration/i.test(result.detail)
+                      ? "Not Configured"
+                      : "Failed"
+                  : connection.isError
+                    ? "Failed"
+                    : "Not tested";
+              return (
+                <article key={provider} className="min-w-0 rounded-xl border border-border p-4">
+                  <h3 className="font-semibold">
+                    {providerNames[provider]} · {status}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {result?.detail ??
+                      (connection.isPending
+                        ? "Checking the server-only key and requesting exact model IDs."
+                        : connection.isError
+                          ? "Discovery failed for this provider. No model was selected."
+                          : "Run a test to check configuration and discover exact model IDs.")}
+                  </p>
+                  <p className="mt-2 break-words text-xs">
+                    Available model IDs: {result?.models.join(", ") || "None verified"}
+                  </p>
+                  {provider === "scalemax" && result?.candidate ? (
+                    <p className="mt-2 break-words text-xs">
+                      Configured candidate: {result.candidate} ·{" "}
+                      {result.candidateVerified
+                        ? "Verified by discovery"
+                        : "Not verified; no substitute selected"}
+                    </p>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        </section>
       ) : null}
       {query.isPending ? <p role="status">Loading private AI records…</p> : null}
       {data ? (
@@ -343,21 +416,6 @@ function Workspace({ identity, admin }: { identity: string; admin: boolean }) {
           ) : null}
           {tab === "settings" && admin ? (
             <>
-              <Button disabled={connection.isPending} onClick={() => connection.mutate()}>
-                <Settings2 className="mr-2 size-4" />
-                Test provider connections
-              </Button>
-              {connection.data?.map((p) => (
-                <div key={p.provider} className="rounded-xl border border-border bg-card p-4">
-                  <strong>
-                    {p.provider}: {p.connected ? "Discovery verified" : "Not connected"}
-                  </strong>
-                  <p className="text-sm text-muted-foreground">{p.detail}</p>
-                  <p className="break-all text-xs">
-                    Available model IDs: {p.models.join(", ") || "None verified"}
-                  </p>
-                </div>
-              ))}
               <p className="text-sm text-muted-foreground">
                 Keys are server-only. AI uses the existing message-rate policy with separate feature
                 buckets. Prices below are manually verified USD per million tokens. Discovery does
