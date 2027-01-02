@@ -20,6 +20,12 @@ beforeEach(() => {
   m.cookie.mockReturnValue(undefined);
 });
 afterEach(() => vi.unstubAllEnvs());
+it("returns no actor when there is no bearer or guest cookie", async () => {
+  m.header.mockReturnValue(undefined);
+  expect(await resolveActor()).toEqual({ kind: "none", userId: null, guestId: null });
+  expect(m.getUser).not.toHaveBeenCalled();
+  expect(m.rpc).not.toHaveBeenCalled();
+});
 it("rechecks bearer identity on every call and rejects a later account denial", async () => {
   m.getUser
     .mockResolvedValueOnce({ data: { user: { id: "member-id" } }, error: null })

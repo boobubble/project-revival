@@ -6,6 +6,16 @@ Owner confirmed **public rooms only** on 2027-01-02. Private rooms and direct me
 
 Implemented application, prepared durable SQL, disabled external worker, explicit managed-account provisioning and isolated tests. **NOT installed, provisioned, enabled, published or deployed to production.** No production secrets, flags, existing accounts or messages changed. The attached feature specification, not the synthetic `src/main.tsx` diagnostic, is the task; this TanStack project has no `src/main.tsx` replacement entry.
 
+## Follow-up identity investigation — 2027-01-02
+
+Repository-wide search (including hidden maintained files, excluding dependencies, generated caches and Git metadata) found no `currentUser` identifier or matching error. Neither `src/pages/Index.tsx` nor `src/main.tsx` exists. There is no confirmed source defect to repair, and no replacement entry or authentication system was introduced.
+
+Rule: absence of a signed-in person must not crash a screen, grant administrator access, or invent a message author. Code inspected: `ChatAuthState` handles null provider sessions; `useSocialIdentity` maps absent/failed account lookup to null; `useYaarzoChat` starts with `me.kind = none`; `ChatProvider` guards required context; `getChatMe` maps the verified actor union; `resolveActor` revalidates bearer/guest credentials and returns none when absent. The AI admin screen gates missing identity; its server functions use existing authentication and configuration-admin checks. The worker has no caller-selected actor; authenticated tick processing accepts no selected room/identity. Prepared snapshot/command RPCs check administrator identity, and maintain/enqueue/welcome/claim/finish enforce public-room scope and canonical membership. These inspected paths follow the rule; existing behavior and production records/settings remain unchanged.
+
+Added three behavior regressions: null restored/recovery/sign-out sessions perform no account completion; absent bearer/cookie yields no actor without privileged reads; an enabled but empty eligible AI queue makes no provider call or delivery. Focused checks: **7 files / 57 tests passed**. Full application: **155 files / 1,264 tests passed**. Gateway/worker: **45 tests passed**. Production build passed; platform typecheck for the test changes reported `build OK`. Real browser checked signed-out AI administrator gate without page exceptions and anonymous worker rejection (401).
+
+Completed application features remain the 50 disclosed profiles (20 female/30 male), public-room-only management, cap-30 leases, bounded participation, language switching, moderation, cost/usage controls, prepared SQL and disabled opt-in worker. No new production completion is claimed. Remaining work requires separate installation/provisioning/deployment authorization, provider credentials and a verified live model, genuine administrator/member acceptance and measured provider latency. Nothing installed, activated, provisioned or deployed in this follow-up.
+
 ## Architecture discovered
 
 - Actual room frontend: `src/components/chat/yaarzo-screen.tsx`, `chat-parts.tsx`, shared `chat-context.tsx`, `src/hooks/use-yaarzo-chat.ts` and `/chatroom`.

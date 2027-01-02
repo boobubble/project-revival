@@ -51,6 +51,16 @@ describe("admin enforcement and room batch", () => {
     expect(await processRoomBatch()).toEqual({ processed: 0, nextMs: null });
     expect(m.generate).not.toHaveBeenCalled();
   });
+  it("does not invent an AI responder when the enabled queue has no eligible claims", async () => {
+    m.rpc.mockImplementation(async (name: string) => ({
+      data: name === "ai_room_maintain" ? { enabled: true, nextMs: 40000 } : null,
+      error: null,
+    }));
+    expect(await processRoomBatch()).toEqual({ processed: 0, nextMs: 40000 });
+    expect(m.generate).not.toHaveBeenCalled();
+    expect(m.rpc.mock.calls.filter((call) => call[0] === "ai_room_claim")).toHaveLength(2);
+    expect(m.rpc.mock.calls.some((call) => call[0] === "ai_room_finish")).toBe(false);
+  });
   it("takes at most two claims and forwards authoritative identity and usage", async () => {
     const c = {
       id: "11111111-1111-4111-8111-111111111111",

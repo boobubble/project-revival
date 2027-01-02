@@ -46,6 +46,25 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 describe("provider-bound password recovery", () => {
+  it("keeps null restored and recovery sessions unauthenticated without account work", () => {
+    vi.useFakeTimers();
+    auth.complete.mockClear();
+    auth.convert.mockClear();
+    render(
+      <ChatAuthState>
+        <Probe />
+      </ChatAuthState>,
+    );
+    act(() => {
+      auth.callback?.("INITIAL_SESSION", null);
+      auth.callback?.("PASSWORD_RECOVERY", null);
+      auth.callback?.("SIGNED_OUT", null);
+      vi.runAllTimers();
+    });
+    expect(screen.getByRole("status").textContent).toBe("denied");
+    expect(auth.complete).not.toHaveBeenCalled();
+    expect(auth.convert).not.toHaveBeenCalled();
+  });
   it("does not reset chat for duplicate sign-in or token refresh of the restored account", () => {
     vi.useFakeTimers();
     render(
