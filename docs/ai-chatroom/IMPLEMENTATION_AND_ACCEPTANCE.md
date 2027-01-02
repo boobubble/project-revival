@@ -2,6 +2,8 @@
 
 ## Status
 
+Owner confirmed **public rooms only** on 2027-01-02. Private rooms and direct messages remain excluded; this decision does not authorize production installation or activation. Existing room listing, administration, enqueue/welcome triggers, presence maintenance, claim/context and final delivery already enforce this scope.
+
 Implemented application, prepared durable SQL, disabled external worker, explicit managed-account provisioning and isolated tests. **NOT installed, provisioned, enabled, published or deployed to production.** No production secrets, flags, existing accounts or messages changed. The attached feature specification, not the synthetic `src/main.tsx` diagnostic, is the task; this TanStack project has no `src/main.tsx` replacement entry.
 
 ## Architecture discovered
