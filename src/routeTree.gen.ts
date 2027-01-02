@@ -40,6 +40,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DevSecureAuthTestRouteImport } from './routes/dev.secure-auth-test'
 import { Route as SocialSectionRouteImport } from './routes/social.$section'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as ApiPublicAiChatroomTickRouteImport } from './routes/api/public/ai-chatroom-tick'
 import { Route as ApiPublicAiSocialSchedulesRouteImport } from './routes/api/public/ai-social-schedules'
 import { Route as ApiPublicFaviconRouteImport } from './routes/api/public/favicon'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
@@ -205,6 +206,11 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAiChatroomTickRoute = ApiPublicAiChatroomTickRouteImport.update({
+  id: '/api/public/ai-chatroom-tick',
+  path: '/api/public/ai-chatroom-tick',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAiSocialSchedulesRoute =
   ApiPublicAiSocialSchedulesRouteImport.update({
     id: '/api/public/ai-social-schedules',
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-chatroom-tick': typeof ApiPublicAiChatroomTickRoute
   '/api/public/ai-social-schedules': typeof ApiPublicAiSocialSchedulesRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -314,6 +321,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-chatroom-tick': typeof ApiPublicAiChatroomTickRoute
   '/api/public/ai-social-schedules': typeof ApiPublicAiSocialSchedulesRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -355,6 +363,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/api/public/ai-chatroom-tick': typeof ApiPublicAiChatroomTickRoute
   '/api/public/ai-social-schedules': typeof ApiPublicAiSocialSchedulesRoute
   '/api/public/favicon': typeof ApiPublicFaviconRoute
   '/api/public/health': typeof ApiPublicHealthRoute
@@ -397,6 +406,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-chatroom-tick'
     | '/api/public/ai-social-schedules'
     | '/api/public/favicon'
     | '/api/public/health'
@@ -436,6 +446,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blog'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-chatroom-tick'
     | '/api/public/ai-social-schedules'
     | '/api/public/favicon'
     | '/api/public/health'
@@ -476,6 +487,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/.lovable/oauth/consent'
+    | '/api/public/ai-chatroom-tick'
     | '/api/public/ai-social-schedules'
     | '/api/public/favicon'
     | '/api/public/health'
@@ -504,6 +516,7 @@ export interface RootRouteChildren {
   SocialSectionRoute: typeof SocialSectionRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPublicAiChatroomTickRoute: typeof ApiPublicAiChatroomTickRoute
   ApiPublicAiSocialSchedulesRoute: typeof ApiPublicAiSocialSchedulesRoute
   ApiPublicFaviconRoute: typeof ApiPublicFaviconRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
@@ -732,6 +745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ai-chatroom-tick': {
+      id: '/api/public/ai-chatroom-tick'
+      path: '/api/public/ai-chatroom-tick'
+      fullPath: '/api/public/ai-chatroom-tick'
+      preLoaderRoute: typeof ApiPublicAiChatroomTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ai-social-schedules': {
       id: '/api/public/ai-social-schedules'
       path: '/api/public/ai-social-schedules'
@@ -838,6 +858,7 @@ const rootRouteChildren: RootRouteChildren = {
   SocialSectionRoute: SocialSectionRoute,
   BlogIndexRoute: BlogIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPublicAiChatroomTickRoute: ApiPublicAiChatroomTickRoute,
   ApiPublicAiSocialSchedulesRoute: ApiPublicAiSocialSchedulesRoute,
   ApiPublicFaviconRoute: ApiPublicFaviconRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,

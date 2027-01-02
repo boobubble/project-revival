@@ -66,3 +66,5 @@ use the editor.
 - Article generation extends existing Studio campaigns/tasks/runs and reviewed dependencies; direct OpenAI/Anthropic adapters lock the choice in frozen campaign inputs and secure model configuration reuses system integrations, because simplified UI must not introduce a parallel orchestrator, provider fallback or approval bypass.
 
 - AI Social Engine lives in src/lib/ai-social and src/components/ai-social; private durable contracts reserve budgets before calls, bind consent and completion to the verified actor, and reuse canonical chat/social writes. ScaleMax SEO remains explicitly gated inside existing Studio runs; prepared development SQL is never auto-applied to LIVE, because independent provider selection must not bypass privacy, reviews or production activation.
+
+- AI Chatroom Members extends canonical chat under `src/lib/ai-chatroom` and `src/components/ai-chatroom`; private prepared SQL owns global leases, event claims and budget reservations, with a separate opt-in worker process using existing provider adapters, because web requests cannot host continuous presence and production activation needs explicit authorization.

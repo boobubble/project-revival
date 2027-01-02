@@ -1,3 +1,4 @@
+import { AiChatroomWorkspace } from "@/components/ai-chatroom/workspace";
 import { AiSocialWorkspace } from "@/components/ai-social/workspace";
 import { MonetizationWorkspace } from "./monetization-workspace";
 import { BackupWorkspace } from "./backup-workspace";
@@ -65,6 +66,7 @@ export function AdminWorkbench({ section, title }: { section: string; title?: st
   if (section === "radio") return <RadioWorkspace admin />;
   if (section === "seo-studio") return <SeoStudio />;
   if (section === "ai-social") return <AiSocialWorkspace admin />;
+  if (section === "ai-chatroom-members") return <AiChatroomWorkspace />;
   if (section === "branding") return <BrandingSettings />;
   if (section === "theme-settings") return <ThemeSettings />;
   if (section === "social-login") return <SocialLoginSettings />;

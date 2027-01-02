@@ -1,3 +1,5 @@
+import { AiMemberAvatar } from "@/components/ai-chatroom/avatar";
+import { disclosedAiName } from "@/lib/ai-chatroom/contracts";
 import { sendEmailSignIn } from "@/lib/auth/account-actions";
 import { RegistrationForm } from "./registration-form";
 import { signInUsername } from "@/lib/auth/identity.functions";
@@ -84,7 +86,7 @@ export function ChatAvatar({
       className={`chat-avatar relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border text-[10px] font-extrabold ${className} ${guest ? "border-border bg-secondary text-muted-foreground" : "border-primary/50 bg-primary/15 text-primary"}`}
       aria-label={name}
     >
-      {avatarUrl && !imageFailed ? (
+      {disclosedAiName(name) ? <AiMemberAvatar name={name.replace(/ · AI$/u, "")} /> : avatarUrl && !imageFailed ? (
         <img
           src={avatarUrl}
           alt=""
@@ -428,7 +430,7 @@ export function MembersList({
   });
 
   const renderRow = (p: Enriched) => {
-    const canDm = me.kind === "user" && !p.isGuest && p.userId && p.userId !== me.id;
+    const canDm = me.kind === "user" && !p.isGuest && !disclosedAiName(p.name) && p.userId && p.userId !== me.id;
     const levelBadge =
       p.level > 0 ? (
         <span className="chat-member-level ml-1.5 shrink-0 rounded-full px-1.5 py-px text-[8px] font-extrabold">
@@ -458,7 +460,7 @@ export function MembersList({
                 {p.name}
               </span>
               <span className="chat-member-meta block truncate text-[8px] text-muted-foreground">
-                {p.isGuest ? "Guest" : "Member"} · {p.status}
+                {disclosedAiName(p.name) ? "AI-operated member" : p.isGuest ? "Guest" : "Member"} · {p.status}
               </span>
             </span>
             {levelBadge}
@@ -472,7 +474,7 @@ export function MembersList({
                 {levelBadge}
               </p>
               <p className="truncate text-[8px] text-muted-foreground">
-                {p.isGuest ? "Guest" : "Member"} · {p.status}
+                {disclosedAiName(p.name) ? "AI-operated member" : p.isGuest ? "Guest" : "Member"} · {p.status}
               </p>
               {showXp ? <XpSummary xp={p.xp} compact /> : null}
             </div>
@@ -707,6 +709,7 @@ const MessageRow = memo(function MessageRow({
           <span className="chat-message-sender truncate text-[11px] font-extrabold text-foreground">
             {m.senderName}
           </span>
+          {disclosedAiName(m.senderName) ? <span aria-label="AI-operated account, not a real person" className="text-[9px] font-bold text-primary">AI-operated</span> : null}
           <SenderLevelChip xp={senderXp} isOwn={isOwn} />
           {m.senderGuestId ? (
             <span className="text-[8px] font-bold uppercase text-muted-foreground">Guest</span>

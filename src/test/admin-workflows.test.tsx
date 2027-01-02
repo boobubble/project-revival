@@ -1,3 +1,4 @@
+vi.mock("@/components/ai-chatroom/workspace", () => ({ AiChatroomWorkspace: () => null }));
 vi.mock("@/components/ai-social/workspace", () => ({ AiSocialWorkspace: () => null }));
 vi.mock("@/lib/auth/guest-conversion.functions", () => ({ completeGuestConversion: vi.fn(async () => ({ linked: false })) }));
 vi.mock("@/lib/social/dashboard-visibility.functions", () => ({ loadDashboardVisibility: vi.fn(async () => ({ group: true, radio: true, competition: true, highlights: true, community: true })), saveDashboardVisibility: vi.fn() }));
