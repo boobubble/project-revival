@@ -163,7 +163,7 @@ describe("ScaleMax isolated provider adapter", () => {
   });
   it("parses split UTF-8 SSE and real usage", async () => {
     const bytes = new TextEncoder().encode(
-      'data: {"choices":[{"delta":{"content":"नमस्ते"}}]}\r\n\r\ndata: {"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":4}}\n\ndata: [DONE]\n\n',
+      'data: {"choices":[{"delta":{"content":"नमस्ते"},"finish_reason":"stop"}]}\r\n\r\ndata: {"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":4}}\n\ndata: [DONE]\n\n',
     );
     const body = new ReadableStream<Uint8Array>({
       start(c) {
@@ -196,7 +196,10 @@ describe("ScaleMax isolated provider adapter", () => {
     m.fetch
       .mockResolvedValueOnce(catalog())
       .mockResolvedValueOnce(
-        new Response("data: [DONE]\n\n", { headers: { "Content-Type": "text/event-stream" } }),
+        new Response(
+          'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',
+          { headers: { "Content-Type": "text/event-stream" } },
+        ),
       );
     const stream = await scaleMaxStreamingRequest("real-id", "Hello", 100);
     for await (const chunk of stream) {

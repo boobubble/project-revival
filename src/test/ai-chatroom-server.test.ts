@@ -87,13 +87,18 @@ describe("admin enforcement and room batch", () => {
       inputTokens: 20,
       outputTokens: 10,
       firstTokenMs: 5,
+      providerGenerationMs: 45,
     });
     expect(await processRoomBatch()).toEqual({ processed: 1, nextMs: 40000 });
     expect(m.rpc.mock.calls.filter((x) => x[0] === "ai_room_claim")).toHaveLength(2);
     expect(m.generate.mock.calls[0]![3]).toContain("Reply in Hinglish");
     expect(m.rpc).toHaveBeenCalledWith(
       "ai_room_finish",
-      expect.objectContaining({ _id: c.id, _error: null }),
+      expect.objectContaining({
+        _id: c.id,
+        _error: null,
+        _output: expect.objectContaining({ providerGenerationMs: 45 }),
+      }),
     );
   });
   it("makes missing contracts explicit without demo saves", async () => {

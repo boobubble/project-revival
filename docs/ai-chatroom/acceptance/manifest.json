@@ -1,0 +1,129 @@
+{
+  "version": "isolated-acceptance-v1",
+  "reviewOnly": true,
+  "baseCommit": "8cabc7757da26a490954dcddcc1de07385d80c1a",
+  "installation": "One-shot add-on to existing real isolated Yaarzo baseline; not a fresh full-app installer",
+  "hostedExecutionPerformed": false,
+  "files": [
+    {
+      "path": "docs/ai-chatroom/AI_ROOM_PREPARED.sql",
+      "sha256": "98546e1981c336e199f1a2342f88eb7afb39e861a7c686861cf674f62f37a8f4",
+      "bytes": 56556
+    },
+    {
+      "path": "docs/ai-chatroom/AI_ROOM_ROLLBACK.sql",
+      "sha256": "253057f0fb4977656eb450bca7380a11971c4539b684735bb8b99ae8b622f66a",
+      "bytes": 1088
+    },
+    {
+      "path": "docs/ai-chatroom/IMPLEMENTATION_AND_ACCEPTANCE.md",
+      "sha256": "cf1db9141f9f4f172241e433c53949aed6a09221a6f8c41a8cfc880b901e52d9",
+      "bytes": 15660
+    },
+    {
+      "path": "src/lib/ai-social/providers.server.ts",
+      "sha256": "9a80e44fe941e645ed891be3a3475db7ed1359acedc178afd209df9e6e4d9b88",
+      "bytes": 17262
+    },
+    {
+      "path": "src/lib/ai-chatroom/contracts.ts",
+      "sha256": "9d03947986b8568cc89f5178037cedae3ddbf00b6c312ee2689fa3e6aea89a93",
+      "bytes": 4852
+    },
+    {
+      "path": "src/lib/ai-chatroom/profiles.ts",
+      "sha256": "df13cbe7ea022d2d55ea2c49142bd3855fde2f1d8d72bd588a67ccc2e02db8e4",
+      "bytes": 2258
+    },
+    {
+      "path": "src/lib/ai-chatroom/room.server.ts",
+      "sha256": "00f3f1bf0667d65e2aa07887f536208ff15bd7e9da5b7f99041c0c0d634f8921",
+      "bytes": 4903
+    },
+    {
+      "path": "src/components/ai-chatroom/workspace.tsx",
+      "sha256": "81477487cb2308c484b9befd666839ef6c96529e24b18303fbfd4387ceb59840",
+      "bytes": 16306
+    },
+    {
+      "path": "src/test/ai-chatroom-acceptance.test.ts",
+      "sha256": "4d67d957b339bbfc0cfa62a234a197377c1e0a09f7445cf0830f51cc314ce6e6",
+      "bytes": 2561
+    },
+    {
+      "path": "src/test/ai-chatroom-providers.test.ts",
+      "sha256": "e158f37c63d9ddc8cfcb7bff2b41a517c1df70881a236a1a1009cc288b55751b",
+      "bytes": 6735
+    },
+    {
+      "path": "src/test/ai-chatroom-server.test.ts",
+      "sha256": "26f82a3feea7d4ee25c918d1a44107dc66ba4e05abef5e6b29621d3c64dc8fb8",
+      "bytes": 4290
+    },
+    {
+      "path": "src/test/ai-chatroom-database.test.ts",
+      "sha256": "49e302af64ad184082d64c877e9f4b5a22dd49e674c6e3f792bea0d7513ce7e3",
+      "bytes": 21051
+    },
+    {
+      "path": "src/test/ai-social-providers.test.ts",
+      "sha256": "5b0e2d958e8a21b2a3588dfd5f62cda86dfb14e3aeabc1f0a5fa34720488f9c4",
+      "bytes": 8173
+    },
+    {
+      "path": "services/chat-gateway/ai-members-worker.js",
+      "sha256": "17895f45a00ec7455b5c02a9103257dd0b7527260b318329fdb6b65d9664cc9a",
+      "bytes": 2599
+    },
+    {
+      "path": "services/chat-gateway/ai-members-provision.js",
+      "sha256": "b60b5e6595fc5d28683876083633c6df922fade758cdae833ec6d57f3f1ac1bc",
+      "bytes": 2668
+    },
+    {
+      "path": "services/chat-gateway/package.json",
+      "sha256": "1401938f5e6df19bafdf555ce14a48ffa6e089e87414760904ada1f0de5af654",
+      "bytes": 402
+    },
+    {
+      "path": "services/chat-gateway/package-lock.json",
+      "sha256": "9ad53c72f45484ee83c3a4593455e4f5e22ba2c0191b50e73dfacb2dadf781cd",
+      "bytes": 5617
+    },
+    {
+      "path": "docs/ai-chatroom/acceptance/FIXTURES.json",
+      "sha256": "e79ce96de49bee42173029212aa45c9c1bf9489931d3f2e158547a744696572a",
+      "bytes": 20670
+    },
+    {
+      "path": "docs/ai-chatroom/acceptance/INVENTORY.md",
+      "sha256": "a313b6c5f216d525778b340a0f3ca1ad044c7158e9e680096daaf56bf9716352",
+      "bytes": 7991
+    },
+    {
+      "path": "docs/ai-chatroom/acceptance/PREFLIGHT.sql",
+      "sha256": "9e476e1f6be739a678856873632f2c21dc484d78fc0c1d89454fe6c71fd7b28d",
+      "bytes": 2939
+    },
+    {
+      "path": "docs/ai-chatroom/acceptance/PROCEDURE.md",
+      "sha256": "5d5d0ccccc86a405f7c8f62eef0192ecb054a5d53ca5237f6a385154ea6f9313",
+      "bytes": 17906
+    },
+    {
+      "path": "docs/ai-chatroom/acceptance/RESULTS.csv",
+      "sha256": "2a00969e93ce05a0520f52cf3a3e7a15e809f53cab5ddaa0c4be2a98edcf7e4a",
+      "bytes": 383
+    },
+    {
+      "path": "docs/ai-chatroom/acceptance/VERIFY.sql",
+      "sha256": "376996a0b1f48f1f25bef2effca1a3fbd534ec5c78c6a8d56d060bcf1049980e",
+      "bytes": 3087
+    },
+    {
+      "path": "docs/ai-chatroom/acceptance/CHECKS.md",
+      "sha256": "070421ace93bcc5ba7209d2ea19772c636632f9d2f6927145d92e744c7467d28",
+      "bytes": 3572
+    }
+  ]
+}

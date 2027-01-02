@@ -2,6 +2,8 @@
 
 ## Status
 
+The 2027-01-02 isolated acceptance follow-up is packaged under `acceptance/PROCEDURE.md` with complete add-on inventory, preflight/verification SQL, bounded test matrix and redacted results template. The prepared baseline now adds queue/generation/delivery timing; no hosted SQL or provider call was run. Use its checksum manifest rather than the historical checksum below.
+
 Owner confirmed **public rooms only** on 2027-01-02. Private rooms and direct messages remain excluded; this decision does not authorize production installation or activation. Existing room listing, administration, enqueue/welcome triggers, presence maintenance, claim/context and final delivery already enforce this scope.
 
 Implemented application, prepared durable SQL, disabled external worker, explicit managed-account provisioning and isolated tests. **NOT installed, provisioned, enabled, published or deployed to production.** No production secrets, flags, existing accounts or messages changed. The attached feature specification, not the synthetic `src/main.tsx` diagnostic, is the task; this TanStack project has no `src/main.tsx` replacement entry.
@@ -35,7 +37,7 @@ Completed application features remain the 50 disclosed profiles (20 female/30 ma
 - `docs/ai-chatroom/AI_ROOM_PREPARED.sql`: one-shot postgres transaction; private settings, 50 profile definitions, room allowlist, event queue, runs/reservations and immutable admin audit. Canonical message/presence triggers enqueue only eligible human events while enabled. No browser/private-table grants; authenticated configuration-admin RPCs and service-only worker/provisioning RPCs.
 - `AI_ROOM_ROLLBACK.sql`: explicit guarded disable/removal of enqueue triggers; preserves managed accounts, canonical messages, history and audit. It is not a destructive uninstall or a rerunnable baseline.
 - `services/chat-gateway/ai-members-provision.js`: confirmation-gated Auth Admin utility; creates disabled-login managed accounts with trusted app metadata, no delivered email, reserved deterministic addresses, then binds them to the fixed pool. Only run against an explicitly authorized isolated target/production target. No Auth rows are manually edited.
-- Project memory and AGENTS record requirements and architecture. No generated database types or migration history manually edited. The generated route tree changed automatically for the new API route. Installer SHA-256: `408c033bff1b439323064e9f68f90ed4ad52102866a0aad616b9f7df5c946f1a`.
+- Project memory and AGENTS record requirements and architecture. No generated database types or migration history manually edited. The generated route tree changed automatically for the new API route. Installer SHA-256: `98546e1981c336e199f1a2342f88eb7afb39e861a7c686861cf674f62f37a8f4`.
 
 ## Profiles and behavior
 
@@ -55,7 +57,7 @@ The user's reported prior 10–11 seconds is **not independently measured**. No 
 
 Room generation uses one model call after local/SQL selection; no per-message model discovery, no extra AI language-classification call, six bounded context turns, 64–240 output tokens and global concurrency two. Administrator enabling verifies the exact discovered model ID and records a service-only attestation; the public settings RPC refuses enablement without that same provider/model attestation. No model is asserted fast without actual samples. OpenAI/ScaleMax stream upstream through the existing parser; Anthropic uses one bounded response. **Partial tokens are not rendered in the room**: structured safety/usage checks and canonical moderation must finish before a persisted chat message becomes visible. Provider-specific full-room streaming would require additional authorized protocol work.
 
-The database records queue-inclusive final latency, first-token timing, token counts, actual micro-USD costs and full worst-case reservations. Admin usage shows genuine recorded p50/p95, or no samples. Daily/monthly request and spending limits, nonzero prices, per-room limits, disabled master/room defaults and no retries/fallback protect spend. Unknown/billed provider outcomes retain reservations; definite rejection releases them. Duplicate or moderated delivery failures retain known actual provider charges.
+The prepared database records queue delay, provider-generation duration, canonical delivery duration, queue-inclusive send-completion latency, first-token timing, token counts, calculated micro-USD costs and full worst-case reservations. Admin usage shows genuine recorded p50/p95, or no samples. Daily/monthly request and spending limits, nonzero prices, per-room limits, disabled master/room defaults and no retries/fallback protect spend. Unknown/billed provider outcomes retain reservations; definite rejection releases them. Duplicate or moderated delivery failures retain known actual provider charges.
 
 Read-only verification on 2027-01-02: no `ai_room_private` schema; no OpenAI/Anthropic/ScaleMax secret names in configured project secrets or encrypted store; no article/AI system integration entries. Existing AI Social friends selection is ScaleMax `gpt-6.1-terra`; this is not proof of available credentials or authenticated model compatibility. Other hosts may have their own configuration that cannot be inspected here.
 

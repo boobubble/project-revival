@@ -98,6 +98,9 @@ export type RoomSnapshot = {
     status: string;
     error: string | null;
     latency: number | null;
+    queueDelayMs?: number | null;
+    providerGenerationMs?: number | null;
+    deliveryMs?: number | null;
     createdAt: string;
   }[];
 };

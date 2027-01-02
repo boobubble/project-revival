@@ -204,6 +204,14 @@ function Workspace({ identity }: { identity: string }) {
                   <strong>{a.status}</strong> ·{" "}
                   {a.latency === null ? "Timing unavailable" : `${a.latency} ms`}
                   {a.error ? ` · ${a.error}` : ""}
+                  <p className="text-xs text-muted-foreground">
+                    Queue: {a.queueDelayMs == null ? "Unavailable" : `${a.queueDelayMs} ms`} ·
+                    Generation:{" "}
+                    {a.providerGenerationMs == null
+                      ? "Unavailable"
+                      : `${a.providerGenerationMs} ms`}{" "}
+                    · Delivery: {a.deliveryMs == null ? "Unavailable" : `${a.deliveryMs} ms`}
+                  </p>
                   <p className="break-all text-xs text-muted-foreground">{a.id}</p>
                 </div>
               ))

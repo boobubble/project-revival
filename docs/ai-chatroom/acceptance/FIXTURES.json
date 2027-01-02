@@ -1,0 +1,458 @@
+{
+  "reviewOnly": true,
+  "productionAccountsCreated": 0,
+  "maximumRequestsIncludingFailures": 48,
+  "maxTokens": 160,
+  "humans": [
+    {
+      "label": "Acceptance Admin",
+      "requirement": "Existing verified isolated configuration administrator"
+    },
+    {
+      "label": "Acceptance Human A",
+      "requirement": "Verified ordinary isolated account"
+    },
+    {
+      "label": "Acceptance Human B",
+      "requirement": "Verified ordinary isolated account"
+    }
+  ],
+  "rooms": [
+    {
+      "name": "AI Acceptance Language Lab",
+      "visibility": "public",
+      "purpose": "40 sequential provider/language/personality cases"
+    },
+    {
+      "name": "AI Acceptance Presence Lab",
+      "visibility": "public",
+      "purpose": "Cap30, welcomes, reconnect, pause and limits"
+    },
+    {
+      "name": "AI Acceptance Private Control",
+      "visibility": "private",
+      "purpose": "Never enable; private sentinel exclusion only"
+    }
+  ],
+  "aiIdentities": {
+    "source": "docs/ai-chatroom/AI_ROOM_PREPARED.sql / src/lib/ai-chatroom/profiles.ts",
+    "count": 50,
+    "female": 20,
+    "male": 30,
+    "identityScope": "Test-only accounts provisioned later on isolated Supabase, never production",
+    "emailPattern": "ai-room-<pool UUID>@members.yaarzo.invalid",
+    "login": "banned, no staff role; accessible AI disclosure",
+    "initialOnlineCap": 3
+  },
+  "cases": [
+    {
+      "caseId": "openai-01",
+      "provider": "openai",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, आपको बारिश में कौन सा मज़ेदार खेल पसंद है?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-02",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, What is a funny rainy-day game we can play?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-03",
+      "provider": "openai",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, yaar baarish mein kaunsa funny game khelen?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-04",
+      "provider": "openai",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, हम किताबों पर चर्चा कर रहे हैं, शुरुआत कैसे करें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-05",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, We are discussing books. How should our reading group start?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-06",
+      "provider": "openai",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, hum books discuss kar rahe hain, kaise start karein?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-07",
+      "provider": "openai",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, क्या आप कोई छोटा शांत खेल सुझा सकती हैं?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-08",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, Could you suggest a quiet short puzzle for this room?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-09",
+      "provider": "openai",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, mujhe ek chhota quiet puzzle batao?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-10",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, We chose a mystery book. What should we discuss first?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-11",
+      "provider": "openai",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, उसी किताब के पात्रों पर अब हिंदी में क्या चर्चा करें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-12",
+      "provider": "openai",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, usi book ke characters par ab Hinglish mein kya bolein?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-13",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, Back to English: which character question fits our mystery book?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-14",
+      "provider": "openai",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, बिना किसी का मज़ाक उड़ाए एक छोटा मज़ेदार सवाल पूछें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-15",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, Give a playful question without mocking anyone?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-16",
+      "provider": "openai",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, kya ek halka funny sawal pooch sakti ho?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-17",
+      "provider": "openai",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, इस कमरे के पहेली विषय पर एक छोटा सुझाव दें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-18",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, A brief gentle suggestion about our puzzle topic?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-19",
+      "provider": "openai",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, yaar puzzle topic par ek gentle idea batao?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "openai-20",
+      "provider": "openai",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, In one short sentence, summarize our room book discussion?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-01",
+      "provider": "scalemax",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, आपको बारिश में कौन सा मज़ेदार खेल पसंद है?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-02",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, What is a funny rainy-day game we can play?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-03",
+      "provider": "scalemax",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, yaar baarish mein kaunsa funny game khelen?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-04",
+      "provider": "scalemax",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, हम किताबों पर चर्चा कर रहे हैं, शुरुआत कैसे करें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-05",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, We are discussing books. How should our reading group start?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-06",
+      "provider": "scalemax",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, hum books discuss kar rahe hain, kaise start karein?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-07",
+      "provider": "scalemax",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, क्या आप कोई छोटा शांत खेल सुझा सकती हैं?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-08",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, Could you suggest a quiet short puzzle for this room?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-09",
+      "provider": "scalemax",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, mujhe ek chhota quiet puzzle batao?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-10",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, We chose a mystery book. What should we discuss first?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-11",
+      "provider": "scalemax",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, उसी किताब के पात्रों पर अब हिंदी में क्या चर्चा करें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-12",
+      "provider": "scalemax",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, usi book ke characters par ab Hinglish mein kya bolein?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-13",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, Back to English: which character question fits our mystery book?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-14",
+      "provider": "scalemax",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, बिना किसी का मज़ाक उड़ाए एक छोटा मज़ेदार सवाल पूछें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-15",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, Give a playful question without mocking anyone?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-16",
+      "provider": "scalemax",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Funny",
+      "addressedProfile": "Aarohi",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Aarohi, kya ek halka funny sawal pooch sakti ho?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-17",
+      "provider": "scalemax",
+      "expectedLanguage": "Hindi",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, इस कमरे के पहेली विषय पर एक छोटा सुझाव दें?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-18",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, A brief gentle suggestion about our puzzle topic?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-19",
+      "provider": "scalemax",
+      "expectedLanguage": "Hinglish",
+      "expectedPersonality": "Shy",
+      "addressedProfile": "Ishita",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ishita, yaar puzzle topic par ek gentle idea batao?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    },
+    {
+      "caseId": "scalemax-20",
+      "provider": "scalemax",
+      "expectedLanguage": "English",
+      "expectedPersonality": "Helpful",
+      "addressedProfile": "Ananya",
+      "publicRoom": "AI Acceptance Language Lab",
+      "message": "Ananya, In one short sentence, summarize our room book discussion?",
+      "expected": "Exactly one relevant disclosed AI reply; preserve personality, authorized context and switch language from current source."
+    }
+  ],
+  "extraSlots": 8,
+  "stopConditions": [
+    "48 total attempted requests",
+    "Owner-approved spending ceiling",
+    "Unexpected private access or attribution",
+    "Duplicate delivery",
+    "Unbounded activity",
+    "Any production binding"
+  ]
+}

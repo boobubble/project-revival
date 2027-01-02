@@ -47,6 +47,7 @@ describe("short room provider processing", () => {
       );
       expect(result).toMatchObject({ text: "Namaste dost!", inputTokens: 100, outputTokens: 20 });
       expect(result.firstTokenMs).toBeGreaterThanOrEqual(0);
+      expect(result.providerGenerationMs).toBeGreaterThanOrEqual(result.firstTokenMs!);
       expect(mocks.fetch).toHaveBeenCalledTimes(1);
       const init = mocks.fetch.mock.calls[0]![1] as RequestInit;
       expect(JSON.parse(String(init.body))).toMatchObject({
@@ -104,5 +105,74 @@ describe("short room provider processing", () => {
       { code: "configuration" },
     );
     expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+  it.each(["length", "content_filter", "tool_calls", "function_call", "unexpected", null])(
+    "rejects terminal reason %s even with valid JSON and usage",
+    async (reason) => {
+      const body =
+        [
+          {
+            choices: [
+              {
+                delta: { content: '{"safe":true,"variations":["Hello!"]}' },
+                finish_reason: reason,
+              },
+            ],
+          },
+          { choices: [], usage: { prompt_tokens: 100, completion_tokens: 20 } },
+        ]
+          .map((item) => `data: ${JSON.stringify(item)}\n\n`)
+          .join("") + "data: [DONE]\n\n";
+      mocks.fetch.mockResolvedValue(
+        new Response(body, { headers: { "Content-Type": "text/event-stream" } }),
+      );
+      await expect(
+        generateRoomText("openai", "model", "hello", "Helpful", 160),
+      ).rejects.toMatchObject({ code: "format", ambiguous: true });
+      expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    },
+  );
+  it("rejects premature EOF after stop and never publishes a partial stream", async () => {
+    mocks.fetch.mockResolvedValue(
+      new Response(
+        'data: {"choices":[{"delta":{"content":"{\\"safe\\":true,\\"variations\\":[\\"Hi\\"]}"},"finish_reason":"stop"}]}\n\n',
+        {
+          headers: { "Content-Type": "text/event-stream" },
+        },
+      ),
+    );
+    await expect(generateRoomText("scalemax", "model", "hi", "Helpful", 160)).rejects.toMatchObject(
+      { code: "format", ambiguous: true },
+    );
+  });
+  it("rejects content after terminal stop", async () => {
+    mocks.fetch.mockResolvedValue(
+      new Response(
+        'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: {"choices":[{"delta":{"content":"extra"}}]}\n\ndata: [DONE]\n\n',
+        {
+          headers: { "Content-Type": "text/event-stream" },
+        },
+      ),
+    );
+    await expect(generateRoomText("openai", "model", "hi", "Helpful", 160)).rejects.toMatchObject({
+      code: "format",
+      ambiguous: true,
+    });
+  });
+  it("measures provider generation independently from first-token time", async () => {
+    const clock = vi
+      .spyOn(performance, "now")
+      .mockReturnValueOnce(100)
+      .mockReturnValueOnce(105)
+      .mockReturnValueOnce(155);
+    try {
+      mocks.fetch.mockResolvedValue(streamed("Hello!"));
+      expect(await generateRoomText("openai", "model", "hi", "Helpful", 160)).toMatchObject({
+        firstTokenMs: 5,
+        providerGenerationMs: 55,
+      });
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

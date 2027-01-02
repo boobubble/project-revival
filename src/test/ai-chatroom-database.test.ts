@@ -50,6 +50,7 @@ async function finish(id: string) {
       inputTokens: 100,
       outputTokens: 20,
       firstTokenMs: 12,
+      providerGenerationMs: 37,
     }),
   ]);
 }
@@ -186,6 +187,23 @@ describe.sequential("isolated canonical room contracts", () => {
       )[0]!.n,
     ).toBe(1);
   });
+  it("records separate queue, generation and completed canonical delivery timing", async () => {
+    const row = (
+      await query<{
+        queue_delay_ms: number;
+        provider_generation_ms: number;
+        delivery_ms: number;
+        latency: number;
+      }>(
+        "select queue_delay_ms,provider_generation_ms,delivery_ms,latency from ai_room_private.runs where status='completed' limit 1",
+      )
+    )[0]!;
+    expect(row.queue_delay_ms).toBeGreaterThanOrEqual(0);
+    expect(row.provider_generation_ms).toBe(37);
+    expect(row.delivery_ms).toBeGreaterThanOrEqual(0);
+    expect(row.latency).toBeGreaterThanOrEqual(row.queue_delay_ms);
+    expect(row.latency).toBeGreaterThanOrEqual(row.delivery_ms);
+  });
   it("blocks cooldown and respects canonical mute before delivery", async () => {
     await human();
     expect(await claim()).toBeNull();
@@ -212,6 +230,19 @@ describe.sequential("isolated canonical room contracts", () => {
     await expect(db.query("select ai_room_finish($1,'{}',null,false)", [c["id"]])).rejects.toThrow(
       "ai_room_usage_required",
     );
+    for (const timing of [-1, 1.5, 120001, "37"]) {
+      await expect(
+        db.query("select ai_room_finish($1,$2::jsonb,null,false)", [
+          c["id"],
+          JSON.stringify({
+            text: "Hello!",
+            inputTokens: 100,
+            outputTokens: 20,
+            providerGenerationMs: timing,
+          }),
+        ]),
+      ).rejects.toThrow("ai_room_invalid_timing");
+    }
     await db.query("select ai_room_finish($1,'{}','timeout',true)", [c["id"]]);
     const r = (
       await query<{ status: string; reserved: number }>(
